@@ -8,52 +8,51 @@ import org.w3c.dom.Document;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
-import javax.xml.transform.OutputKeys;
-import javax.xml.transform.Transformer;
-import javax.xml.transform.TransformerConfigurationException;
-import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.*;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
 import java.io.File;
 import java.io.IOException;
 
 public class XMLDataProcessingHandler {
 
-    static void main(String[] args) {
+    private static final String dir = "";
+
+    private Document loadDocument(String filename) {
         try {
-            File file = new File("sample.xml");
 
+            File file = new File(dir + filename);
 
-            DocumentBuilderFactory DFactory = DocumentBuilderFactory.newDefaultInstance();
-            DocumentBuilder DBuilder = DFactory.newDocumentBuilder();
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
 
-            Document document = (Document) DBuilder.parse("sample.xml");
-            document.getDocumentElement().normalize();
-
-            NodeList nodeList = (NodeList) document.getElementsByTagName("sampleTag");
-            //mate why u no have get tagbyname
-
-            for (int i = 0; i < nodeList.getLength(); i++) {
-                Node node = nodeList.item(i);
-            }
-
+            return builder.parse(file);
         } catch (ParserConfigurationException e) {
-
+            throw new RuntimeException(e);
         } catch (IOException e) {
             throw new RuntimeException(e);
         } catch (SAXException e) {
             throw new RuntimeException(e);
         }
     }
-    public void parsertest ()  {
 
+    private void saveDocument (Document doc, String filename) {
         try {
-            TransformerFactory allSpark = TransformerFactory.newInstance();
-            Transformer optimumPride = allSpark.newTransformer();
-            optimumPride.setOutputProperty(OutputKeys.INDENT, "yes");
+            TransformerFactory tFactory = TransformerFactory.newInstance();
+            Transformer transformer = tFactory.newTransformer();
 
+            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+
+            DOMSource source = new DOMSource(doc);
+
+            StreamResult result = new StreamResult(new File(dir + filename));
+
+            transformer.transform(source, result);
         } catch (TransformerConfigurationException e) {
             throw new RuntimeException(e);
+        } catch (TransformerException e) {
+            throw new RuntimeException(e);
         }
-
-
     }
+
 }
