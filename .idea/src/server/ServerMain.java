@@ -14,12 +14,10 @@ public class ServerMain {
         int port = 6767;
         String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
 
-        try (
-                ServerSocket serverSocket = new ServerSocket(port);
-                Socket socket = serverSocket.accept();
-                BufferedReader streamRdr = new BufferedReader(new InputStreamReader(socket.getInputStream()));
-                PrintWriter streamWtr = new PrintWriter(socket.getOutputStream(), true);
-                ) {
+        try {
+
+            HealthServer healthServer = new HealthServer(port);
+            healthServer.run();
 
         } catch (Exception e) {
             e.printStackTrace();
