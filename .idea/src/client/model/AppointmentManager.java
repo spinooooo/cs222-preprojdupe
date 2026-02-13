@@ -25,23 +25,17 @@ public class AppointmentManager {
 
 
     public Optional<Appointment> findAppointmentById(String id) {
-        return appointments.stream()
-                .filter(a -> a.getAppointmentID().equals(id))
-                .findFirst();
+        return appointments.stream().filter(a -> a.getAppointmentID().equals(id)).findFirst();
     }
 
 
     public List<Appointment> getAppointmentsByDoctor(String doctorID) {
-        return appointments.stream()
-                .filter(a -> a.getDoctorID().equals(doctorID))
-                .collect(Collectors.toList());
+        return appointments.stream().filter(a -> a.getDoctorID().equals(doctorID)).collect(Collectors.toList());
     }
 
 
     public List<Appointment> getAppointmentsByDate(LocalDate date) {
-        return appointments.stream()
-                .filter(a -> a.getDate().equals(date))
-                .collect(Collectors.toList());
+        return appointments.stream().filter(a -> a.getDate().equals(date)).collect(Collectors.toList());
     }
 
 
@@ -51,6 +45,6 @@ public class AppointmentManager {
 
 
     public List<Appointment> getAllAppointments() {
-        return new ArrayList<>(appointments); // Return a copy for safety
+        return new ArrayList<>(appointments);
     }
 }
