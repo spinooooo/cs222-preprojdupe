@@ -23,16 +23,12 @@ public class ResidentManager {
 
 
     public Optional<Resident> findResidentById(int id) {
-        return residents.stream()
-                .filter(r -> r.getID() == id)
-                .findFirst();
+        return residents.stream().filter(r -> r.getID() == id).findFirst();
     }
 
 
     public List<Resident> findResidentsByLastName(String lastName) {
-        return residents.stream()
-                .filter(r -> r.getLastName().equalsIgnoreCase(lastName))
-                .collect(Collectors.toList());
+        return residents.stream().filter(r -> r.getLastName().equalsIgnoreCase(lastName)).collect(Collectors.toList());
     }
 
 
