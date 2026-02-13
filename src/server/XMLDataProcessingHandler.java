@@ -1,5 +1,6 @@
 package server;
 
+import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
@@ -54,5 +55,59 @@ public class XMLDataProcessingHandler {
             throw new RuntimeException(e);
         }
     }
+
+    public void addResident(String name, String contact) {
+        Document doc = loadDocument("healthcenter.xml");
+
+        Element resident = doc.createElement("resident");
+
+        Element nameElement = doc.createElement("name");
+        nameElement.setTextContent(name);
+        resident.appendChild(nameElement);
+
+        Element contactElement = doc.createElement("contact");
+        contactElement.setTextContent(contact);
+        resident.appendChild(contactElement);
+
+        doc.getDocumentElement().appendChild(resident);
+
+        saveDocument(doc, "healthcenter.xml");
+    }
+
+    public synchronized void deleteResident(String nameToDelete) {
+        Document doc = loadDocument("healthcenter.xml");
+        NodeList residents = doc.getElementsByTagName("resident");
+
+        for (int i = 0; i < residents.getLength(); i++) {
+            Node residentNode = residents.item(i);
+
+            if (residentNode.getNodeType() == Node.ELEMENT_NODE) {
+                Element residentElement = (Element) residentNode;
+                String name = residentElement.getElementsByTagName("name").item(0).getTextContent();
+
+                if (name.equalsIgnoreCase(nameToDelete)) {
+                    residentNode.getParentNode().removeChild(residentNode);
+                }
+            }
+        }
+    }
+
+    public synchronized  void updateResidentContact(String nameToFind, String newContact) {
+        Document doc = loadDocument("healthcenter.xml");
+        NodeList residents = doc.getElementsByTagName("name");
+
+        for (int i = 0; i < residents.getLength(); i++) {
+            Element resident = (Element) residents.item(i);
+            String name = resident.getElementsByTagName("name").item(0).getTextContent();
+
+            if (name.equalsIgnoreCase(nameToFind)) {
+                resident.getElementsByTagName("contact").item(0).setTextContent(newContact);
+                break;
+            }
+        }
+
+        saveDocument(doc, "healthcenter.xml");
+    }
+
 
 }
