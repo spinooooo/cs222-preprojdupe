@@ -14,6 +14,7 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 
 public class XMLDataProcessingHandler {
 
@@ -107,6 +108,19 @@ public class XMLDataProcessingHandler {
         }
 
         saveDocument(doc, "healthcenter.xml");
+    }
+
+    public synchronized  String  viewAllResidents() {
+        Document doc = loadDocument("healthcenter.xml");
+        NodeList residents = doc.getElementsByTagName("name");
+        StringBuilder sb = new StringBuilder();
+
+        for (int i = 0; i < residents.getLength(); i++) {
+            sb.append(residents.item(i).getTextContent()).append(", ");
+        }
+
+        return sb.toString();
+
     }
 
 
