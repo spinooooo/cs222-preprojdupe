@@ -1,6 +1,7 @@
 package client.model;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 public class Appointment {
@@ -8,14 +9,12 @@ public class Appointment {
     private String doctorID;
     private String residentID;
     private LocalDate date;
-    private String appointmentStat;
     private String serviceType;
     private LocalTime startTime;
     private LocalTime endTime;
 
     public Appointment () {
         this.appointmentID = "";
-        this.appointmentStat = "";
         this.date = null;
         this.doctorID = "";
         this.residentID = "";
@@ -24,10 +23,10 @@ public class Appointment {
         this.endTime = null;
     }
 
-    public Appointment (String appointmentID, String appointmentStat, LocalDate date,
-                         String residentID, String doctorID, String serviceType, LocalTime startTime, LocalTime endTime) {
+    public Appointment (String appointmentID, LocalDate date,
+                         String residentID, String doctorID, String serviceType,
+                         LocalTime startTime, LocalTime endTime) {
         this.appointmentID = appointmentID;
-        this.appointmentStat = appointmentStat;
         this.date = date;
         this.doctorID = doctorID;
         this.residentID = residentID;
@@ -36,16 +35,23 @@ public class Appointment {
         this.endTime = endTime;
     }
 
+    public String getStatus() {
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime dateTime = LocalDateTime.of(date, endTime);
+        if (dateTime.isBefore(now)) {
+            return "Completed";
+        } else {
+            return "Upcoming";
+        }
+
+    }
+
     public void setAppointmentID(String appointmentID) {
         this.appointmentID = appointmentID;
     }
 
     public void setDoctorID(String doctorID) {
         this.doctorID = doctorID;
-    }
-
-    public void setAppointmentStat(String appointmentStat) {
-        this.appointmentStat = appointmentStat;
     }
 
     public void setDate(LocalDate date) {
@@ -74,11 +80,6 @@ public class Appointment {
 
     public LocalDate getDate() {
         return date;
-    }
-
-
-    public String getAppointmentStat() {
-        return appointmentStat;
     }
 
     public String getDoctorID() {

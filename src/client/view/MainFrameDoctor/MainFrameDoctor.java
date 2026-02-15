@@ -1,4 +1,4 @@
-package client.ui.MainFrameDoctor;
+package client.view.MainFrameDoctor;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
