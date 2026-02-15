@@ -52,4 +52,8 @@ public class Doctor {
     public void setSpecialization(String specialization) {
         this.specialization = specialization;
     }
+
+    public String toString() {
+        return "Dr. " + firstName + " " + lastName + " - " + specialization;
+    }
 }
