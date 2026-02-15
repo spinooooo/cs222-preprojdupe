@@ -1,0 +1,54 @@
+package server;
+
+import java.io.Serializable;
+import java.util.Map;
+
+public class Request implements Serializable {
+
+    private static final long serialVersion = 1L;
+
+    private String operation;
+    private String resouce;
+    private Map<String,Object> data;
+    private String reqID;
+
+    public Request() {}
+
+    public Request(String op, String res, Map<String, Object> data){
+        this.operation = op;
+        this.resouce = res;
+        this.data = data;
+    }
+
+    public void setOperation(String operation) {
+        this.operation = operation;
+    }
+
+    public void setData(Map<String, Object> data) {
+        this.data = data;
+    }
+
+    public void setReqID(String reqID) {
+        this.reqID = reqID;
+    }
+
+    public void setResouce(String resouce) {
+        this.resouce = resouce;
+    }
+
+    public String getOperation() {
+        return operation;
+    }
+
+    public String getResouce() {
+        return resouce;
+    }
+
+    public Map<String, Object> getData() {
+        return data;
+    }
+
+    public String getReqID() {
+        return reqID;
+    }
+}
