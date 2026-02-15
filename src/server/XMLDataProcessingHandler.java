@@ -57,9 +57,8 @@ public class XMLDataProcessingHandler {
         }
     }
 
-    public void addResident(String name, String contact) {
+    public synchronized void addResident(String name, String contact) {
         Document doc = loadDocument("healthcenter.xml");
-
         Element resident = doc.createElement("resident");
 
         Element nameElement = doc.createElement("name");
@@ -71,7 +70,6 @@ public class XMLDataProcessingHandler {
         resident.appendChild(contactElement);
 
         doc.getDocumentElement().appendChild(resident);
-
         saveDocument(doc, "healthcenter.xml");
     }
 
@@ -91,11 +89,13 @@ public class XMLDataProcessingHandler {
                 }
             }
         }
+
+        saveDocument(doc, "healthcenter.xml");
     }
 
     public synchronized  void updateResidentContact(String nameToFind, String newContact) {
         Document doc = loadDocument("healthcenter.xml");
-        NodeList residents = doc.getElementsByTagName("name");
+        NodeList residents = doc.getElementsByTagName("resident");
 
         for (int i = 0; i < residents.getLength(); i++) {
             Element resident = (Element) residents.item(i);
@@ -110,7 +110,7 @@ public class XMLDataProcessingHandler {
         saveDocument(doc, "healthcenter.xml");
     }
 
-    public synchronized  String  viewAllResidents() {
+    public synchronized  String viewAllResidents() {
         Document doc = loadDocument("healthcenter.xml");
         NodeList residents = doc.getElementsByTagName("name");
         StringBuilder sb = new StringBuilder();
@@ -121,6 +121,42 @@ public class XMLDataProcessingHandler {
 
         return sb.toString();
 
+    }
+
+    public synchronized void addAppointment(String residentName, String month, String day, String year, String start, String end) {
+        Document doc = loadDocument("healthcenter.xml");
+        NodeList residents = doc.getElementsByTagName("resident");
+
+        for (int i = 0; i < residents.getLength(); i++) {
+
+            Element resident = (Element) residents.item(i);
+            String name = resident.getElementsByTagName("name").item(0).getTextContent();
+
+            if (name.equalsIgnoreCase(residentName)) {
+
+                Element appointment = doc.createElement("appointment");
+
+                Element date = doc.createElement("date");
+                date.appendChild(createSimpleElement(doc, "month", month));
+                date.appendChild(createSimpleElement(doc, "day", day));
+                date.appendChild(createSimpleElement(doc, "year",  year));
+                appointment.appendChild(date);
+
+                Element time = doc.createElement("time");
+                time.appendChild(createSimpleElement(doc, "start", start));
+                time.appendChild(createSimpleElement(doc, "end", start));
+                appointment.appendChild(appointment);
+                break;
+            }
+        }
+
+        saveDocument(doc, "healthcenter.xml");
+    }
+
+    private Element createSimpleElement(Document doc, String tagName, String value) {
+        Element node = doc.createElement(tagName);
+        node.setTextContent(value);
+        return node;
     }
 
 
