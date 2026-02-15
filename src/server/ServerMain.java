@@ -12,12 +12,14 @@ public class ServerMain {
     static void main() {
 
         int port = 6767;
-        String timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
+
 
         try {
 
             HealthServer healthServer = new HealthServer(port);
-            healthServer.run();
+
+            Thread serverThread = new Thread(healthServer);
+            serverThread.start();
 
         } catch (Exception e) {
             e.printStackTrace();
