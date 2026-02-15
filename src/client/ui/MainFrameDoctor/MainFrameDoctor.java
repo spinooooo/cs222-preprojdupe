@@ -22,7 +22,7 @@ public class MainFrameDoctor extends JFrame {
     private JComboBox createSchedDate;
     private JTable createSchedCalendar;
     private JComboBox editDate;
-    private JTable table2;
+    private JTable editSchedCalendar;
     private JComboBox comboBox3;
     private JList namesList;
     private JList dateList;
@@ -34,13 +34,21 @@ public class MainFrameDoctor extends JFrame {
     private JPanel editDateContainer;
     private JLabel createSchedTxt;
     private JLabel editSchedTxt;
-    private JButton saveButton;
-    private JButton cancelButton;
-    private JPanel actionsContainer;
-    private JPanel saveBtnContainer;
-    private JPanel cancelBtnContainer;
-    private JPanel calendarContainer;
+    private JButton createSchedSaveBtn;
+    private JButton createSchedCancelBtn;
+    private JPanel CreateActionsContainer;
+    private JPanel createSchedSaveBtnContainer;
+    private JPanel createSchedCancelBtnContainer;
+    private JPanel createCalendarContainer;
     private JScrollPane scrollPane1;
+    private JTextPane Notice;
+    private JPanel editCalendarContainer;
+    private JScrollPane scrollPane2;
+    private JPanel editActionsContainer;
+    private JPanel editSaveBtnContainer;
+    private JButton editSaveBtn;
+    private JButton editCancelBtn;
+    private JTextPane pleaseClickTheDayTextPane;
 
     public MainFrameDoctor() {
         super();
@@ -81,14 +89,16 @@ public class MainFrameDoctor extends JFrame {
         DefaultTableModel model1 = new DefaultTableModel(columns, 0);
         DefaultTableModel model2 = new DefaultTableModel(columns, 0);
 
+
         createSchedCalendar.setModel(model1);
-        table2.setModel(model2);
+        editSchedCalendar.setModel(model2);
 
         createSchedCalendar.setRowHeight(60);
-        table2.setRowHeight(60);
+        editSchedCalendar.setRowHeight(60);
 
         createSchedCalendar.getTableHeader().setReorderingAllowed(false);
-        table2.getTableHeader().setReorderingAllowed(false);
+        createSchedCalendar.getTableHeader().setVisible(true);
+        editSchedCalendar.getTableHeader().setReorderingAllowed(false);
 
         generateCalendar(model1, YearMonth.of(2026,1));
         generateCalendar(model2, YearMonth.of(2026,1));

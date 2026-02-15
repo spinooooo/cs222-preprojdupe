@@ -4,12 +4,16 @@
     <constraints>
       <xy x="20" y="20" width="574" height="400"/>
     </constraints>
-    <properties/>
+    <properties>
+      <background color="-1"/>
+    </properties>
     <border type="none"/>
     <children>
       <tabbedpane id="32de5" binding="tabbedPane1" default-binding="true">
-        <constraints border-constraint="North"/>
+        <constraints border-constraint="Center"/>
         <properties>
+          <background color="-1"/>
+          <enabled value="true"/>
           <font name="Franklin Gothic Book" size="16"/>
         </properties>
         <border type="none"/>
@@ -35,34 +39,43 @@
             <constraints>
               <tabbedpane title="Schedule"/>
             </constraints>
-            <properties/>
+            <properties>
+              <background color="-1"/>
+            </properties>
             <border type="none"/>
             <children>
               <tabbedpane id="ea38c" binding="tabbedPane2" default-binding="true">
                 <constraints border-constraint="Center"/>
                 <properties>
+                  <background color="-1"/>
                   <font name="Franklin Gothic Heavy" size="18"/>
                 </properties>
                 <border type="none"/>
                 <children>
-                  <grid id="c9f66" binding="createSched" layout-manager="GridLayoutManager" row-count="3" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
+                  <grid id="c9f66" binding="createSched" layout-manager="GridLayoutManager" row-count="4" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
                     <margin top="0" left="0" bottom="0" right="0"/>
                     <constraints>
                       <tabbedpane title="Create Schedule"/>
                     </constraints>
-                    <properties/>
+                    <properties>
+                      <background color="-1"/>
+                    </properties>
                     <border type="none"/>
                     <children>
                       <grid id="8c193" binding="createSchedContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
                         <constraints>
                           <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
                         </constraints>
-                        <properties/>
+                        <properties>
+                          <background color="-1"/>
+                        </properties>
                         <border type="none"/>
                         <children>
                           <grid id="6a583" binding="schedTxtContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
                             <constraints border-constraint="West"/>
-                            <properties/>
+                            <properties>
+                              <background color="-1"/>
+                            </properties>
                             <border type="none"/>
                             <children>
                               <component id="52ead" class="javax.swing.JLabel" binding="createSchedTxt">
@@ -76,12 +89,15 @@
                           </grid>
                           <grid id="cdec0" binding="createSchedDateContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
                             <constraints border-constraint="East"/>
-                            <properties/>
+                            <properties>
+                              <background color="-1"/>
+                            </properties>
                             <border type="none"/>
                             <children>
                               <component id="6a375" class="javax.swing.JComboBox" binding="createSchedDate">
                                 <constraints border-constraint="Center"/>
                                 <properties>
+                                  <background color="-1"/>
                                   <editable value="false"/>
                                   <font name="Franklin Gothic Book" size="16"/>
                                   <model>
@@ -104,95 +120,123 @@
                           </grid>
                         </children>
                       </grid>
-                      <grid id="e25ec" binding="actionsContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                      <grid id="e25ec" binding="CreateActionsContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                        <constraints>
+                          <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+                        </constraints>
+                        <properties/>
+                        <border type="none"/>
+                        <children>
+                          <grid id="7914c" binding="createSchedSaveBtnContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                            <constraints border-constraint="North"/>
+                            <properties/>
+                            <border type="none"/>
+                            <children>
+                              <component id="7dd42" class="javax.swing.JButton" binding="createSchedSaveBtn">
+                                <constraints border-constraint="Center"/>
+                                <properties>
+                                  <background color="-14966747"/>
+                                  <font name="Consolas" size="18"/>
+                                  <text value="Save Schedule"/>
+                                </properties>
+                              </component>
+                              <grid id="63056" layout-manager="BorderLayout" hgap="0" vgap="0">
+                                <constraints border-constraint="North"/>
+                                <properties/>
+                                <border type="none"/>
+                                <children/>
+                              </grid>
+                            </children>
+                          </grid>
+                          <grid id="b47dc" binding="createSchedCancelBtnContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                            <constraints border-constraint="South"/>
+                            <properties/>
+                            <border type="none"/>
+                            <children>
+                              <component id="982a7" class="javax.swing.JButton" binding="createSchedCancelBtn">
+                                <constraints border-constraint="Center"/>
+                                <properties>
+                                  <background color="-5762034"/>
+                                  <enabled value="true"/>
+                                  <font name="Consolas" size="18"/>
+                                  <text value="Cancel"/>
+                                </properties>
+                              </component>
+                            </children>
+                          </grid>
+                        </children>
+                      </grid>
+                      <grid id="30978" binding="createCalendarContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
                         <constraints>
                           <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
                         </constraints>
                         <properties/>
                         <border type="none"/>
                         <children>
-                          <grid id="7914c" binding="saveBtnContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
-                            <constraints border-constraint="North"/>
+                          <scrollpane id="30890" binding="scrollPane1">
+                            <constraints border-constraint="Center"/>
                             <properties/>
                             <border type="none"/>
                             <children>
-                              <component id="7dd42" class="javax.swing.JButton" binding="saveButton">
-                                <constraints border-constraint="Center"/>
+                              <component id="c2363" class="javax.swing.JTable" binding="createSchedCalendar">
+                                <constraints/>
                                 <properties>
-                                  <background color="-14966747"/>
-                                  <text value="Save Schedule"/>
+                                  <autoResizeMode value="4"/>
+                                  <preferredScrollableViewportSize width="500" height="400"/>
                                 </properties>
                               </component>
-                              <hspacer id="11f24">
-                                <constraints border-constraint="East"/>
-                              </hspacer>
-                              <hspacer id="25e80">
-                                <constraints border-constraint="West"/>
-                              </hspacer>
                             </children>
-                          </grid>
-                          <grid id="b47dc" binding="cancelBtnContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
-                            <constraints border-constraint="South"/>
-                            <properties/>
-                            <border type="none"/>
-                            <children>
-                              <component id="982a7" class="javax.swing.JButton" binding="cancelButton">
-                                <constraints border-constraint="Center"/>
-                                <properties>
-                                  <background color="-5762034"/>
-                                  <enabled value="false"/>
-                                  <text value="Button"/>
-                                </properties>
-                              </component>
-                              <hspacer id="9418">
-                                <constraints border-constraint="East"/>
-                              </hspacer>
-                              <hspacer id="7d4cb">
-                                <constraints border-constraint="West"/>
-                              </hspacer>
-                            </children>
-                          </grid>
+                          </scrollpane>
                         </children>
                       </grid>
-                      <grid id="30978" binding="calendarContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                      <grid id="1605a" layout-manager="BorderLayout" hgap="0" vgap="0">
                         <constraints>
                           <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
                         </constraints>
-                        <properties/>
-                        <border type="none"/>
+                        <properties>
+                          <background color="-1"/>
+                          <enabled value="true"/>
+                        </properties>
+                        <border type="none">
+                          <title-color color="-8414541"/>
+                        </border>
                         <children>
-                          <component id="c2363" class="javax.swing.JTable" binding="createSchedCalendar">
+                          <component id="62d93" class="javax.swing.JTextPane" binding="Notice">
                             <constraints border-constraint="Center"/>
-                            <properties/>
+                            <properties>
+                              <background color="-1"/>
+                              <font name="Franklin Gothic Book" size="14"/>
+                              <text value="Please Click the Day/s you are Available"/>
+                            </properties>
                           </component>
-                          <scrollpane id="30890" binding="scrollPane1">
-                            <constraints border-constraint="East"/>
-                            <properties/>
-                            <border type="none"/>
-                            <children/>
-                          </scrollpane>
                         </children>
                       </grid>
                     </children>
                   </grid>
-                  <grid id="d9ad1" binding="editSched" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
+                  <grid id="d9ad1" binding="editSched" layout-manager="GridLayoutManager" row-count="4" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
                     <margin top="0" left="0" bottom="0" right="0"/>
                     <constraints>
                       <tabbedpane title="Edit Schedule"/>
                     </constraints>
-                    <properties/>
+                    <properties>
+                      <background color="-1"/>
+                    </properties>
                     <border type="none"/>
                     <children>
                       <grid id="e2f1b" binding="editSchedContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
                         <constraints>
                           <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
                         </constraints>
-                        <properties/>
+                        <properties>
+                          <background color="-1"/>
+                        </properties>
                         <border type="none"/>
                         <children>
                           <grid id="c8efd" binding="editTxtContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
                             <constraints border-constraint="West"/>
-                            <properties/>
+                            <properties>
+                              <background color="-1"/>
+                            </properties>
                             <border type="none"/>
                             <children>
                               <component id="33e64" class="javax.swing.JLabel" binding="editSchedTxt">
@@ -206,12 +250,15 @@
                           </grid>
                           <grid id="db68d" binding="editDateContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
                             <constraints border-constraint="East"/>
-                            <properties/>
+                            <properties>
+                              <background color="-1"/>
+                            </properties>
                             <border type="none"/>
                             <children>
                               <component id="1e844" class="javax.swing.JComboBox" binding="editDate">
                                 <constraints border-constraint="Center"/>
                                 <properties>
+                                  <background color="-1"/>
                                   <font name="Franklin Gothic Book" size="16"/>
                                   <model>
                                     <item value="January 2026"/>
@@ -231,17 +278,84 @@
                               </component>
                             </children>
                           </grid>
-                          <grid id="fd48b" layout-manager="BorderLayout" hgap="0" vgap="0">
+                        </children>
+                      </grid>
+                      <grid id="67c1c" binding="editCalendarContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                        <constraints>
+                          <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+                        </constraints>
+                        <properties/>
+                        <border type="none"/>
+                        <children>
+                          <scrollpane id="aa018" binding="scrollPane2">
+                            <constraints border-constraint="Center"/>
+                            <properties/>
+                            <border type="none"/>
+                            <children>
+                              <component id="9e4e8" class="javax.swing.JTable" binding="editSchedCalendar">
+                                <constraints/>
+                                <properties/>
+                              </component>
+                            </children>
+                          </scrollpane>
+                        </children>
+                      </grid>
+                      <grid id="41690" binding="editActionsContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                        <constraints>
+                          <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+                        </constraints>
+                        <properties/>
+                        <border type="none"/>
+                        <children>
+                          <grid id="962da" binding="editSaveBtnContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                            <constraints border-constraint="North"/>
+                            <properties/>
+                            <border type="none"/>
+                            <children>
+                              <component id="15589" class="javax.swing.JButton" binding="editSaveBtn">
+                                <constraints border-constraint="Center"/>
+                                <properties>
+                                  <background color="-14966747"/>
+                                  <font name="Consolas" size="18"/>
+                                  <text value="Save Schedule"/>
+                                </properties>
+                              </component>
+                            </children>
+                          </grid>
+                          <grid id="192c4" layout-manager="BorderLayout" hgap="0" vgap="0">
                             <constraints border-constraint="South"/>
                             <properties/>
                             <border type="none"/>
                             <children>
-                              <component id="b45f7" class="javax.swing.JTable" binding="table2" default-binding="true">
+                              <component id="ca778" class="javax.swing.JButton" binding="editCancelBtn">
                                 <constraints border-constraint="Center"/>
-                                <properties/>
+                                <properties>
+                                  <background color="-5762034"/>
+                                  <font name="Consolas" size="18"/>
+                                  <text value="Cancel"/>
+                                </properties>
                               </component>
                             </children>
                           </grid>
+                        </children>
+                      </grid>
+                      <grid id="40b39" layout-manager="BorderLayout" hgap="0" vgap="0">
+                        <constraints>
+                          <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+                        </constraints>
+                        <properties>
+                          <background color="-1"/>
+                        </properties>
+                        <border type="none"/>
+                        <children>
+                          <component id="966b5" class="javax.swing.JTextPane" binding="pleaseClickTheDayTextPane" default-binding="true">
+                            <constraints border-constraint="Center"/>
+                            <properties>
+                              <background color="-1"/>
+                              <font name="Franklin Gothic Book" size="14"/>
+                              <text value="Please Click the Day/s you are not available"/>
+                            </properties>
+                          </component>
                         </children>
                       </grid>
                     </children>
