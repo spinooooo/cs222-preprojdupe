@@ -1,33 +1,53 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="client.ui.MainFrameClient">
-  <grid id="27dc6" binding="panel1" default-binding="true" layout-manager="BorderLayout" hgap="0" vgap="0">
+  <grid id="27dc6" binding="mainPanel" default-binding="true" layout-manager="BorderLayout" hgap="0" vgap="0">
     <constraints>
-      <xy x="20" y="20" width="800" height="600"/>
+      <xy x="20" y="20" width="600" height="400"/>
     </constraints>
     <properties>
-      <background color="-1707777"/>
+      <autoscrolls value="true"/>
+      <background color="-13947600"/>
       <foreground color="-16777216"/>
       <maximumSize width="800" height="600"/>
-      <minimumSize width="800" height="600"/>
+      <minimumSize width="600" height="400"/>
     </properties>
     <border type="none"/>
     <children>
-      <tabbedpane id="ba4e8" binding="tabbedPane1" default-binding="true">
+      <tabbedpane id="ba4e8" default-binding="true">
         <constraints border-constraint="Center"/>
-        <properties/>
+        <properties>
+          <minimumSize width="600" height="400"/>
+        </properties>
         <border type="none"/>
         <children>
+          <grid id="4e97d" layout-manager="BorderLayout" hgap="0" vgap="0">
+            <constraints>
+              <tabbedpane title="Home"/>
+            </constraints>
+            <properties/>
+            <border type="none"/>
+            <children>
+              <component id="c1aeb" class="javax.swing.JLabel">
+                <constraints border-constraint="North"/>
+                <properties>
+                  <font name="Franklin Gothic Heavy" size="26" style="0"/>
+                  <horizontalAlignment value="0"/>
+                  <text value="Barangay Health Center Appointments App"/>
+                </properties>
+              </component>
+            </children>
+          </grid>
           <grid id="2e496" default-binding="true" layout-manager="GridLayoutManager" row-count="3" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
             <margin top="0" left="0" bottom="0" right="0"/>
             <constraints>
               <tabbedpane title="Book Appointments"/>
             </constraints>
             <properties>
-              <minimumSize width="800" height="600"/>
+              <minimumSize width="400" height="300"/>
             </properties>
             <border type="none"/>
             <children>
-              <grid id="9a0bc" binding="upperPanel" layout-manager="GridLayoutManager" row-count="1" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
+              <grid id="9a0bc" layout-manager="GridLayoutManager" row-count="1" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
                 <margin top="0" left="0" bottom="0" right="0"/>
                 <constraints>
                   <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
@@ -106,16 +126,26 @@
                 <properties/>
                 <border type="none"/>
                 <children>
-                  <component id="b1343" class="javax.swing.JButton" binding="submitAppointmentButton" default-binding="true">
-                    <constraints border-constraint="South"/>
-                    <properties>
-                      <text value="Submit Appointment"/>
-                    </properties>
-                  </component>
                   <component id="79164" class="javax.swing.JTable" binding="schedulesTable">
                     <constraints border-constraint="Center"/>
-                    <properties/>
+                    <properties>
+                      <maximumSize width="2147483647" height="150"/>
+                      <minimumSize width="30" height="150"/>
+                    </properties>
                   </component>
+                  <grid id="1a5e5" layout-manager="FlowLayout" hgap="5" vgap="5" flow-align="2">
+                    <constraints border-constraint="South"/>
+                    <properties/>
+                    <border type="none"/>
+                    <children>
+                      <component id="7e86d" class="javax.swing.JButton" binding="submitBookingButton" default-binding="true">
+                        <constraints/>
+                        <properties>
+                          <text value="Submit Booking"/>
+                        </properties>
+                      </component>
+                    </children>
+                  </grid>
                 </children>
               </grid>
               <component id="163e0" class="javax.swing.JLabel">
@@ -124,18 +154,18 @@
                 </constraints>
                 <properties>
                   <font name="Franklin Gothic Heavy" size="28" style="0"/>
-                  <text value="Book an Appointment"/>
+                  <text value="BOOK AN APPOINMENT"/>
                 </properties>
               </component>
             </children>
           </grid>
-          <grid id="88c97" binding="showAppointmentsPanel" layout-manager="GridLayoutManager" row-count="2" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
+          <grid id="88c97" layout-manager="GridLayoutManager" row-count="2" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
             <margin top="0" left="0" bottom="0" right="0"/>
             <constraints>
               <tabbedpane title="Show Appointments"/>
             </constraints>
             <properties>
-              <minimumSize width="800" height="600"/>
+              <minimumSize width="400" height="300"/>
             </properties>
             <border type="none"/>
             <children>
@@ -160,10 +190,11 @@
                           <text value="Search"/>
                         </properties>
                       </component>
-                      <component id="56180" class="javax.swing.JTextField" binding="textField1" default-binding="true">
+                      <component id="56180" class="javax.swing.JTextField" binding="searchAppointmentField">
                         <constraints/>
                         <properties>
-                          <minimumSize width="150" height="34"/>
+                          <columns value="25"/>
+                          <minimumSize width="50" height="34"/>
                         </properties>
                       </component>
                       <component id="bcc2d" class="javax.swing.JLabel">
@@ -172,7 +203,7 @@
                           <text value="in"/>
                         </properties>
                       </component>
-                      <component id="acb95" class="javax.swing.JComboBox" binding="comboBox1" default-binding="true">
+                      <component id="acb95" class="javax.swing.JComboBox" binding="columnFilterAppointmentsDropdown">
                         <constraints/>
                         <properties/>
                       </component>
@@ -194,13 +225,13 @@
                     <properties/>
                     <border type="none"/>
                     <children>
-                      <component id="b2fd0" class="javax.swing.JCheckBox" binding="upcomingAppoinmentsCheckBox" default-binding="true">
+                      <component id="b2fd0" class="javax.swing.JCheckBox" binding="upcomingAppointmentsCheckBox" default-binding="true">
                         <constraints/>
                         <properties>
                           <text value="Upcoming Appoinments"/>
                         </properties>
                       </component>
-                      <component id="8c671" class="javax.swing.JCheckBox" binding="completedAppoinmentsCheckBox" default-binding="true">
+                      <component id="8c671" class="javax.swing.JCheckBox" binding="completedAppointmentsCheckBox" default-binding="true">
                         <constraints/>
                         <properties>
                           <text value="Completed Appoinments"/>
@@ -223,16 +254,32 @@
                 <properties/>
                 <border type="none"/>
                 <children>
-                  <component id="48fd7" class="javax.swing.JTable" binding="table1" default-binding="true">
+                  <component id="48fd7" class="javax.swing.JTable" binding="appointmentsTable">
                     <constraints border-constraint="Center"/>
-                    <properties/>
-                  </component>
-                  <component id="bc158" class="javax.swing.JButton" binding="cancelButton" default-binding="true">
-                    <constraints border-constraint="South"/>
                     <properties>
-                      <text value="Cancel"/>
+                      <maximumSize width="2147483647" height="150"/>
+                      <minimumSize width="30" height="150"/>
                     </properties>
                   </component>
+                  <grid id="ba3c4" layout-manager="FlowLayout" hgap="5" vgap="5" flow-align="2">
+                    <constraints border-constraint="South"/>
+                    <properties/>
+                    <border type="none"/>
+                    <children>
+                      <component id="e60c5" class="javax.swing.JButton" binding="removeAnAppointmentButton" default-binding="true">
+                        <constraints/>
+                        <properties>
+                          <text value="Remove an Appoinment"/>
+                        </properties>
+                      </component>
+                      <component id="39aad" class="javax.swing.JButton" binding="cancelAnAppointmentButton" default-binding="true">
+                        <constraints/>
+                        <properties>
+                          <text value="Cancel an Appoinment"/>
+                        </properties>
+                      </component>
+                    </children>
+                  </grid>
                 </children>
               </grid>
             </children>
