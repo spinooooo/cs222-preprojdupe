@@ -1,7 +1,7 @@
 package client.controller;
 
-import client.ui.MainFrameDoctor.AvailabilityCellMarker;
-import client.ui.MainFrameDoctor.MainFrameDoctor;
+import client.view.MainFrameDoctor.AvailabilityCellMarker;
+import client.view.MainFrameDoctor.MainFrameDoctor;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
