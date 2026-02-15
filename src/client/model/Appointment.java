@@ -8,26 +8,32 @@ public class Appointment {
     private String doctorID;
     private String residentID;
     private LocalDate date;
-    private LocalTime time;
     private String appointmentStat;
+    private String serviceType;
+    private LocalTime startTime;
+    private LocalTime endTime;
 
     public Appointment () {
         this.appointmentID = "";
         this.appointmentStat = "";
         this.date = null;
-        this.time = null;
         this.doctorID = "";
         this.residentID = "";
+        this.serviceType = "";
+        this.startTime = null;
+        this.endTime = null;
     }
 
-    public Appointment (String appointmentID, String appointmentStat, LocalDate date, LocalTime time,
-                         String residentID, String doctorID) {
+    public Appointment (String appointmentID, String appointmentStat, LocalDate date,
+                         String residentID, String doctorID, String serviceType, LocalTime startTime, LocalTime endTime) {
         this.appointmentID = appointmentID;
         this.appointmentStat = appointmentStat;
         this.date = date;
-        this.time = time;
         this.doctorID = doctorID;
         this.residentID = residentID;
+        this.serviceType = serviceType;
+        this.startTime = startTime;
+        this.endTime = endTime;
     }
 
     public void setAppointmentID(String appointmentID) {
@@ -50,8 +56,16 @@ public class Appointment {
         this.residentID = residentID;
     }
 
-    public void setTime(LocalTime time) {
-        this.time = time;
+    public void setServiceType(String serviceType) {
+        this.serviceType = serviceType;
+    }
+
+    public void setStartTime(LocalTime startTime) {
+        this.startTime = startTime;
+    }
+
+    public void setEndTime(LocalTime endTime) {
+        this.endTime = endTime;
     }
 
     public String getAppointmentID() {
@@ -62,9 +76,6 @@ public class Appointment {
         return date;
     }
 
-    public LocalTime getTime() {
-        return time;
-    }
 
     public String getAppointmentStat() {
         return appointmentStat;
@@ -76,5 +87,17 @@ public class Appointment {
 
     public String getResidentID() {
         return residentID;
+    }
+
+    public String getServiceType() {
+        return serviceType;
+    }
+
+    public LocalTime getEndTime() {
+        return endTime;
+    }
+
+    public LocalTime getStartTime() {
+        return startTime;
     }
 }
