@@ -1,8 +1,10 @@
 package client.model;
 
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
 import java.util.stream.Collectors;
 import java.time.LocalDate;
 
@@ -13,6 +15,37 @@ public class AppointmentManager {
         this.appointments = new ArrayList<>();
     }
 
+
+    private String generateAppointmentID() {
+        Random rand = new Random();
+        String appointmentID;
+        boolean unique = false;
+
+        do {
+            int randomNum = rand.nextInt(90000);
+            appointmentID = "a-" + randomNum; // a–99999
+
+            String finalAppointmentID = appointmentID;
+            unique = appointments.stream()
+                    .noneMatch(a -> a.getAppointmentID().equals(finalAppointmentID));
+        } while (!unique);
+
+        return appointmentID;
+    }
+
+    public Appointment createAppointment(LocalDate date, String residentID,
+                                         String doctorID, String serviceType, LocalTime start, LocalTime end) {
+        String appointmentID = generateAppointmentID();
+        return new Appointment(
+                appointmentID,
+                date,
+                residentID,
+                doctorID,
+                serviceType,
+                start,
+                end
+        );
+    }
 
     public void addAppointment(Appointment appointment) {
 
