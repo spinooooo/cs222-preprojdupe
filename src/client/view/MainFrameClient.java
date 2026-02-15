@@ -1,10 +1,13 @@
-package client.ui;
+package client.view;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
 public class MainFrameClient extends JFrame {
     private JPanel mainPanel;
+    private String residentID;
+    private DefaultTableModel appointmentsTableModel;
+    private DefaultTableModel schedulesTableMode;
 
     // show appointments components
     private JTextField searchAppointmentField;
@@ -23,12 +26,14 @@ public class MainFrameClient extends JFrame {
     private JTable schedulesTable;
     private JButton submitBookingButton;
 
-    public MainFrameClient() {
+    public MainFrameClient(String residentID) {
         super();
         setTitle("Barangay Health Center Booking Appointments App");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(800,600);
+        setSize(600,400);
         setLocationRelativeTo(null);
+
+        this.residentID = residentID;
 
         initDropdowns();
         initTables();
@@ -62,13 +67,13 @@ public class MainFrameClient extends JFrame {
                 "Saturday"
         }));
         timeslotDropdown.setModel(new DefaultComboBoxModel<>(new String[]{
-                "9:00am-10:00am",
-                "10:00am-11:00am",
-                "11:00am-12:00am",
-                "13:00am-14:00am",
-                "14:00am-15:00am",
-                "15:00am-16:00am",
-                "16:00am-17:00am"
+                "9:00-10:00",
+                "10:00-11:00",
+                "11:00-12:00",
+                "13:00-14:00",
+                "14:00-15:00",
+                "15:00-16:00",
+                "16:00-17:00"
         }));
     }
 
@@ -83,27 +88,52 @@ public class MainFrameClient extends JFrame {
         };
 
         String[] columnsSchedulesTable = {
+                "Schedule ID",
                 "Date",
                 "Doctor",
                 "Capacity"
         };
 
-        DefaultTableModel appointmentsTableMode = new DefaultTableModel(columnsAppointmentsTable, 0) {
+        appointmentsTableModel = new DefaultTableModel(columnsAppointmentsTable, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
 
-        DefaultTableModel schedulesTableMode = new DefaultTableModel(columnsSchedulesTable, 0) {
+        schedulesTableMode = new DefaultTableModel(columnsSchedulesTable, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
             }
         };
 
-        appointmentsTable.setModel(appointmentsTableMode);
+        appointmentsTable.setModel(appointmentsTableModel);
         schedulesTable.setModel(schedulesTableMode);
+    }
+
+    public void showMessage(String message) {
+        JOptionPane.showMessageDialog(mainPanel, message);
+    }
+
+    public String getResidentID() {
+        return residentID;
+    }
+
+    public JTable getAppointmentsTable() {
+        return appointmentsTable;
+    }
+
+    public JTable getSchedulesTable() {
+        return schedulesTable;
+    }
+
+    public DefaultTableModel getAppointmentsTableModel() {
+        return appointmentsTableModel;
+    }
+
+    public DefaultTableModel getSchedulesTableModel() {
+        return schedulesTableMode;
     }
 
     public JButton getCancelAnAppointmentButton() {
@@ -120,6 +150,26 @@ public class MainFrameClient extends JFrame {
 
     public String getSearchAppointmentFieldText() {
         return searchAppointmentField.getText();
+    }
+
+    public String getPurposeDropdownText() {
+        return purposeDropdown.getSelectedItem().toString();
+    }
+
+    public String getDayDropdownText() {
+        return dayDropdown.getSelectedItem().toString();
+    }
+
+    public String getTimeslotDropdownText() {
+        return timeslotDropdown.getSelectedItem().toString();
+    }
+
+    public JComboBox getDayDropdown() {
+        return dayDropdown;
+    }
+
+    public JComboBox getTimeslotDropdown() {
+        return timeslotDropdown;
     }
 
     public boolean getUpcomingAppointmentsCheckBoxSelected() {
