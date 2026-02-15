@@ -1,4 +1,6 @@
-package client.model;
+package client.modelmanager;
+
+import client.model.Appointment;
 
 import java.time.LocalTime;
 import java.util.ArrayList;

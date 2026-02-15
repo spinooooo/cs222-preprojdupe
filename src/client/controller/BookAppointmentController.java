@@ -2,9 +2,9 @@ package client.controller;
 
 import client.connection.ClientConnection;
 import client.model.Appointment;
-import client.model.AppointmentManager;
+import client.modelmanager.AppointmentManager;
 import client.model.Schedule;
-import client.model.ScheduleManager;
+import client.modelmanager.ScheduleManager;
 import client.view.MainFrameClient;
 
 import javax.swing.*;

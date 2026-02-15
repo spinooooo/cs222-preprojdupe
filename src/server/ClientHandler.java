@@ -1,6 +1,6 @@
 package server;
 
-import client.model.*;
+import client.modelmanager.*;
 
 import java.io.*;
 import java.net.*;
