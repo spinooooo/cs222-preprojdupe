@@ -1,17 +1,132 @@
 package client.ui.MainFrameDoctor;
 
 import javax.swing.*;
+import javax.swing.table.DefaultTableModel;
+import java.time.YearMonth;
 
-public class MainFrameDoctor {
+public class MainFrameDoctor extends JFrame {
+
+    //Headers
     private JPanel mainPanel;
     private JTabbedPane tabbedPane1;
+
+    //Home Panel
     private JPanel homePanel;
+
+    //Schedule Components
     private JPanel schedulePanel;
-    private JPanel appointmentsPanel;
-    private JTextPane introMessage;
     private JTabbedPane tabbedPane2;
     private JPanel createSched;
-    private JComboBox comboBox1;
-    private JTextPane Month;
     private JPanel editSched;
+    private JPanel appointmentsPanel;
+    private JComboBox createSchedDate;
+    private JTable createSchedCalendar;
+    private JComboBox editDate;
+    private JTable table2;
+    private JComboBox comboBox3;
+    private JList namesList;
+    private JList dateList;
+    private JPanel createSchedContainer;
+    private JPanel schedTxtContainer;
+    private JPanel createSchedDateContainer;
+    private JPanel editSchedContainer;
+    private JPanel editTxtContainer;
+    private JPanel editDateContainer;
+    private JLabel createSchedTxt;
+    private JLabel editSchedTxt;
+    private JButton saveButton;
+    private JButton cancelButton;
+    private JPanel actionsContainer;
+    private JPanel saveBtnContainer;
+    private JPanel cancelBtnContainer;
+    private JPanel calendarContainer;
+    private JScrollPane scrollPane1;
+
+    public MainFrameDoctor() {
+        super();
+
+        setTitle("Doctor Management System");
+        setContentPane(mainPanel);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setSize(800,600);
+        setLocationRelativeTo(null);
+
+        tabbedPane1.setSelectedIndex(1);
+        tabbedPane2.setSelectedIndex(0);
+
+        initializeMonths();
+        initializeTables();
+
+
+        setVisible(true);
     }
+
+    private void initializeMonths() {
+        String[] months = {
+                "January 2026","February 2026","March 2026",
+                "April 2026","May 2026","June 2026",
+                "July 2026","August 2026","September 2026",
+                "October 2026","November 2026","December 2026"
+        };
+
+        createSchedDate.setModel(new DefaultComboBoxModel(months));
+        editDate.setModel(new DefaultComboBoxModel(months));
+
+    }
+
+    private void initializeTables() {
+
+        String[] columns = {"Sun","Mon","Tue","Wed","Thu","Fri","Sat"};
+
+        DefaultTableModel model1 = new DefaultTableModel(columns, 0);
+        DefaultTableModel model2 = new DefaultTableModel(columns, 0);
+
+        createSchedCalendar.setModel(model1);
+        table2.setModel(model2);
+
+        createSchedCalendar.setRowHeight(60);
+        table2.setRowHeight(60);
+
+        createSchedCalendar.getTableHeader().setReorderingAllowed(false);
+        table2.getTableHeader().setReorderingAllowed(false);
+
+        generateCalendar(model1, YearMonth.of(2026,1));
+        generateCalendar(model2, YearMonth.of(2026,1));
+    }
+
+
+    private void generateCalendar(DefaultTableModel model, YearMonth yearMonth) {
+
+        model.setRowCount(0);
+
+        int firstDay = yearMonth.atDay(1).getDayOfWeek().getValue() % 7;
+        int length = yearMonth.lengthOfMonth();
+
+        Object[] week = new Object[7];
+        int dayCounter = 1;
+
+        for(int i = 0; i < firstDay; i++) {
+            week[i] = "";
+        }
+
+        for(int i = firstDay; i < 7; i++) {
+            week[i] = dayCounter++;
+        }
+
+        model.addRow(week);
+
+        while(dayCounter <= length) {
+            week = new Object[7];
+            for(int i = 0; i < 7 && dayCounter <= length; i++) {
+                week[i] = dayCounter++;
+            }
+            model.addRow(week);
+        }
+    }
+
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(MainFrameDoctor::new);
+    }
+}
+
+

@@ -2,40 +2,36 @@
 <form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="client.ui.MainFrameDoctor.MainFrameDoctor">
   <grid id="27dc6" binding="mainPanel" layout-manager="BorderLayout" hgap="0" vgap="0">
     <constraints>
-      <xy x="20" y="20" width="500" height="400"/>
+      <xy x="20" y="20" width="574" height="400"/>
     </constraints>
     <properties/>
-    <border type="none" title="Doctor Management"/>
+    <border type="none"/>
     <children>
       <tabbedpane id="32de5" binding="tabbedPane1" default-binding="true">
         <constraints border-constraint="North"/>
-        <properties/>
+        <properties>
+          <font name="Franklin Gothic Book" size="16"/>
+        </properties>
         <border type="none"/>
         <children>
-          <grid id="8beb5" binding="homePanel" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
-            <margin top="0" left="0" bottom="0" right="0"/>
+          <grid id="38a88" binding="homePanel" layout-manager="BorderLayout" hgap="0" vgap="0">
             <constraints>
               <tabbedpane title="Home"/>
             </constraints>
             <properties/>
             <border type="none"/>
             <children>
-              <component id="bcb35" class="javax.swing.JTextPane" binding="introMessage">
-                <constraints>
-                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false">
-                    <preferred-size width="150" height="50"/>
-                  </grid>
-                </constraints>
+              <component id="2fcfd" class="javax.swing.JLabel">
+                <constraints border-constraint="North"/>
                 <properties>
-                  <enabled value="true"/>
-                  <font name="Tahoma" size="18"/>
-                  <text value="&#10;&#10;Good Day! Doctor Einstein"/>
+                  <font name="Franklin Gothic Heavy" size="26" style="0"/>
+                  <horizontalAlignment value="0"/>
+                  <text value="Doctor's Management System"/>
                 </properties>
               </component>
             </children>
           </grid>
-          <grid id="637bf" binding="schedulePanel" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
-            <margin top="0" left="0" bottom="0" right="0"/>
+          <grid id="637bf" binding="schedulePanel" layout-manager="BorderLayout" hgap="0" vgap="0">
             <constraints>
               <tabbedpane title="Schedule"/>
             </constraints>
@@ -43,15 +39,13 @@
             <border type="none"/>
             <children>
               <tabbedpane id="ea38c" binding="tabbedPane2" default-binding="true">
-                <constraints>
-                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false">
-                    <preferred-size width="200" height="200"/>
-                  </grid>
-                </constraints>
-                <properties/>
+                <constraints border-constraint="Center"/>
+                <properties>
+                  <font name="Franklin Gothic Heavy" size="18"/>
+                </properties>
                 <border type="none"/>
                 <children>
-                  <grid id="c9f66" binding="createSched" layout-manager="GridLayoutManager" row-count="2" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
+                  <grid id="c9f66" binding="createSched" layout-manager="GridLayoutManager" row-count="3" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
                     <margin top="0" left="0" bottom="0" right="0"/>
                     <constraints>
                       <tabbedpane title="Create Schedule"/>
@@ -59,18 +53,242 @@
                     <properties/>
                     <border type="none"/>
                     <children>
-                      <component id="a48d7" class="javax.swing.JSeparator">
+                      <grid id="8c193" binding="createSchedContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
                         <constraints>
-                          <grid row="1" column="0" row-span="1" col-span="2" vsize-policy="6" hsize-policy="6" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+                          <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
                         </constraints>
                         <properties/>
-                      </component>
-                      <component id="4f654" class="javax.swing.JComboBox" binding="comboBox1" default-binding="true">
+                        <border type="none"/>
+                        <children>
+                          <grid id="6a583" binding="schedTxtContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                            <constraints border-constraint="West"/>
+                            <properties/>
+                            <border type="none"/>
+                            <children>
+                              <component id="52ead" class="javax.swing.JLabel" binding="createSchedTxt">
+                                <constraints border-constraint="Center"/>
+                                <properties>
+                                  <font name="Franklin Gothic Book" size="18"/>
+                                  <text value="Create a Schedule for Month:"/>
+                                </properties>
+                              </component>
+                            </children>
+                          </grid>
+                          <grid id="cdec0" binding="createSchedDateContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                            <constraints border-constraint="East"/>
+                            <properties/>
+                            <border type="none"/>
+                            <children>
+                              <component id="6a375" class="javax.swing.JComboBox" binding="createSchedDate">
+                                <constraints border-constraint="Center"/>
+                                <properties>
+                                  <editable value="false"/>
+                                  <font name="Franklin Gothic Book" size="16"/>
+                                  <model>
+                                    <item value="January 2026"/>
+                                    <item value="February 2026"/>
+                                    <item value="March 2026"/>
+                                    <item value="April 2026"/>
+                                    <item value="May 2026"/>
+                                    <item value="June 2026"/>
+                                    <item value="July 2026"/>
+                                    <item value="August 2026"/>
+                                    <item value="September 2026"/>
+                                    <item value="October 2026"/>
+                                    <item value="November 2026"/>
+                                    <item value="December 2026"/>
+                                  </model>
+                                </properties>
+                              </component>
+                            </children>
+                          </grid>
+                        </children>
+                      </grid>
+                      <grid id="e25ec" binding="actionsContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
                         <constraints>
-                          <grid row="0" column="1" row-span="1" col-span="1" vsize-policy="0" hsize-policy="2" anchor="8" fill="1" indent="0" use-parent-layout="false"/>
+                          <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
                         </constraints>
+                        <properties/>
+                        <border type="none"/>
+                        <children>
+                          <grid id="7914c" binding="saveBtnContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                            <constraints border-constraint="North"/>
+                            <properties/>
+                            <border type="none"/>
+                            <children>
+                              <component id="7dd42" class="javax.swing.JButton" binding="saveButton">
+                                <constraints border-constraint="Center"/>
+                                <properties>
+                                  <background color="-14966747"/>
+                                  <text value="Save Schedule"/>
+                                </properties>
+                              </component>
+                              <hspacer id="11f24">
+                                <constraints border-constraint="East"/>
+                              </hspacer>
+                              <hspacer id="25e80">
+                                <constraints border-constraint="West"/>
+                              </hspacer>
+                            </children>
+                          </grid>
+                          <grid id="b47dc" binding="cancelBtnContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                            <constraints border-constraint="South"/>
+                            <properties/>
+                            <border type="none"/>
+                            <children>
+                              <component id="982a7" class="javax.swing.JButton" binding="cancelButton">
+                                <constraints border-constraint="Center"/>
+                                <properties>
+                                  <background color="-5762034"/>
+                                  <enabled value="false"/>
+                                  <text value="Button"/>
+                                </properties>
+                              </component>
+                              <hspacer id="9418">
+                                <constraints border-constraint="East"/>
+                              </hspacer>
+                              <hspacer id="7d4cb">
+                                <constraints border-constraint="West"/>
+                              </hspacer>
+                            </children>
+                          </grid>
+                        </children>
+                      </grid>
+                      <grid id="30978" binding="calendarContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                        <constraints>
+                          <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+                        </constraints>
+                        <properties/>
+                        <border type="none"/>
+                        <children>
+                          <component id="c2363" class="javax.swing.JTable" binding="createSchedCalendar">
+                            <constraints border-constraint="Center"/>
+                            <properties/>
+                          </component>
+                          <scrollpane id="30890" binding="scrollPane1">
+                            <constraints border-constraint="East"/>
+                            <properties/>
+                            <border type="none"/>
+                            <children/>
+                          </scrollpane>
+                        </children>
+                      </grid>
+                    </children>
+                  </grid>
+                  <grid id="d9ad1" binding="editSched" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
+                    <margin top="0" left="0" bottom="0" right="0"/>
+                    <constraints>
+                      <tabbedpane title="Edit Schedule"/>
+                    </constraints>
+                    <properties/>
+                    <border type="none"/>
+                    <children>
+                      <grid id="e2f1b" binding="editSchedContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                        <constraints>
+                          <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+                        </constraints>
+                        <properties/>
+                        <border type="none"/>
+                        <children>
+                          <grid id="c8efd" binding="editTxtContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                            <constraints border-constraint="West"/>
+                            <properties/>
+                            <border type="none"/>
+                            <children>
+                              <component id="33e64" class="javax.swing.JLabel" binding="editSchedTxt">
+                                <constraints border-constraint="Center"/>
+                                <properties>
+                                  <font name="Franklin Gothic Book" size="18"/>
+                                  <text value="Edit Schedule for Month:"/>
+                                </properties>
+                              </component>
+                            </children>
+                          </grid>
+                          <grid id="db68d" binding="editDateContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                            <constraints border-constraint="East"/>
+                            <properties/>
+                            <border type="none"/>
+                            <children>
+                              <component id="1e844" class="javax.swing.JComboBox" binding="editDate">
+                                <constraints border-constraint="Center"/>
+                                <properties>
+                                  <font name="Franklin Gothic Book" size="16"/>
+                                  <model>
+                                    <item value="January 2026"/>
+                                    <item value="February 2026"/>
+                                    <item value="March 2026"/>
+                                    <item value="April 2026"/>
+                                    <item value="May 2026"/>
+                                    <item value="June 2026"/>
+                                    <item value="July 2026"/>
+                                    <item value="August 2026"/>
+                                    <item value="September 2026"/>
+                                    <item value="October 2026"/>
+                                    <item value="November 2026"/>
+                                    <item value="December 2026"/>
+                                  </model>
+                                </properties>
+                              </component>
+                            </children>
+                          </grid>
+                          <grid id="fd48b" layout-manager="BorderLayout" hgap="0" vgap="0">
+                            <constraints border-constraint="South"/>
+                            <properties/>
+                            <border type="none"/>
+                            <children>
+                              <component id="b45f7" class="javax.swing.JTable" binding="table2" default-binding="true">
+                                <constraints border-constraint="Center"/>
+                                <properties/>
+                              </component>
+                            </children>
+                          </grid>
+                        </children>
+                      </grid>
+                    </children>
+                  </grid>
+                </children>
+              </tabbedpane>
+            </children>
+          </grid>
+          <grid id="b2877" binding="appointmentsPanel" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
+            <margin top="0" left="0" bottom="0" right="0"/>
+            <constraints>
+              <tabbedpane title="Appointments"/>
+            </constraints>
+            <properties/>
+            <border type="none"/>
+            <children>
+              <grid id="585e" layout-manager="BorderLayout" hgap="0" vgap="0">
+                <constraints>
+                  <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+                </constraints>
+                <properties/>
+                <border type="none"/>
+                <children>
+                  <grid id="7e043" layout-manager="BorderLayout" hgap="0" vgap="0">
+                    <constraints border-constraint="West"/>
+                    <properties/>
+                    <border type="none"/>
+                    <children>
+                      <component id="d2687" class="javax.swing.JLabel">
+                        <constraints border-constraint="Center"/>
                         <properties>
-                          <font name="Tahoma" size="18"/>
+                          <font name="Franklin Gothic Book" size="18"/>
+                          <horizontalAlignment value="0"/>
+                          <text value="Residents' Appointments for Month:"/>
+                        </properties>
+                      </component>
+                    </children>
+                  </grid>
+                  <grid id="5740d" layout-manager="BorderLayout" hgap="0" vgap="0">
+                    <constraints border-constraint="East"/>
+                    <properties/>
+                    <border type="none"/>
+                    <children>
+                      <component id="5cbd4" class="javax.swing.JComboBox" binding="comboBox3" default-binding="true">
+                        <constraints border-constraint="Center"/>
+                        <properties>
+                          <font name="Franklin Gothic Book" size="16"/>
                           <model>
                             <item value="January 2026"/>
                             <item value="February 2026"/>
@@ -87,40 +305,59 @@
                           </model>
                         </properties>
                       </component>
-                      <component id="4f623" class="javax.swing.JTextPane" binding="Month">
-                        <constraints>
-                          <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="3" anchor="5" fill="0" indent="0" use-parent-layout="false">
-                            <preferred-size width="150" height="15"/>
-                          </grid>
-                        </constraints>
-                        <properties>
-                          <font name="Tahoma" size="20"/>
-                          <text value="&#9;Month:"/>
-                        </properties>
-                      </component>
                     </children>
                   </grid>
-                  <grid id="d9ad1" binding="editSched" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
-                    <margin top="0" left="0" bottom="0" right="0"/>
-                    <constraints>
-                      <tabbedpane title="Edit Schedule"/>
-                    </constraints>
+                  <grid id="ef751" layout-manager="BorderLayout" hgap="0" vgap="0">
+                    <constraints border-constraint="South"/>
                     <properties/>
                     <border type="none"/>
-                    <children/>
+                    <children>
+                      <grid id="2339a" layout-manager="BorderLayout" hgap="0" vgap="0">
+                        <constraints border-constraint="Center"/>
+                        <properties/>
+                        <border type="none"/>
+                        <children>
+                          <component id="abbfe" class="javax.swing.JLabel">
+                            <constraints border-constraint="Center"/>
+                            <properties>
+                              <font name="Franklin Gothic Book" size="16" style="1"/>
+                              <text value="List of Appointments for February 2026:"/>
+                            </properties>
+                          </component>
+                          <grid id="b6246" layout-manager="BorderLayout" hgap="0" vgap="0">
+                            <constraints border-constraint="South"/>
+                            <properties/>
+                            <border type="none"/>
+                            <children>
+                              <component id="38b96" class="javax.swing.JList" binding="namesList">
+                                <constraints border-constraint="Center"/>
+                                <properties>
+                                  <model>
+                                    <item value="Dee D. Phail"/>
+                                    <item value="Jeffrey P. Dofil"/>
+                                    <item value="Juan C. Miguel"/>
+                                  </model>
+                                </properties>
+                              </component>
+                              <component id="895a8" class="javax.swing.JList" binding="dateList">
+                                <constraints border-constraint="East"/>
+                                <properties>
+                                  <model>
+                                    <item value="February 15, 2026 10 : 30"/>
+                                    <item value="February 19, 2026  8 : 30"/>
+                                    <item value="February 28, 2026  3 : 30"/>
+                                  </model>
+                                </properties>
+                              </component>
+                            </children>
+                          </grid>
+                        </children>
+                      </grid>
+                    </children>
                   </grid>
                 </children>
-              </tabbedpane>
+              </grid>
             </children>
-          </grid>
-          <grid id="b2877" binding="appointmentsPanel" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
-            <margin top="0" left="0" bottom="0" right="0"/>
-            <constraints>
-              <tabbedpane title="Appointments"/>
-            </constraints>
-            <properties/>
-            <border type="none"/>
-            <children/>
           </grid>
         </children>
       </tabbedpane>
