@@ -23,7 +23,7 @@ public class MainFrameDoctor extends JFrame {
     private JTable createSchedCalendar;
     private JComboBox editDate;
     private JTable editSchedCalendar;
-    private JComboBox comboBox3;
+    private JComboBox appointmentDate;
     private JList namesList;
     private JList dateList;
     private JPanel createSchedContainer;
@@ -49,6 +49,11 @@ public class MainFrameDoctor extends JFrame {
     private JButton editSaveBtn;
     private JButton editCancelBtn;
     private JTextPane pleaseClickTheDayTextPane;
+    private JPanel listContainer;
+    private JPanel resTxtContainer;
+    private JPanel appointmentDateContainer;
+    private JPanel appointmentListContainer;
+    private JPanel listsContainers;
 
     public MainFrameDoctor() {
         super();
@@ -65,6 +70,10 @@ public class MainFrameDoctor extends JFrame {
         initializeMonths();
         initializeTables();
 
+        createSchedCalendar.setDefaultRenderer(
+                Object.class,
+                new AvailabilityCellMarker()
+        );
 
         setVisible(true);
     }
@@ -134,9 +143,29 @@ public class MainFrameDoctor extends JFrame {
         }
     }
 
+    public JComboBox getCreateSchedDate() {
+        return createSchedDate;
+    }
+
+    public JTable getCreateSchedCalendar() {
+        return createSchedCalendar;
+    }
+
+    public JButton getCreateSchedSaveBtn() {
+        return createSchedSaveBtn;
+    }
+
+    public JButton getCreateSchedCancelBtn() {
+        return createSchedCancelBtn;
+    }
+
+
+
     public static void main(String[] args) {
         SwingUtilities.invokeLater(MainFrameDoctor::new);
     }
+
+
 }
 
 

@@ -22,7 +22,9 @@
             <constraints>
               <tabbedpane title="Home"/>
             </constraints>
-            <properties/>
+            <properties>
+              <background color="-1"/>
+            </properties>
             <border type="none"/>
             <children>
               <component id="2fcfd" class="javax.swing.JLabel">
@@ -175,13 +177,16 @@
                         <children>
                           <scrollpane id="30890" binding="scrollPane1">
                             <constraints border-constraint="Center"/>
-                            <properties/>
+                            <properties>
+                              <background color="-1"/>
+                            </properties>
                             <border type="none"/>
                             <children>
                               <component id="c2363" class="javax.swing.JTable" binding="createSchedCalendar">
                                 <constraints/>
                                 <properties>
                                   <autoResizeMode value="4"/>
+                                  <background color="-1"/>
                                   <preferredScrollableViewportSize width="500" height="400"/>
                                 </properties>
                               </component>
@@ -369,24 +374,31 @@
             <constraints>
               <tabbedpane title="Appointments"/>
             </constraints>
-            <properties/>
+            <properties>
+              <background color="-1"/>
+            </properties>
             <border type="none"/>
             <children>
-              <grid id="585e" layout-manager="BorderLayout" hgap="0" vgap="0">
+              <grid id="585e" binding="listContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
                 <constraints>
                   <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
                 </constraints>
-                <properties/>
+                <properties>
+                  <background color="-1"/>
+                </properties>
                 <border type="none"/>
                 <children>
-                  <grid id="7e043" layout-manager="BorderLayout" hgap="0" vgap="0">
+                  <grid id="7e043" binding="resTxtContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
                     <constraints border-constraint="West"/>
-                    <properties/>
+                    <properties>
+                      <background color="-1"/>
+                    </properties>
                     <border type="none"/>
                     <children>
                       <component id="d2687" class="javax.swing.JLabel">
                         <constraints border-constraint="Center"/>
                         <properties>
+                          <background color="-1"/>
                           <font name="Franklin Gothic Book" size="18"/>
                           <horizontalAlignment value="0"/>
                           <text value="Residents' Appointments for Month:"/>
@@ -394,14 +406,18 @@
                       </component>
                     </children>
                   </grid>
-                  <grid id="5740d" layout-manager="BorderLayout" hgap="0" vgap="0">
+                  <grid id="5740d" binding="appointmentDateContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
                     <constraints border-constraint="East"/>
-                    <properties/>
+                    <properties>
+                      <background color="-1"/>
+                      <enabled value="false"/>
+                    </properties>
                     <border type="none"/>
                     <children>
-                      <component id="5cbd4" class="javax.swing.JComboBox" binding="comboBox3" default-binding="true">
+                      <component id="5cbd4" class="javax.swing.JComboBox" binding="appointmentDate">
                         <constraints border-constraint="Center"/>
                         <properties>
+                          <background color="-1"/>
                           <font name="Franklin Gothic Book" size="16"/>
                           <model>
                             <item value="January 2026"/>
@@ -426,9 +442,11 @@
                     <properties/>
                     <border type="none"/>
                     <children>
-                      <grid id="2339a" layout-manager="BorderLayout" hgap="0" vgap="0">
+                      <grid id="2339a" binding="appointmentListContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
                         <constraints border-constraint="Center"/>
-                        <properties/>
+                        <properties>
+                          <background color="-1"/>
+                        </properties>
                         <border type="none"/>
                         <children>
                           <component id="abbfe" class="javax.swing.JLabel">
@@ -438,14 +456,17 @@
                               <text value="List of Appointments for February 2026:"/>
                             </properties>
                           </component>
-                          <grid id="b6246" layout-manager="BorderLayout" hgap="0" vgap="0">
+                          <grid id="b6246" binding="listsContainers" layout-manager="BorderLayout" hgap="0" vgap="0">
                             <constraints border-constraint="South"/>
-                            <properties/>
+                            <properties>
+                              <background color="-1"/>
+                            </properties>
                             <border type="none"/>
                             <children>
                               <component id="38b96" class="javax.swing.JList" binding="namesList">
                                 <constraints border-constraint="Center"/>
                                 <properties>
+                                  <background color="-1"/>
                                   <model>
                                     <item value="Dee D. Phail"/>
                                     <item value="Jeffrey P. Dofil"/>
@@ -456,6 +477,7 @@
                               <component id="895a8" class="javax.swing.JList" binding="dateList">
                                 <constraints border-constraint="East"/>
                                 <properties>
+                                  <background color="-1"/>
                                   <model>
                                     <item value="February 15, 2026 10 : 30"/>
                                     <item value="February 19, 2026  8 : 30"/>
