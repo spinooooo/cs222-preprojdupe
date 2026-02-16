@@ -6,19 +6,22 @@ public class Doctor {
     private int ID;
     private String specialization;
     private Schedule schedule;
+    private String status;
 
     public Doctor () {
         this.firstName = "";
         this.lastName = "";
         this.ID = 0;
         this.specialization = "";
+        this.status = "";
     }
 
-    public Doctor (String fN, String lN, int ID, String spe) {
+    public Doctor (String fN, String lN, int ID, String spe,String status) {
         this.firstName = fN;
         this.lastName = lN;
         this.ID = ID;
         this.specialization = spe;
+        this.status = "";
     }
 
     public int getID() {
@@ -37,6 +40,10 @@ public class Doctor {
         return specialization;
     }
 
+    public String getStatus() {
+        return status;
+    }
+
     public void setFirstName(String firstName) {
         this.firstName = firstName;
     }
@@ -51,6 +58,10 @@ public class Doctor {
 
     public void setSpecialization(String specialization) {
         this.specialization = specialization;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 
     public String toString() {
