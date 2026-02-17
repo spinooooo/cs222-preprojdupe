@@ -1,5 +1,6 @@
 package server;
 
+import client.model.Appointment;
 import client.modelmanager.*;
 
 import java.io.*;
@@ -16,6 +17,12 @@ public class ClientHandler implements Runnable{
 
     public ClientHandler (Socket socket) {
         this.socket = socket;
+        appointmentManager = new AppointmentManager();
+        scheduleManager = new ScheduleManager();
+        adminManager = new AdminManager();
+        scheduleManager = new ScheduleManager();
+        doctorManager = new DoctorManager();
+        residentManager = new ResidentManager();
     }
 
     @Override
@@ -30,11 +37,9 @@ public class ClientHandler implements Runnable{
                 ){
             String reqXML;
             while ((reqXML = in.readLine()) != null) {
-
-                String request = parseRequest(reqXML);
-                String response = processRequest(request);
-                String responseXML = convertResponseToXML(response);
-
+                    Request request = parseRequest(reqXML);
+                    Response response = processRequest(request);
+                    String resXML = convertResponseToXML(response);
                 out.println();
             }
 
@@ -43,63 +48,63 @@ public class ClientHandler implements Runnable{
         }
     }
 
-    /* Disclaimer: Might add two separate classes for request and response if so needed*/
-    private String processRequest (String request) {
+    private Response processRequest(Request request) {
         if (request == null) {
-            return "Invalid request";
+            return new Response(false, "Invalid format", null);
         }
-
+            /* TODO: Needed fixes for this method
+            * 1. Calling of the Manager Classes in the appointments and schedules
+            * 2. CASE USER_LOGIN  */
         try {
-            switch (request) {
-
-                case "BOOK_APPOINTMENTS":
-                    boolean booked = false;
-
-                    if (!booked) return "Booking successfull";
-                    else return "Slot has already been taken";
-
+            switch (request.getOperation()) {
+                case "BOOK_APPOINTMENT":
+                    boolean booked = appointmentManager.addAppointment(request.getData());
+                return new Response(booked, booked ? "Booking Successful" : "Slot taken", null);
 
                 case "CANCEL_APPOINTMENT":
-                    //appointmentManager.removeAppointment();
-                    return "Appointment Canceled";
+                    appointmentManager.removeAppointment(request.getData());
+                    return new Response(true, "Appointment Cancelled", null);
 
                 case "CREATE_SCHEDULE":
-                    return "Schedule created";
+                    return new Response(true, "Schedule Created", null);
 
                 case "SEARCH_SCHEDULE":
-                    String schedList = scheduleManager.getAllSchedules().toString();
-
-                    return "Schedule found" + schedList;
+                    String schedules = scheduleManager.findScheduleById(request.getData());
+                    return new Response(true, "Schedules Retrieved", schedules);
 
                 case "LOGIN":
                     boolean valid = false;
-
-                    if (!valid) return "Login success";
-                    else return "Invalid credentials please double check";
+                    return new Response(valid, valid ? "Login Successful" : "Invalid Credentials", null);
 
                 default:
-                    return "Unknown request";
+                    return new Response(false, "Unknown Request Action", null);
+
+
             }
 
+        } catch (Exception e) {
+            throw new RuntimeException(e);
 
+            return new Response(false, "Server has encountered an error", null);
+        }
+    }
+
+    private Request parseRequest(String xml) {
+        try {
+            String action = xml.split("<action>")[1].split("</action>")[0];
+            String data = xml.split("<data>")[1].split("</data>")[0];
+
+            return new Request(action, data);
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
 
-    private String parseRequest (String xml) {
-        try {
-            String action = xml.split("<action>")[1].split("</action>")[0];
-            String data = xml.split("<data>")[1].split("</data>")[1];
-
-            return action + data;
-        } catch (Exception e) {
-            System.out.println("Parsing failure");
-            return null;
-        }
-    }
-
-    private String convertResponseToXML(String response) {
-        return "";
+    private String convertResponseToXML (Response response) {
+        return "<response>" +
+                "<success>" + response.isSuccess() + "</success>" +
+                "<message>" + response.getMessage() + "</message>" +
+                "<data>" + response.getData() + "</data>" +
+                "</response>";
     }
 }
