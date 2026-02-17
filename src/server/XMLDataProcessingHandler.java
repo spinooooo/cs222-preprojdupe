@@ -3,6 +3,7 @@ package server;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
+import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.w3c.dom.Document;
 
@@ -14,6 +15,7 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import java.io.File;
 import java.io.IOException;
+import java.io.StringReader;
 import java.util.ArrayList;
 
 public class XMLDataProcessingHandler {
@@ -159,5 +161,27 @@ public class XMLDataProcessingHandler {
         return node;
     }
 
+    public void mergeClientXML(String clientXmlString) {
+        try {
+            DocumentBuilderFactory dcFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dcFactory.newDocumentBuilder();
+            Document clientDoc = builder.parse(new InputSource(new StringReader(clientXmlString)));
+
+            Node clientResident = clientDoc.getElementsByTagName("resident").item(0);
+
+            if (clientResident != null) {
+                Document mainDoc = builder.parse(new File("healthcenter.xml"));
+                Node mainRoot = mainDoc.getDocumentElement();
+                Node importedNode = mainDoc.importNode(clientResident, true);
+
+                mainRoot.appendChild(importedNode);
+
+                saveDocument(mainDoc, "healthcenter.xml");
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
 
 }

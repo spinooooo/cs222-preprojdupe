@@ -26,6 +26,12 @@ public class ScheduleManager {
     public Optional<Schedule> findScheduleById(String id) {
         return schedules.stream().filter(s -> s.getScheduleID().equals(id)).findFirst();
     }
+    public String findScheduleById(java.util.Map<String, Object> data) {
+        String id = String.valueOf(data.get("scheduleID"));
+        Optional<Schedule> result = findScheduleById(id);
+
+        return result.map(Schedule::getScheduleID).orElse("Schedule Not Found");
+    }
 
     public List<Schedule> getAllSchedules() {
         return new ArrayList<>(schedules);

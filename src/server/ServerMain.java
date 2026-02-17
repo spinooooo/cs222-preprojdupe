@@ -12,8 +12,6 @@ public class ServerMain {
     static void main() {
 
         int port = 6767;
-
-
         try {
 
             HealthServer healthServer = new HealthServer(port);
