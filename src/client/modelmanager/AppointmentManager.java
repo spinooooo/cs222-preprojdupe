@@ -57,6 +57,23 @@ public class AppointmentManager {
             System.out.println("Error: Appointment ID already exists.");
         }
     }
+    public boolean addAppointment(java.util.Map<String, Object> data) {
+        try {
+            String id = String.valueOf(data.get("appointmentID"));
+            String residentID = String.valueOf(data.get("residentID"));
+            String doctorID = String.valueOf(data.get("doctorID"));
+
+            Appointment appt = new Appointment();
+            appt.setAppointmentID(id);
+            appt.setResidentID(residentID);
+            appt.setDoctorID(doctorID);
+
+            this.addAppointment(appt);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
 
 
     public Optional<Appointment> findAppointmentById(String id) {
@@ -76,6 +93,13 @@ public class AppointmentManager {
 
     public boolean removeAppointment(String id) {
         return appointments.removeIf(a -> a.getAppointmentID().equals(id));
+    }
+    public boolean removeAppointment(java.util.Map<String, Object> data) {
+        Object idObj = data.get("appointmentID");
+        if (idObj == null) return false;
+
+        String id = String.valueOf(idObj);
+        return removeAppointment(id); // Call the original method
     }
 
 

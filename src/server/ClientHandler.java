@@ -83,9 +83,8 @@ public class ClientHandler implements Runnable{
             }
 
         } catch (Exception e) {
-            throw new RuntimeException(e);
-
-            return new Response(false, "Server has encountered an error", null);
+            e.printStackTrace();
+            return new Response(false, "Server Error: " + e.getMessage(), null);
         }
     }
 
