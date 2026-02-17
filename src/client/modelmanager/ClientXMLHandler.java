@@ -24,8 +24,6 @@ public class ClientXMLHandler {
 
             addNode(doc, resident, "name", name);
             addNode(doc, resident, "contact", contact);
-
-
             Element appointment = doc.createElement("appointment");
             resident.appendChild(appointment);
 
