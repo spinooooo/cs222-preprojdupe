@@ -20,6 +20,11 @@ public class Request implements Serializable {
         this.data = data;
     }
 
+    public Request(String op, String res) {
+        this.operation = op;
+        this.resouce = res;
+    }
+
     public void setOperation(String operation) {
         this.operation = operation;
     }
