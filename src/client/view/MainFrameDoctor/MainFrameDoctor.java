@@ -19,9 +19,9 @@ public class MainFrameDoctor extends JFrame {
     private JPanel createSched;
     private JPanel editSched;
     private JPanel appointmentsPanel;
-    private JComboBox createSchedDate;
+    private JComboBox<String> createSchedDate;
     private JTable createSchedCalendar;
-    private JComboBox editDate;
+    private JComboBox<String> editDate;
     private JTable editSchedCalendar;
     private JComboBox appointmentDate;
     private JList namesList;
@@ -86,7 +86,7 @@ public class MainFrameDoctor extends JFrame {
                 "October 2026","November 2026","December 2026"
         };
 
-        createSchedDate.setModel(new DefaultComboBoxModel(months));
+        createSchedDate.setModel(new DefaultComboBoxModel<>(months));
         editDate.setModel(new DefaultComboBoxModel(months));
 
     }
@@ -114,7 +114,7 @@ public class MainFrameDoctor extends JFrame {
     }
 
 
-    private void generateCalendar(DefaultTableModel model, YearMonth yearMonth) {
+    public void generateCalendar(DefaultTableModel model, YearMonth yearMonth) {
 
         model.setRowCount(0);
 
@@ -159,6 +159,21 @@ public class MainFrameDoctor extends JFrame {
         return createSchedCancelBtn;
     }
 
+    public JComboBox getEditDate() {
+        return editDate;
+    }
+
+    public JTable getEditSchedCalendar() {
+        return editSchedCalendar;
+    }
+
+    public JButton getEditSaveBtn() {
+        return editSaveBtn;
+    }
+
+    public JButton getEditCancelBtn() {
+        return editCancelBtn;
+    }
 
 
     public static void main(String[] args) {
