@@ -161,7 +161,7 @@ public class DoctorsScheduleController {
             List<String> daysList = new ArrayList<>(availableDays);
             Collections.sort(daysList);
 
-            String xmlRequest = xmlHandler.createDoctorSchedule(drID, month, daysList);
+            String xmlRequest = xmlHandler.buildDoctorSchedule(drID, month, daysList);
 
             connection.send(xmlRequest);
 

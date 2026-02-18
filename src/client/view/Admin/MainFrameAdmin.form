@@ -93,6 +93,29 @@
                   <background color="-1"/>
                 </properties>
               </component>
+              <grid id="75549" binding="actionsDrContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                <constraints border-constraint="South"/>
+                <properties>
+                  <background color="-1"/>
+                </properties>
+                <border type="none"/>
+                <children>
+                  <component id="3e990" class="javax.swing.JButton" binding="editDoctor">
+                    <constraints border-constraint="Center"/>
+                    <properties>
+                      <background color="-10197916"/>
+                      <text value="Edit Account"/>
+                    </properties>
+                  </component>
+                  <component id="fbe42" class="javax.swing.JButton" binding="deleteDr">
+                    <constraints border-constraint="South"/>
+                    <properties>
+                      <background color="-5762034"/>
+                      <text value="Delete Account"/>
+                    </properties>
+                  </component>
+                </children>
+              </grid>
             </children>
           </grid>
           <grid id="b918f" binding="ResidentsPane" layout-manager="BorderLayout" hgap="0" vgap="0">
@@ -127,6 +150,28 @@
                   <background color="-1"/>
                 </properties>
               </component>
+              <grid id="bb017" binding="actionsResContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                <constraints border-constraint="South"/>
+                <properties/>
+                <border type="none"/>
+                <children>
+                  <component id="278e4" class="javax.swing.JButton" binding="editRes">
+                    <constraints border-constraint="Center"/>
+                    <properties>
+                      <background color="-10197916"/>
+                      <text value="Edit Account"/>
+                    </properties>
+                  </component>
+                  <component id="6bea8" class="javax.swing.JButton" binding="deleteRes">
+                    <constraints border-constraint="South"/>
+                    <properties>
+                      <background color="-5762034"/>
+                      <enabled value="true"/>
+                      <text value="Delete Account"/>
+                    </properties>
+                  </component>
+                </children>
+              </grid>
             </children>
           </grid>
         </children>

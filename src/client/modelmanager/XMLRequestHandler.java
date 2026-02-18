@@ -5,7 +5,6 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.*;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
@@ -127,6 +126,15 @@ public class XMLRequestHandler {
         }
     }
 
+    /*
+    Sample output:
+    <request type="getDoctorSchedule">
+        <schedule doctorID="D001">
+            <month>2</month>
+        </schedule>
+    </request>
+    */
+
     public String getDoctorSchedule(String drID, String month){
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
@@ -160,7 +168,22 @@ public class XMLRequestHandler {
         }
     }
 
-    public String createDoctorSchedule (String drID, String month, List<String> availablesDays){
+
+    /*
+    Sample Output:
+    <request type="createDoctorSchedule">
+        <schedule doctorID="D001">
+            <month>2</month>
+            <availableDays>
+                <day>3</day>
+                <day>5</day>
+                <day>10</day>
+                <day>15</day>
+            </availableDays>
+        </schedule>
+    </request>
+    */
+    public String buildDoctorSchedule(String drID, String month, List<String> availablesDays){
         try{
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
@@ -201,6 +224,22 @@ public class XMLRequestHandler {
         }
     }
 
+
+    /*
+    Sample Output:
+    <request type="updateDoctorSchedule">
+        <schedule doctorID="D001">
+            <month>2</month>
+            <availableDays>
+                <day>1</day>
+                <day>2</day>
+                <day>8</day>
+                <day>22</day>
+            </availableDays>
+        </schedule>
+    </request>
+
+    */
     public String updateDoctorSchedule(String drID, String month, List<String> days){
         try{
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
@@ -241,8 +280,13 @@ public class XMLRequestHandler {
         }
     }
 
+
+    /*
+    Sample Output:
+    <request type="getDoctors"/>
+    */
     //gets list of doctors from the server
-    public String getDoctorsList() {
+    public String buildDoctorsList() {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
@@ -268,8 +312,12 @@ public class XMLRequestHandler {
         }
     }
 
-    //gets list of residents from the server
-    public String getResidentsList() {
+    /*
+    Sample Output:
+    <request type="getResidents"/>
+    */
+
+    public String buildResidentsList() {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();

@@ -31,7 +31,7 @@ public class AdminController {
         try {
             if (!connection.connect()) return;
 
-            String request = xmlHandler.getDoctorsList();
+            String request = xmlHandler.buildDoctorsList();
             connection.send(request);
 
             String response = connection.receive();
@@ -59,7 +59,7 @@ public class AdminController {
         try {
             if (!connection.connect()) return;
 
-            String request = xmlHandler.getResidentsList();
+            String request = xmlHandler.buildResidentsList();
             connection.send(request);
 
             String response = connection.receive();
