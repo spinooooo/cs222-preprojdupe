@@ -37,6 +37,7 @@ public class MainFrameClient extends JFrame {
 
         initDropdowns();
         initTables();
+        setupMutuallyExclusiveStatusCheckBoxes();
 
         setContentPane(mainPanel);
         setVisible(true);
@@ -110,6 +111,38 @@ public class MainFrameClient extends JFrame {
 
         appointmentsTable.setModel(appointmentsTableModel);
         schedulesTable.setModel(schedulesTableMode);
+    }
+
+    public void setupMutuallyExclusiveStatusCheckBoxes() {
+        JCheckBox[] boxes = {completedAppointmentsCheckBox, upcomingAppointmentsCheckBox, cancelledAppointmentsCheckBox};
+
+        for (JCheckBox box : boxes) {
+            box.addActionListener(e -> {
+                if (box.isSelected()) {
+                    // Disable all other checkboxes
+                    for (JCheckBox other : boxes) {
+                        if (other != box) {
+                            other.setEnabled(false);
+                            other.setSelected(false); // optional: uncheck others
+                        }
+                    }
+                } else {
+                    // Re-enable all checkboxes if none are selected
+                    boolean anySelected = false;
+                    for (JCheckBox b : boxes) {
+                        if (b.isSelected()) {
+                            anySelected = true;
+                            break;
+                        }
+                    }
+                    if (!anySelected) {
+                        for (JCheckBox b : boxes) {
+                            b.setEnabled(true);
+                        }
+                    }
+                }
+            });
+        }
     }
 
     public void showMessage(String message) {
