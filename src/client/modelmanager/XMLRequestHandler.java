@@ -33,7 +33,7 @@ public class XMLRequestHandler {
         </appointment>
     </request>
      */
-    public String createAppointment(Appointment appointment) {
+    public String buildCreateAppointmentRequest(Appointment appointment) {
         try {
             // create new DOM document. this is required para makagawa ng xml obj string
             DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
