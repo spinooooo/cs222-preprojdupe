@@ -1,6 +1,5 @@
 package server;
 
-import client.model.Appointment;
 import client.modelmanager.*;
 
 import java.io.*;

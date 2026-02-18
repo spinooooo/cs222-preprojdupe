@@ -1,6 +1,6 @@
 package client.modelmanager;
 
-import client.model.Doctor;
+import model.Doctor;
 
 import java.util.ArrayList;
 import java.util.List;
