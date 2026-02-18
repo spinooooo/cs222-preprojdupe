@@ -12,6 +12,7 @@ public class Appointment {
     private String serviceType;
     private LocalTime startTime;
     private LocalTime endTime;
+    private boolean isCancelled;
 
     public Appointment () {
         this.appointmentID = "";
@@ -21,6 +22,7 @@ public class Appointment {
         this.serviceType = "";
         this.startTime = null;
         this.endTime = null;
+        this.isCancelled = false;
     }
 
     public Appointment (String appointmentID, LocalDate date,
@@ -33,6 +35,7 @@ public class Appointment {
         this.serviceType = serviceType;
         this.startTime = startTime;
         this.endTime = endTime;
+        this.isCancelled = false;
     }
 
     public String getStatus() {
@@ -100,5 +103,13 @@ public class Appointment {
 
     public LocalTime getStartTime() {
         return startTime;
+    }
+
+    public boolean isCancelled() {
+        return isCancelled;
+    }
+
+    public void setCancelled(boolean cancelled) {
+        isCancelled = cancelled;
     }
 }
