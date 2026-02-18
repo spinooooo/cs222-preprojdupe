@@ -116,6 +116,15 @@ public class MainFrameClient extends JFrame {
         JOptionPane.showMessageDialog(mainPanel, message);
     }
 
+    public boolean showConfirmPrompt(String message) {
+        int choice = JOptionPane.showConfirmDialog(mainPanel, message);
+        if (choice == JOptionPane.OK_OPTION) {
+            return true;
+        } else {
+            return false;
+        }
+    }
+
     public String getResidentID() {
         return residentID;
     }
