@@ -8,6 +8,9 @@ public class ResidentService {
     private ResidentRepo repository;
 
 
+    public ResidentService(){
+        this.repository = null;
+    }
     public ResidentService(ResidentRepo repository) {
         this.repository = repository;
     }
