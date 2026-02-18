@@ -1,7 +1,12 @@
 package server;
 
 import client.modelmanager.*;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.xml.sax.InputSource;
 
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.*;
 import java.net.*;
 
@@ -17,7 +22,6 @@ public class ClientHandler implements Runnable{
     public ClientHandler (Socket socket) {
         this.socket = socket;
         appointmentManager = new AppointmentManager();
-        scheduleManager = new ScheduleManager();
         adminManager = new AdminManager();
         scheduleManager = new ScheduleManager();
         doctorManager = new DoctorManager();
@@ -39,7 +43,7 @@ public class ClientHandler implements Runnable{
                     Request request = parseRequest(reqXML);
                     Response response = processRequest(request);
                     String resXML = convertResponseToXML(response);
-                out.println();
+                out.println(resXML);
             }
 
         } catch (IOException e) {
@@ -89,8 +93,16 @@ public class ClientHandler implements Runnable{
 
     private Request parseRequest(String xml) {
         try {
-            String action = xml.split("<action>")[1].split("</action>")[0];
-            String data = xml.split("<data>")[1].split("</data>")[0];
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
+
+            InputSource is = new InputSource(new StringReader(xml));
+            Document doc = builder.parse(is);
+
+            Element root = doc.getDocumentElement();
+
+            String action = root.getAttribute("type"); // gets createAppointment
+            String data = root.getTextContent(); // or parse appointment node properly
 
             return new Request(action, data);
         } catch (Exception e) {

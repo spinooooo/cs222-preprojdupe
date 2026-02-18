@@ -15,7 +15,7 @@ import java.util.List;
 public class XMLRequestHandler {
     /*
     SAMPLE String output nito:
-    <request type="createAppointment">
+    <request type="BOOK_APPOINTMENT">
         <appointment appID="A102">
             <resident>R001</resident>
             <doctor>D005</doctor>
@@ -42,7 +42,7 @@ public class XMLRequestHandler {
 
             // this makes <request type="createAppointment"> na kilangan ni server to know which method to use
             Element rootElement = doc.createElement("request");
-            rootElement.setAttribute("type", "createAppointment");
+            rootElement.setAttribute("type", "BOOK_APPOINTMENT");
             doc.appendChild(rootElement);
 
             // basically create an appointment object (aka element) and sets the appointmentID as its value to make it unique
@@ -97,7 +97,7 @@ public class XMLRequestHandler {
     }
 
     /*
-    <request type="getResAppointments">
+    <request type="GET_RES_APPOINTMENTS">
         <residentID>R1234</residentID>
     </request>
      */
@@ -108,7 +108,7 @@ public class XMLRequestHandler {
             Document doc = dBuilder.newDocument();
 
             Element root = doc.createElement("request");
-            root.setAttribute("type", "getResAppointments");
+            root.setAttribute("type", "GET_RES_APPOINTMENTS");
             doc.appendChild(root);
 
             addNode(doc, root, "residentID", residentID);
@@ -132,7 +132,7 @@ public class XMLRequestHandler {
     }
 
     /*
-    <request type="cancelAppointment">
+    <request type="CANCEL_APPOINTMENT">
         <appointmentID>A-1234</appointmentID>
     </request>
      */
@@ -143,7 +143,7 @@ public class XMLRequestHandler {
             Document doc = dBuilder.newDocument();
 
             Element root = doc.createElement("request");
-            root.setAttribute("type", "cancelAppointment");
+            root.setAttribute("type", "CANCEL_APPOINTMENT");
             doc.appendChild(root);
 
             addNode(doc, root, "appointmentID", appointmentID);
@@ -167,7 +167,7 @@ public class XMLRequestHandler {
     }
 
     /*
-    <request type="removeAppointment">
+    <request type="REMOVE_APPOINTMENT">
         <appointmentID>A-1234</appointmentID>
     </request>
      */
@@ -178,7 +178,7 @@ public class XMLRequestHandler {
             Document doc = dBuilder.newDocument();
 
             Element root = doc.createElement("request");
-            root.setAttribute("type", "removeAppointment");
+            root.setAttribute("type", "REMOVE_APPOINTMENT");
             doc.appendChild(root);
 
             addNode(doc, root, "appointmentID", appointmentID);
@@ -203,7 +203,7 @@ public class XMLRequestHandler {
 
     /*
     Sample output:
-    <request type="getDoctorSchedule">
+    <request type="GET_DOCTOR_SCHEDULE">
         <schedule doctorID="D001">
             <month>2</month>
         </schedule>
@@ -217,7 +217,7 @@ public class XMLRequestHandler {
             Document doc = builder.newDocument();
 
             Element root = doc.createElement("request");
-            root.setAttribute("type", "getDoctorSchedule");
+            root.setAttribute("type", "GET_DOCTOR_SCHEDULE");
             doc.appendChild(root);
 
             Element scheduleElem = doc.createElement("schedule");
@@ -250,7 +250,7 @@ public class XMLRequestHandler {
             Document doc = builder.newDocument();
 
             Element root = doc.createElement("request");
-            root.setAttribute("type", "createDoctorSchedule");
+            root.setAttribute("type", "CREATE_SCHEDULE");
             doc.appendChild(root);
 
             Element scheduleElem = doc.createElement("schedule");
@@ -287,7 +287,7 @@ public class XMLRequestHandler {
 
     /*
     Sample Output:
-    <request type="updateDoctorSchedule">
+    <request type="UPDATE_SCHEDULE">
         <schedule doctorID="D001">
             <month>2</month>
             <availableDays>
@@ -307,7 +307,7 @@ public class XMLRequestHandler {
             Document doc = builder.newDocument();
 
             Element root = doc.createElement("request");
-            root.setAttribute("type", "updateDoctorSchedule");
+            root.setAttribute("type", "UPDATE_SCHEDULE");
             doc.appendChild(root);
 
             Element scheduleElem = doc.createElement("schedule");
@@ -343,17 +343,17 @@ public class XMLRequestHandler {
 
     /*
     Sample Output:
-    <request type="getDoctors"/>
+    <request type="GET_DOCTORS"/>
     */
     //gets list of doctors from the server
-    public String buildDoctorsList() {
+    public String buildDoctorsListResponse() {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
             Document doc = builder.newDocument();
 
             Element root = doc.createElement("request");
-            root.setAttribute("type", "getDoctors");
+            root.setAttribute("type", "GET_DOCTORS");
             doc.appendChild(root);
 
             TransformerFactory tf = TransformerFactory.newInstance();
@@ -374,17 +374,17 @@ public class XMLRequestHandler {
 
     /*
     Sample Output:
-    <request type="getResidents"/>
+    <request type="GET_RESIDENTS"/>
     */
 
-    public String buildResidentsList() {
+    public String buildResidentsListResponse() {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
             Document doc = builder.newDocument();
 
             Element root = doc.createElement("request");
-            root.setAttribute("type", "getResidents");
+            root.setAttribute("type", "GET_RESIDENTS");
             doc.appendChild(root);
 
             TransformerFactory tf = TransformerFactory.newInstance();
