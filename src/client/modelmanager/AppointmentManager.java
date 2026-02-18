@@ -63,7 +63,7 @@ public class AppointmentManager {
             String residentID = String.valueOf(data.get("residentID"));
             String doctorID = String.valueOf(data.get("doctorID"));
 
-            Appointment appt = new Appointment();
+            Appointment appt = new Appointment(UUID.randomUUID().toString(), residentId, doctorId, date, time, "BOOKED");
             appt.setAppointmentID(id);
             appt.setResidentID(residentID);
             appt.setDoctorID(doctorID);

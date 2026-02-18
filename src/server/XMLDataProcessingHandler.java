@@ -7,7 +7,6 @@ import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.w3c.dom.Document;
-
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -104,7 +103,7 @@ public class XMLDataProcessingHandler {
                     e.getElementsByTagName("lastname").item(0).getTextContent(),
                     e.getAttribute("id"),
                     e.getElementsByTagName("specialization").item(0).getTextContent(),
-                    e.getElementsByTagName("status").item(0).getTextContent());
+                    e.getElementsByTagName("status").item(0).getTextContent()));
         }
         return doctors;
     }
@@ -119,7 +118,7 @@ public class XMLDataProcessingHandler {
             Element e = (Element) nodes.item(i);
             admins.add(new Admin(e.getAttribute("id"),
                     e.getElementsByTagName("lastname").item(0).getTextContent(),
-                    e.getElementsByTagName("firstname").item(0).getTextContent());
+                    e.getElementsByTagName("firstname").item(0).getTextContent()));
         }
         return admins;
     }
@@ -164,7 +163,7 @@ public class XMLDataProcessingHandler {
         for(Doctor d : doctors){
 
             Element user = doc.createElement("doctor");
-            user.setAttribute("id", d.getId());
+            user.setAttribute("id", d.getID());
 
             Element fName = doc.createElement("firstname");
             fName.setTextContent(d.getFirstName());

@@ -24,8 +24,8 @@ public class DoctorManager {
     }
 
 
-    public Optional<Doctor> findDoctorById(int id) {
-        return doctors.stream().filter(d -> d.getID() == id).findFirst();
+    public Optional<Doctor> findDoctorById(String id) {
+        return doctors.stream().filter(d -> d.getID().equals(id)).findFirst();
     }
 
 
@@ -34,8 +34,8 @@ public class DoctorManager {
     }
 
 
-    public boolean removeDoctor(int id) {
-        return doctors.removeIf(d -> d.getID() == id);
+    public boolean removeDoctor(String id) {
+        return doctors.removeIf(d -> d.getID().equals(id));
     }
 
 

@@ -1,21 +1,13 @@
 package model;
 
 public class Resident {
-    private int ID;
+    private String ID;
     private String firstName;
     private String lastName;
     private Appointment appointment;
     private String status;
 
-    public Resident() {
-        this.ID = 0;
-        this.firstName = "";
-        this.lastName = "";
-        this.appointment = null;
-        this.status = "";
-    }
-
-    public Resident(int ID, String firstName, String lastName, String status) {
+    public Resident(String ID, String firstName, String lastName, String status) {
         this.ID = ID;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -23,7 +15,7 @@ public class Resident {
         this.status = "";
     }
 
-    public int getID() {
+    public String getID() {
         return ID;
     }
 
@@ -43,7 +35,7 @@ public class Resident {
         return status;
     }
 
-    public void setID(int ID) {
+    public void setID(String ID) {
         this.ID = ID;
     }
 

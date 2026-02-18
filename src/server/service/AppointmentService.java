@@ -62,19 +62,19 @@ public class AppointmentService {
 
     // READ
     public List<Appointment> getAllAppointments(){
-        return repository.findAll();
+        return repository.getAppointments();
     }
 
     // UPDATE
     public boolean cancelAppointment(String appointmentId){
 
-        var apptOpt = repository.findById(appointmentId);
+        var apptOpt = repository.getAppointmentById(appointmentId);
 
         if(apptOpt.isEmpty())
             return false;
 
         Appointment appt = apptOpt.get();
-        appt.setStatus("CANCELLED");
+        appt.setCancelled(true);
 
         repository.update(appt);
 

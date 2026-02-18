@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 public class ServerMain {
-    static void main() {
+    public static void main(String[] args) {
 
         int port = 6767;
         try {
