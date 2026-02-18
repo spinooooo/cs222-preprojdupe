@@ -1,9 +1,6 @@
 package server;
 
-import model.Admin;
-import model.Doctor;
-import model.Resident;
-import model.Schedule;
+import model.*;
 import org.w3c.dom.Element;
 import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
@@ -136,7 +133,7 @@ public class XMLDataProcessingHandler {
         for(Resident r : resident){
 
             Element user = doc.createElement("resident");
-            user.setAttribute("id", r.getId());
+            user.setAttribute("id", String.valueOf(r.getID()));
 
             Element fName = doc.createElement("firstname");
             fName.setTextContent(r.getFirstName());
@@ -167,7 +164,7 @@ public class XMLDataProcessingHandler {
         for(Doctor d : doctors){
 
             Element user = doc.createElement("doctor");
-            user.setAttribute("id", r.getId());
+            user.setAttribute("id", d.getId());
 
             Element fName = doc.createElement("firstname");
             fName.setTextContent(d.getFirstName());
@@ -237,7 +234,7 @@ public class XMLDataProcessingHandler {
                             .item(0).getTextContent(),
                     e.getElementsByTagName("date")
                             .item(0).getTextContent(),
-                    e.getElementsByTagName("time")
+                    e.getElementsByTagName("time").toString()
                             .item(0).getTextContent()
             ));
         }
@@ -260,10 +257,10 @@ public class XMLDataProcessingHandler {
             doctor.setTextContent(s.getDoctorID());
 
             Element date = doc.createElement("date");
-            date.setTextContent(s.getDate());
+            date.setTextContent(s.getDate().toString());
 
             Element appointment = doc.createElement("appointment");
-            appointment.setTextContent(s.getAppointments());
+            appointment.setTextContent(s.getAppointments().toString());
 
             sched.appendChild(doctor);
             sched.appendChild(date);
@@ -274,5 +271,68 @@ public class XMLDataProcessingHandler {
 
         saveDoc(doc, schedXML);
     }
+
+    public synchronized List<Appointment> loadAppointments(){
+
+        List<Appointment> list = new ArrayList<>();
+
+        Document doc = loadDocument(appointXML);
+
+        NodeList nodes = doc.getElementsByTagName("appointment");
+
+        for(int i=0;i<nodes.getLength();i++){
+
+            Element e = (Element) nodes.item(i);
+            /**
+            list.add(new Appointment(
+                    e.getAttribute("id"),
+                    e.getElementsByTagName("residentID")
+                            .item(0).getTextContent(),
+                    e.getElementsByTagName("doctorID")
+                            .item(0).getTextContent(),
+                    e.getElementsByTagName("date")
+                            .item(0).getTextContent(),
+                    e.getElementsByTagName("time")
+                            .item(0).getTextContent(),
+                    e.getElementsByTagName("status")
+                            .item(0).getTextContent()
+            ));**/
+        }
+
+        return list;
+    }
+
+    public synchronized void saveAppointments(List<Appointment> appointments){
+
+        Document doc = loadDocument(appointXML);
+        Element root = doc.getDocumentElement();
+        root.setTextContent("");
+
+        for(Appointment a : appointments){
+
+            Element appt = doc.createElement("appointment");
+            appt.setAttribute("id", a.getAppointmentID());
+
+            String[][] fields = {
+                    {"residentId", a.getResidentID()},
+                    {"doctorId", a.getDoctorID()},
+                    {"date", String.valueOf(a.getDate())},
+                    {"starttime", String.valueOf(a.getStartTime())},
+                    {"endtime", String.valueOf(a.getEndTime())},
+                    {"status", a.getStatus()}
+            };
+
+            for(String[] f : fields){
+                Element el = doc.createElement(f[0]);
+                el.setTextContent(f[1]);
+                appt.appendChild(el);
+            }
+
+            root.appendChild(appt);
+        }
+
+        saveDoc(doc, appointXML);
+    }
+
 
 }

@@ -1,0 +1,58 @@
+package model;
+
+import java.time.LocalDate;
+import java.util.List;
+
+public class Schedule {
+    private String scheduleID;
+    private String doctorID;
+    private LocalDate date;
+    private List<Appointment> appointments;
+
+    public Schedule () {
+        this.scheduleID = "";
+        this.doctorID = "";
+        this.date = null;
+        this.appointments = null;
+    }
+
+    public Schedule (String scheduleID, String doctorID,
+                     LocalDate date, List<Appointment> appointments) {
+        this.scheduleID = scheduleID;
+        this.doctorID = doctorID;
+        this.date = date;
+        this.appointments = appointments;
+    }
+
+    public void setDoctorID(String doctorID) {
+        this.doctorID = doctorID;
+    }
+
+    public void setDate(LocalDate date) {
+        this.date = date;
+    }
+
+    public void setScheduleID(String scheduleID) {
+        this.scheduleID = scheduleID;
+    }
+
+    public void setAppointments(List<Appointment> appointments) {
+        this.appointments = appointments;
+    }
+
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public String getDoctorID() {
+        return doctorID;
+    }
+
+    public String getScheduleID() {
+        return scheduleID;
+    }
+
+    public List<Appointment> getAppointments() {
+        return appointments;
+    }
+}
