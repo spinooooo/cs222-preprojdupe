@@ -6,6 +6,7 @@ import client.modelmanager.AppointmentManager;
 import model.Schedule;
 import client.modelmanager.XMLRequestHandler;
 import client.modelmanager.ScheduleManager;
+import client.modelmanager.XMLResponseHandler;
 import client.view.MainFrameClient;
 
 import javax.swing.*;
@@ -20,7 +21,8 @@ public class BookAppointmentController {
     AppointmentManager appointmentManager;
     ScheduleManager scheduleManager;
     ClientConnection connection;
-    XMLRequestHandler xmlHandler;
+    XMLRequestHandler xmlRequestHandler;
+    XMLResponseHandler xmlResponseHandler;
     List<Schedule> schedulesList;
 
     public BookAppointmentController(MainFrameClient frame, ClientConnection connection) {
@@ -29,7 +31,8 @@ public class BookAppointmentController {
 
         appointmentManager = new AppointmentManager();
         scheduleManager = new ScheduleManager();
-        xmlHandler = new XMLRequestHandler();
+        xmlRequestHandler = new XMLRequestHandler();
+        xmlResponseHandler = new XMLResponseHandler();
 
         schedulesList = scheduleManager.getAllSchedules();
 
@@ -104,11 +107,12 @@ public class BookAppointmentController {
         }
 
         // timeslot check
-        String[] timeslotTexts = frame.getTimeslotDropdownText().split("-"); // string format here is 13:00-14:00
-        if (timeslotTexts == null) {
+        String timeslotText = frame.getTimeslotDropdownText();
+        if (timeslotText == null) {
             frame.showMessage("Please select a timeslot");
             return;
         }
+        String[] timeslotTexts = timeslotText.split("-"); // string format here is 13:00-14:00
         LocalTime startTime = LocalTime.parse(timeslotTexts[0]);
         LocalTime endTime = LocalTime.parse(timeslotTexts[1]);
 
@@ -154,9 +158,18 @@ public class BookAppointmentController {
         );
 
         // make request and send to server
-        String xmlRequest = xmlHandler
+        String xmlRequest = xmlRequestHandler
                 .buildCreateAppointmentRequest(newAppointment);
         connection.send(xmlRequest);
+        String response = connection.receive();
+
+        if (xmlResponseHandler.isSuccess(response)) {
+            frame.showMessage("Appointment successfully booked!");
+            schedule.getAppointments().add(newAppointment); // update table immediately
+            populateTable();
+        } else {
+            frame.showMessage("Failed to book appointment. Try again.");
+        }
 
 
     }
