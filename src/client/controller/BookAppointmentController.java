@@ -4,7 +4,7 @@ import client.connection.ClientConnection;
 import client.model.Appointment;
 import client.modelmanager.AppointmentManager;
 import client.model.Schedule;
-import client.modelmanager.ClientXMLHandler;
+import client.modelmanager.XMLRequestHandler;
 import client.modelmanager.ScheduleManager;
 import client.view.MainFrameClient;
 
@@ -20,7 +20,7 @@ public class BookAppointmentController {
     AppointmentManager appointmentManager;
     ScheduleManager scheduleManager;
     ClientConnection connection;
-    ClientXMLHandler xmlHandler;
+    XMLRequestHandler xmlHandler;
     List<Schedule> schedulesList;
 
     public BookAppointmentController(MainFrameClient frame, ClientConnection connection) {
@@ -29,7 +29,7 @@ public class BookAppointmentController {
 
         appointmentManager = new AppointmentManager();
         scheduleManager = new ScheduleManager();
-        xmlHandler = new ClientXMLHandler();
+        xmlHandler = new XMLRequestHandler();
 
         schedulesList = scheduleManager.getAllSchedules();
 
@@ -155,7 +155,7 @@ public class BookAppointmentController {
 
         // make request and send to server
         String xmlRequest = xmlHandler
-                .createAppointmentFile(newAppointment);
+                .createAppointment(newAppointment);
         connection.send(xmlRequest);
 
 
