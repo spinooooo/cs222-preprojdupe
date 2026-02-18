@@ -10,6 +10,10 @@ import java.util.List;
 public class ScheduleService {
     private ScheduleRepo repository;
 
+    public ScheduleService(){
+        this.repository = null;
+    }
+
     public ScheduleService(ScheduleRepo repository) {
         this.repository = repository;
     }

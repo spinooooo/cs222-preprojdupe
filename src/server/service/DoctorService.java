@@ -7,6 +7,9 @@ import java.util.List;
 public class DoctorService {
     private DoctorRepo repository;
 
+    public DoctorService(){
+        this.repository = null;
+    }
     public DoctorService(DoctorRepo repository) {
         this.repository = repository;
     }
