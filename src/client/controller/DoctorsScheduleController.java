@@ -161,7 +161,7 @@ public class DoctorsScheduleController {
             List<String> daysList = new ArrayList<>(availableDays);
             Collections.sort(daysList);
 
-            String xmlRequest = xmlHandler.createDoctorSchedule(drID, month, daysList);
+            String xmlRequest = xmlHandler.buildDoctorSchedule(drID, month, daysList);
 
             connection.send(xmlRequest);
 
@@ -186,6 +186,8 @@ public class DoctorsScheduleController {
 
     private void loadScheduleForEdit() {
         try{
+
+            //Throws an error message being unable to connect to server
 
             if (!connection.connect()) {
                 JOptionPane.showMessageDialog(null, "Unable to connect to server.", "Connection Error", JOptionPane.ERROR_MESSAGE);

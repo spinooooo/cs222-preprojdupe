@@ -5,7 +5,6 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.*;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
@@ -34,7 +33,7 @@ public class XMLRequestHandler {
         </appointment>
     </request>
      */
-    public String buildCreateAppointmentRequest(Appointment appointment) {
+    public String createAppointment(Appointment appointment) {
         try {
             // create new DOM document. this is required para makagawa ng xml obj string
             DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
@@ -202,6 +201,15 @@ public class XMLRequestHandler {
         }
     }
 
+    /*
+    Sample output:
+    <request type="getDoctorSchedule">
+        <schedule doctorID="D001">
+            <month>2</month>
+        </schedule>
+    </request>
+    */
+
     public String getDoctorSchedule(String drID, String month){
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
@@ -276,6 +284,22 @@ public class XMLRequestHandler {
         }
     }
 
+
+    /*
+    Sample Output:
+    <request type="updateDoctorSchedule">
+        <schedule doctorID="D001">
+            <month>2</month>
+            <availableDays>
+                <day>1</day>
+                <day>2</day>
+                <day>8</day>
+                <day>22</day>
+            </availableDays>
+        </schedule>
+    </request>
+
+    */
     public String updateDoctorSchedule(String drID, String month, List<String> days){
         try{
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
@@ -315,6 +339,70 @@ public class XMLRequestHandler {
             return null;
         }
     }
+
+
+    /*
+    Sample Output:
+    <request type="getDoctors"/>
+    */
+    //gets list of doctors from the server
+    public String buildDoctorsList() {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "getDoctors");
+            doc.appendChild(root);
+
+            TransformerFactory tf = TransformerFactory.newInstance();
+            Transformer transformer = tf.newTransformer();
+
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    /*
+    Sample Output:
+    <request type="getResidents"/>
+    */
+
+    public String buildResidentsList() {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "getResidents");
+            doc.appendChild(root);
+
+            TransformerFactory tf = TransformerFactory.newInstance();
+            Transformer transformer = tf.newTransformer();
+
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
 
     private void addNode(Document doc , Element parent, String tagName, String data) {
         Element node = doc.createElement(tagName);
