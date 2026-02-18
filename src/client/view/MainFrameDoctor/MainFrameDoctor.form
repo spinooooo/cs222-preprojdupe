@@ -299,7 +299,9 @@
                             <children>
                               <component id="9e4e8" class="javax.swing.JTable" binding="editSchedCalendar">
                                 <constraints/>
-                                <properties/>
+                                <properties>
+                                  <background color="-1"/>
+                                </properties>
                               </component>
                             </children>
                           </scrollpane>

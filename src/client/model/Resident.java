@@ -5,19 +5,22 @@ public class Resident {
     private String firstName;
     private String lastName;
     private Appointment appointment;
+    private String status;
 
     public Resident() {
         this.ID = 0;
         this.firstName = "";
         this.lastName = "";
         this.appointment = null;
+        this.status = "";
     }
 
-    public Resident(int ID, String firstName, String lastName) {
+    public Resident(int ID, String firstName, String lastName, String status) {
         this.ID = ID;
         this.firstName = firstName;
         this.lastName = lastName;
         this.appointment = null;
+        this.status = "";
     }
 
     public int getID() {
@@ -36,6 +39,10 @@ public class Resident {
         return appointment;
     }
 
+    public String getStatus() {
+        return status;
+    }
+
     public void setID(int ID) {
         this.ID = ID;
     }
@@ -50,5 +57,9 @@ public class Resident {
 
     public void setAppointment(Appointment appointment) {
         this.appointment = appointment;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
     }
 }

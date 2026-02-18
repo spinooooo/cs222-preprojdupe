@@ -5,11 +5,13 @@ import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.transform.*;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import java.io.StringWriter;
 import java.time.LocalDate;
+import java.util.List;
 
 public class XMLRequestHandler {
     /*
@@ -195,6 +197,120 @@ public class XMLRequestHandler {
 
             return writer.toString();
         } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public String getDoctorSchedule(String drID, String month){
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "getDoctorSchedule");
+            doc.appendChild(root);
+
+            Element scheduleElem = doc.createElement("schedule");
+            scheduleElem.setAttribute("doctorID", drID);
+            root.appendChild(scheduleElem);
+
+            addNode(doc, scheduleElem, "month", month);
+
+            TransformerFactory transformerFactory = TransformerFactory.newInstance();
+            Transformer transformer = transformerFactory.newTransformer();
+
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public String createDoctorSchedule (String drID, String month, List<String> availablesDays){
+        try{
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "createDoctorSchedule");
+            doc.appendChild(root);
+
+            Element scheduleElem = doc.createElement("schedule");
+            scheduleElem.setAttribute("doctorID", drID);
+            root.appendChild(scheduleElem);
+
+            addNode(doc, scheduleElem, "month", month);
+
+            Element daysElem = doc.createElement("availableDays");
+
+            for (String day: availablesDays){
+                addNode(doc, daysElem, "day", day);
+            }
+
+            scheduleElem.appendChild(daysElem);
+
+            TransformerFactory transformerFactory = TransformerFactory.newInstance();
+            Transformer transformer = transformerFactory.newTransformer();
+
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+            transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public String updateDoctorSchedule(String drID, String month, List<String> days){
+        try{
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "updateDoctorSchedule");
+            doc.appendChild(root);
+
+            Element scheduleElem = doc.createElement("schedule");
+            scheduleElem.setAttribute("doctorID", drID);
+            root.appendChild(scheduleElem);
+
+            addNode(doc, scheduleElem, "month", month);
+
+            Element daysElem = doc.createElement("availableDays");
+
+            for (String day: days){
+                addNode(doc, daysElem, "day", day);
+            }
+
+            scheduleElem.appendChild(daysElem);
+
+            TransformerFactory transformerFactory = TransformerFactory.newInstance();
+            Transformer transformer = transformerFactory.newTransformer();
+
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString();
+        }catch (Exception e){
             e.printStackTrace();
             return null;
         }
