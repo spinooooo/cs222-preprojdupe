@@ -8,13 +8,31 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.transform.*;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
-import java.io.File;
 import java.io.StringWriter;
 import java.time.LocalDate;
-import java.time.LocalTime;
 
-public class ClientXMLHandler {
-    public String createAppointmentFile(Appointment appointment) {
+public class XMLRequestHandler {
+    /*
+    SAMPLE String output nito:
+    <request type="createAppointment">
+        <appointment appID="A102">
+            <resident>R001</resident>
+            <doctor>D005</doctor>
+            <purpose>General Checkup</purpose>
+            <isCancelled>false</isCancelled>
+            <date>
+                <month>FEBRUARY</month>
+                <day>18</day>
+                <year>2026</year>
+            </date>
+            <time>
+                <start>13:00</start>
+                <end>14:00</end>
+            </time>
+        </appointment>
+    </request>
+     */
+    public String createAppointment(Appointment appointment) {
         try {
             // create new DOM document. this is required para makagawa ng xml obj string
             DocumentBuilderFactory documentBuilderFactory = DocumentBuilderFactory.newInstance();
