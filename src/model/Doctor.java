@@ -1,9 +1,9 @@
-package client.model;
+package model;
 
 public class Doctor {
     private String lastName;
     private String firstName;
-    private int ID;
+    private String ID;
     private String specialization;
     private Schedule schedule;
     private String status;
@@ -11,12 +11,12 @@ public class Doctor {
     public Doctor () {
         this.firstName = "";
         this.lastName = "";
-        this.ID = 0;
+        this.ID = "";
         this.specialization = "";
         this.status = "";
     }
 
-    public Doctor (String fN, String lN, int ID, String spe,String status) {
+    public Doctor (String fN, String lN, String ID, String spe,String status) {
         this.firstName = fN;
         this.lastName = lN;
         this.ID = ID;
@@ -24,7 +24,7 @@ public class Doctor {
         this.status = "";
     }
 
-    public int getID() {
+    public String getID() {
         return ID;
     }
 
@@ -48,7 +48,7 @@ public class Doctor {
         this.firstName = firstName;
     }
 
-    public void setID(int ID) {
+    public void setID(String ID) {
         this.ID = ID;
     }
 

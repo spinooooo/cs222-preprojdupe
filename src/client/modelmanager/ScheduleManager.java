@@ -1,6 +1,6 @@
 package client.modelmanager;
 
-import client.model.Schedule;
+import model.Schedule;
 
 import java.time.DayOfWeek;
 import java.util.ArrayList;

@@ -1,6 +1,6 @@
 package client.modelmanager;
 
-import client.model.Admin;
+import model.Admin;
 
 import java.util.ArrayList;
 import java.util.List;

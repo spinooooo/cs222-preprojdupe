@@ -1,9 +1,9 @@
 package client.controller;
 
 import client.connection.ClientConnection;
-import client.model.Appointment;
+import model.Appointment;
 import client.modelmanager.AppointmentManager;
-import client.model.Schedule;
+import model.Schedule;
 import client.modelmanager.XMLRequestHandler;
 import client.modelmanager.ScheduleManager;
 import client.modelmanager.XMLResponseHandler;

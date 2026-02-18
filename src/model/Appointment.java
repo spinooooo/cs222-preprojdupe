@@ -1,4 +1,4 @@
-package client.model;
+package model;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -14,7 +14,7 @@ public class Appointment {
     private LocalTime endTime;
     private boolean isCancelled;
 
-    public Appointment () {
+    public Appointment (String string, String residentId, String doctorId, String date, String time, String booked) {
         this.appointmentID = "";
         this.date = null;
         this.doctorID = "";
