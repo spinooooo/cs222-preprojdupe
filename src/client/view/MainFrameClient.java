@@ -157,6 +157,10 @@ public class MainFrameClient extends JFrame {
         return submitBookingButton;
     }
 
+    public JTextField getSearchAppointmentField() {
+        return searchAppointmentField;
+    }
+
     public String getSearchAppointmentFieldText() {
         return searchAppointmentField.getText();
     }
@@ -179,6 +183,22 @@ public class MainFrameClient extends JFrame {
 
     public JComboBox getTimeslotDropdown() {
         return timeslotDropdown;
+    }
+
+    public JComboBox getColumnFilterAppointmentsDropdown() {
+        return columnFilterAppointmentsDropdown;
+    }
+
+    public JCheckBox getUpcomingAppointmentsCheckBox() {
+        return upcomingAppointmentsCheckBox;
+    }
+
+    public JCheckBox getCompletedAppointmentsCheckBox() {
+        return completedAppointmentsCheckBox;
+    }
+
+    public JCheckBox getCancelledAppointmentsCheckBox() {
+        return cancelledAppointmentsCheckBox;
     }
 
     public boolean getUpcomingAppointmentsCheckBoxSelected() {
