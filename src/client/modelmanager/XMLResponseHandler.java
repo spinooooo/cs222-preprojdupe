@@ -17,6 +17,10 @@ public class XMLResponseHandler {
 
     }
 
+    public boolean isSuccess(String xmlResponse) {
+
+    }
+
 
     //parses doctor into array of string
     public List<String[]> getDoctors(String xml) {

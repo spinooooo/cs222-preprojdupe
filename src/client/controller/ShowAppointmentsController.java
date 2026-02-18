@@ -35,7 +35,7 @@ public class ShowAppointmentsController {
 
     // method na kukunin na kabuoan ng appointments list sa server
     private void fetchAppointmentsFromServer() {
-        String request = xmlHandler.getResidentAppointments(frame.getResidentID());
+        String request = xmlHandler.buildGetResidentAppointmentsRequest(frame.getResidentID());
 
         connection.send(request);
         String response = connection.receive();
@@ -75,6 +75,10 @@ public class ShowAppointmentsController {
                 .addActionListener(e -> applyFilters());
         frame.getColumnFilterAppointmentsDropdown()
                 .addActionListener(e -> applyFilters());
+        frame.getCancelAnAppointmentButton()
+                .addActionListener(e -> cancelSelectedAppointment());
+        frame.getRemoveAnAppointmentButton()
+                .addActionListener(e -> removeSelectedAppointment());
     }
 
     private void initSearchListener() {
@@ -143,5 +147,69 @@ public class ShowAppointmentsController {
         if (frame.getCancelledAppointmentsCheckBoxSelected())
             return "Cancelled";
         return null;
+    }
+
+    private void cancelSelectedAppointment() {
+        Appointment selected = getSelectedAppointment();
+        if (selected == null) {
+            frame.showMessage("Please select an appointment first.");
+            return;
+        }
+
+        boolean confirm = frame.showConfirmPrompt(
+                "Are you sure you want to cancel this appointment?"
+        );
+        if (!confirm) return;
+
+        String xmlRequest = xmlHandler.buildCancelAppointmentRequest(selected.getAppointmentID());
+        connection.send(xmlRequest);
+        String response = connection.receive();
+
+        if (xmlResponseHandler.isSuccess(response)) {
+            frame.showMessage("Appointment cancelled.");
+            selected.setCancelled(true); // update local object
+            applyFilters();
+        } else {
+            frame.showMessage("Failed to cancel appointment.");
+        }
+    }
+
+    private void removeSelectedAppointment() {
+        Appointment selected = getSelectedAppointment();
+        if (selected == null) {
+            frame.showMessage("Please select an appointment first.");
+            return;
+        }
+
+        boolean confirm = frame.showConfirmPrompt(
+                "Are you sure you want to permanently remove this appointment?"
+        );
+        if (!confirm) return;
+
+        String xmlRequest = xmlHandler.buildRemoveAppointmentRequest(selected.getAppointmentID());
+        connection.send(xmlRequest);
+        String response = connection.receive(); // maybe XML says success/failure
+
+        if (xmlResponseHandler.isSuccess(response)) {
+            frame.showMessage("Appointment removed successfully.");
+            allAppointments.remove(selected);
+            applyFilters();
+        } else {
+            frame.showMessage("Failed to remove appointment.");
+        }
+    }
+
+    private Appointment getSelectedAppointment() {
+        int selectedRow = frame.getAppointmentsTable().getSelectedRow();
+        if (selectedRow < 0) return null;
+
+        String appointmentID = frame.getAppointmentsTableModel()
+                .getValueAt(selectedRow, 0)
+                .toString();
+
+        return allAppointments.stream()
+                .filter(a -> a.getAppointmentID().equals(appointmentID))
+                .findFirst()
+                .orElse(null);
     }
 }

@@ -96,7 +96,12 @@ public class XMLRequestHandler {
         }
     }
 
-    public String getResidentAppointments(String residentID) {
+    /*
+    <request type="getResAppointments">
+        <residentID>R1234</residentID>
+    </request>
+     */
+    public String buildGetResidentAppointmentsRequest(String residentID) {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
@@ -107,6 +112,76 @@ public class XMLRequestHandler {
             doc.appendChild(root);
 
             addNode(doc, root, "residentID", residentID);
+
+            TransformerFactory transformerFactory = TransformerFactory.newInstance();
+            Transformer transformer = transformerFactory.newTransformer();
+
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+            transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
+
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    /*
+    <request type="cancelAppointment">
+        <appointmentID>A-1234</appointmentID>
+    </request>
+     */
+    public String buildCancelAppointmentRequest(String appointmentID) {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
+            Document doc = dBuilder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "cancelAppointment");
+            doc.appendChild(root);
+
+            addNode(doc, root, "appointmentID", appointmentID);
+
+            TransformerFactory transformerFactory = TransformerFactory.newInstance();
+            Transformer transformer = transformerFactory.newTransformer();
+
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+            transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
+
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    /*
+    <request type="removeAppointment">
+        <appointmentID>A-1234</appointmentID>
+    </request>
+     */
+    public String buildRemoveAppointmentRequest(String appointmentID) {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
+            Document doc = dBuilder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "removeAppointment");
+            doc.appendChild(root);
+
+            addNode(doc, root, "appointmentID", appointmentID);
 
             TransformerFactory transformerFactory = TransformerFactory.newInstance();
             Transformer transformer = transformerFactory.newTransformer();
@@ -168,22 +243,7 @@ public class XMLRequestHandler {
         }
     }
 
-
-    /*
-    Sample Output:
-    <request type="createDoctorSchedule">
-        <schedule doctorID="D001">
-            <month>2</month>
-            <availableDays>
-                <day>3</day>
-                <day>5</day>
-                <day>10</day>
-                <day>15</day>
-            </availableDays>
-        </schedule>
-    </request>
-    */
-    public String buildDoctorSchedule(String drID, String month, List<String> availablesDays){
+    public String createDoctorSchedule (String drID, String month, List<String> availablesDays){
         try{
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();

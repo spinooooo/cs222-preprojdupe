@@ -155,7 +155,7 @@ public class BookAppointmentController {
 
         // make request and send to server
         String xmlRequest = xmlHandler
-                .createAppointment(newAppointment);
+                .buildCreateAppointmentRequest(newAppointment);
         connection.send(xmlRequest);
 
 
