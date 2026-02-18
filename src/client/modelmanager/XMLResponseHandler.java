@@ -8,4 +8,8 @@ public class XMLResponseHandler {
     public List<Appointment> getResidentAppointments(String xmlResponse) {
 
     }
+
+    public boolean isSuccess(String xmlResponse) {
+
+    }
 }
