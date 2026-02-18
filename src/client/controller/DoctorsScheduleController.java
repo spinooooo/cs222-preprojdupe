@@ -84,7 +84,10 @@ public class DoctorsScheduleController {
                     (DefaultTableModel) view.getEditSchedCalendar().getModel();
 
             view.generateCalendar(model, ym);
+
+            loadScheduleForEdit();
         });
+
 
 
         view.getCreateSchedSaveBtn().addActionListener(e -> saveSchedule());
@@ -94,8 +97,6 @@ public class DoctorsScheduleController {
             availableDays.clear();
             view.getCreateSchedCalendar().repaint();
         });
-
-        view.getEditDate().addActionListener(e -> loadScheduleForEdit());
 
         view.getEditSaveBtn().addActionListener(e -> updateSchedule());
 
