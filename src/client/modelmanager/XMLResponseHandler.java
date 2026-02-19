@@ -111,14 +111,28 @@ public class XMLResponseHandler {
     }
 
     // New: parse list of <resident> elements into List<String[]>
-    public List<String[]> getResidents(String xmlResponse) {
+    public List<String[]> getResidents(String responseXml) {
+        List<String[]> list = new ArrayList<>();
         try {
-            return parseElementList(xmlResponse, "resident");
-        } catch (Exception e) {
-            e.printStackTrace();
-            return new ArrayList<>();
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Document doc = builder.parse(new InputSource(new StringReader(responseXml)));
+
+            NodeList nodes = doc.getElementsByTagName("resident");
+            for (int i = 0; i < nodes.getLength(); i++) {
+                Element e = (Element) nodes.item(i);
+
+                String id = e.getAttribute("id");
+                String first = e.getElementsByTagName("firstname").item(0).getTextContent();
+                String last  = e.getElementsByTagName("lastname").item(0).getTextContent();
+
+                list.add(new String[]{ id, first + " " + last });
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
         }
+        return list;
     }
+
 
     // Helper: generic parser that collects child element text values (in document order)
     private List<String[]> parseElementList(String xmlResponse, String tagName) throws Exception {

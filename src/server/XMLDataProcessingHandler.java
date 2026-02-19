@@ -23,17 +23,22 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class XMLDataProcessingHandler {
+    private final String BASE =
+            System.getProperty("user.dir") + File.separator + "res" + File.separator;
 
-    private String docXML = "docUsers.xml";
-    private String resXML = "resUsers.xml";
-    private String schedXML = "schedules.xml";
-    private String appointXML = "appointments.xml";
+    private String docXML = BASE + "docUsers.xml";
+    private String resXML = BASE + "resUsers.xml";
+    private String schedXML = BASE + "schedules.xml";
+    private String appointXML = BASE + "appointments.xml";
+    private String adminXML = BASE + "admins.xml";
 
     private Document loadDocument(String filename) {
+
         try {
             File file = new File(filename);
             if (!file.exists()){
 
+                createEmptyDoc(filename);
             }
             DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
 
@@ -64,15 +69,18 @@ public class XMLDataProcessingHandler {
 
     private void saveDoc(Document doc, String filename) {
         try {
-            Transformer transformer = TransformerFactory.newInstance().newTransformer();
+            File outFile = new File(filename);
 
+            File parent = outFile.getParentFile();
+            if (parent != null && !parent.exists()) {
+                parent.mkdirs();
+            }
+
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
             transformer.setOutputProperty(OutputKeys.INDENT, "yes");
 
-            transformer.transform(
-                    new DOMSource(doc), new StreamResult(new File(filename))
-            );
-        } catch (TransformerConfigurationException e) {
-            throw new RuntimeException(e);
+            transformer.transform(new DOMSource(doc), new StreamResult(outFile));
+
         } catch (TransformerException e) {
             throw new RuntimeException(e);
         }
@@ -91,6 +99,7 @@ public class XMLDataProcessingHandler {
                     e.getElementsByTagName("lastname").item(0).getTextContent(),
                     e.getElementsByTagName("status").item(0).getTextContent()));
         }
+
         return residents;
     }
 
@@ -112,19 +121,33 @@ public class XMLDataProcessingHandler {
     }
 
     public synchronized List<Admin> loadAdmins() {
+        ensureFileExists(adminXML);
+
         List<Admin> admins = new ArrayList<>();
-        Document doc = loadDocument(resXML);
+        Document doc = loadDocument(adminXML);
 
-        NodeList nodes = doc.getElementsByTagName("resident");
-
+        NodeList nodes = doc.getElementsByTagName("admin");
         for (int i = 0; i < nodes.getLength(); i++) {
             Element e = (Element) nodes.item(i);
-            admins.add(new Admin(e.getAttribute("id"),
-                    e.getElementsByTagName("lastname").item(0).getTextContent(),
-                    e.getElementsByTagName("firstname").item(0).getTextContent()));
+
+            String id = e.getAttribute("id");
+            String first = getText(e, "firstname");
+            String last  = getText(e, "lastname");
+            String pass  = getText(e, "password");
+
+            admins.add(new Admin(id, first, last, pass));
         }
         return admins;
     }
+
+    private String getText(Element parent, String tag) {
+        NodeList list = parent.getElementsByTagName(tag);
+        if (list == null || list.getLength() == 0 || list.item(0) == null) return "";
+        return list.item(0).getTextContent();
+    }
+
+
+
     public synchronized void saveResidents(List<Resident> resident){
 
         Document doc = loadDocument(resXML);
@@ -191,16 +214,15 @@ public class XMLDataProcessingHandler {
         saveDoc(doc, docXML);
     }
 
-    public synchronized void saveAdmin(List<Admin> admins){
+    public synchronized void saveAdmin(List<Admin> admins) {
+        ensureFileExists(adminXML);
 
-        Document doc = loadDocument(docXML);
+        Document doc = loadDocument(adminXML);
         Element root = doc.getDocumentElement();
+        root.setTextContent("");
 
-        root.setTextContent(""); // clear file
-
-        for(Admin a : admins){
-
-            Element user = doc.createElement("doctor");
+        for (Admin a : admins) {
+            Element user = doc.createElement("admin");
             user.setAttribute("id", a.getAdminID());
 
             Element fName = doc.createElement("firstname");
@@ -209,13 +231,31 @@ public class XMLDataProcessingHandler {
             Element lName = doc.createElement("lastname");
             lName.setTextContent(a.getLastName());
 
+            Element pass = doc.createElement("password");
+            pass.setTextContent(a.getPassword());
+
             user.appendChild(fName);
             user.appendChild(lName);
+            user.appendChild(pass);
 
             root.appendChild(user);
         }
 
-        saveDoc(doc, resXML);
+        saveDoc(doc, adminXML);
+    }
+
+
+    private void ensureFileExists(String filename) {
+        File f = new File(filename);
+
+        File parent = f.getParentFile();
+        if (parent != null && !parent.exists()) {
+            parent.mkdirs();
+        }
+
+        if (!f.exists()) {
+            createEmptyDoc(filename);
+        }
     }
 
     public synchronized List<Schedule> loadSchedules(File schedXML) {

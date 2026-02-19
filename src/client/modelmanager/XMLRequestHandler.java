@@ -674,13 +674,13 @@ public class XMLRequestHandler {
             Document doc = builder.newDocument();
 
             Element root = doc.createElement("request");
-            root.setAttribute("type", "CREATE_RESIDENT");
+            root.setAttribute("type", "REGISTER_ACCOUNT");
             doc.appendChild(root);
 
-            Element resident = doc.createElement("resident");
-            addNode(doc, resident, "name", fullName);
-            addNode(doc, resident, "contact", contact);
-            root.appendChild(resident);
+            // IMPORTANT: direct children of <request>
+            addNode(doc, root, "name", fullName);
+            addNode(doc, root, "contact", contact);
+
 
             Transformer transformer = TransformerFactory.newInstance().newTransformer();
             transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");

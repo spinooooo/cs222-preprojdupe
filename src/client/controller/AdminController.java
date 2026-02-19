@@ -19,49 +19,30 @@ public class AdminController {
     private XMLRequestHandler xmlHandler;
     private XMLResponseHandler xmlResponseHandler;
 
-    public AdminController(MainFrameAdmin view,
-                           ClientConnection connection, AdminManager adminManager) {
-
+    public AdminController(MainFrameAdmin view, ClientConnection connection, AdminManager adminManager) {
         this.view = view;
         this.connection = connection;
         this.adminManager = adminManager;
         this.xmlHandler = new XMLRequestHandler();
         this.xmlResponseHandler = new XMLResponseHandler();
 
-        view.deleteDr.addActionListener(e -> {
-            int row = view.getDoctorsList().getSelectedRow();
-            if (row != -1) {
-                String id = view.getDoctorsList().getValueAt(row, 0).toString();
-                handleDeleteRequest("Doctor", id);
-            }
-        });
-
-        view.deleteRes.addActionListener(e -> {
-            int row = view.getResList().getSelectedRow();
-            if (row != -1) {
-                String id = view.getResList().getValueAt(row, 0).toString();
-                handleDeleteRequest("Resident", id);
-            }
-        });
-
-        view.editDoctor.addActionListener(e -> {
-
-            EditAccountsDoctor editView = new EditAccountsDoctor();
-
-            setupEditDoctorWindow(editView);
-        });
-
-
-        view.editRes.addActionListener(e -> {
-
-            EditAccountsResidents resView = new EditAccountsResidents();
-
-            setupEditResidentWindow(resView);
-        });
+        // connect once
+        if (!connection.connect()) {
+            JOptionPane.showMessageDialog(view, "Unable to connect to server.");
+            return;
+        }
 
         loadDoctors();
         loadResidents();
         updateTotalUsers();
+
+        // disconnect when window closes
+        view.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                connection.disconnect();
+            }
+        });
     }
 
     private void loadDoctors() {
@@ -113,14 +94,11 @@ public class AdminController {
     // helper to centralize connection lifecycle
     private String sendRequest(String request) {
         try {
-            if (!connection.connect()) return null;
             connection.send(request);
             return connection.receive();
         } catch (Exception e) {
             e.printStackTrace();
             return null;
-        } finally {
-            connection.disconnect();
         }
     }
 

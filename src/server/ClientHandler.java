@@ -2,8 +2,12 @@ package server;
 
 import client.modelmanager.*;
 import model.Appointment;
+import model.Doctor;
+import model.Resident;
 import model.Schedule;
 import org.w3c.dom.NodeList;
+import server.repo.AdminRepo;
+import server.repo.DoctorRepo;
 import server.service.*;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -14,6 +18,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.*;
 import java.net.*;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class ClientHandler implements Runnable{
@@ -26,16 +31,18 @@ public class ClientHandler implements Runnable{
     private ResidentService residentService;
     private ServerLogger logger;
 
-    public ClientHandler (Socket socket) {
-
+    public ClientHandler(Socket socket) {
         this.socket = socket;
+
         appointmentService = new AppointmentService();
         scheduleService = new ScheduleService();
         adminService = new AdminService();
         doctorService = new DoctorService();
         residentService = new ResidentService();
+
         logger = ServerLogger.getInstance();
     }
+
 
     @Override
     public void run() {
@@ -49,11 +56,18 @@ public class ClientHandler implements Runnable{
                 ){
             String reqXML;
             while ((reqXML = in.readLine()) != null) {
-                    Request request = parseRequest(reqXML);
-                    Response response = processRequest(request);
-                    String resXML = convertResponseToXML(response);
+                System.out.println("SERVER RECEIVED: " + reqXML);
+
+                Request request = parseRequest(reqXML);
+                Response response = processRequest(request);
+
+                String resXML = convertResponseToXML(response);
+                System.out.println("SERVER SENT: " + resXML);
+
                 out.println(resXML);
             }
+            System.out.println("SERVER: client closed connection (readLine returned null)");
+
 
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -96,12 +110,15 @@ public class ClientHandler implements Runnable{
                             "Appointment ID: " + appointId_cancel + " | Status: " + (cancelled ? "SUCCESS" : "FAILED"));
                     return new Response(cancelled, cancelled ? "Appointment Cancelled" : "Cancellation Failed", null);
 
-                case "REMOVE_APPOINTMENT": // good
+                case "REMOVE_APPOINTMENT":
                     String appointId_remove = (String) request.getData().get("appointmentId");
-                    boolean deleted = appointmentService.deleteAppointment(
-                            appointId_remove,
-                            (String) request.getData().get("appointmentId")
-                    );
+                    boolean deleted = appointmentService.deleteAppointment(appointId_remove, appointId_remove);
+
+                    logger.log("SYSTEM", "REMOVE_APPOINTMENT",
+                            "Appointment ID: " + appointId_remove + " | Status: " + (deleted ? "SUCCESS" : "FAILED"));
+
+                    return new Response(deleted, deleted ? "Appointment Removed" : "Remove Failed", null);
+
 
                 case "GET_RES_APPOINTMENTS":
                     String resId = (String) request.getData().get("residentId");
@@ -139,7 +156,6 @@ public class ClientHandler implements Runnable{
                     String docId_create = (String) request.getData().get("doctorId");
                     String date_create = (String) request.getData().get("date");
                     String time_create = (String) request.getData().get("time");
-                    scheduleService.addSchedule(docId_create, date_create, time_create);
 
                     Schedule created = scheduleService.addSchedule(docId_create, date_create, time_create);
 
@@ -216,12 +232,25 @@ public class ClientHandler implements Runnable{
                 case "LOGIN_ADMIN":
                     String adminId = (String) request.getData().get("id");
                     String adminPass = (String) request.getData().get("password");
+
                     var admins = adminService.getAllAdmins();
-                    boolean validA = admins.stream()
-                            .anyMatch(a -> a.getAdminID().equals(adminId));
+
+                    boolean validA = admins.stream().anyMatch(a ->
+                            a.getAdminID().equals(adminId) &&
+                                    a.getPassword().equals(adminPass)
+                    );
+
                     logger.log(adminId, "LOGIN_ADMIN",
                             "Status: " + (validA ? "SUCCESS" : "FAILED - Invalid credentials"));
-                    return new Response(validA, validA ? "Login Successful" : "Invalid Credentials", null);
+
+                    for (var a : admins) {
+                        System.out.println("-> " + a.getAdminID() + " / " + a.getPassword());
+                    }
+
+
+                    return new Response(validA,
+                            validA ? "Login Successful" : "Invalid Credentials",
+                            null);
 
                 // ACCOUNT MANAGEMENT OPERATIONS
                 case "REGISTER_ACCOUNT":
@@ -266,18 +295,47 @@ public class ClientHandler implements Runnable{
 
                 // RETRIEVAL OPERATIONS
                 case "GET_DOCTORS":
-                    String doctorsList = doctorService.getAllDoctors().toString();
+                    List<Doctor> drs = doctorService.getAllDoctors();
+
+                    StringBuilder docXml = new StringBuilder();
+                    docXml.append("<doctors>");
+
+                    for (Doctor d : drs) {
+                        docXml.append("<doctor id=\"").append(d.getID()).append("\">");
+                        docXml.append("<firstname>").append(d.getFirstName()).append("</firstname>");
+                        docXml.append("<lastname>").append(d.getLastName()).append("</lastname>");
+                        docXml.append("<specialization>").append(d.getSpecialization()).append("</specialization>");
+                        docXml.append("<status>").append(d.getStatus()).append("</status>");
+                        docXml.append("</doctor>");
+                    }
+
+                    docXml.append("</doctors>");
+
                     logger.log("SYSTEM", "GET_DOCTORS", "Retrieved all doctors");
-                    return new Response(true, "Doctors Retrieved", doctorsList);
+                    return new Response(true, "Doctors Retrieved", docXml.toString());
+
 
                 case "GET_RESIDENTS":
-                    String residentsList = residentService.getAllResidents().toString();
-                    logger.log("SYSTEM", "GET_RESIDENTS", "Retrieved all residents");
-                    return new Response(true, "Residents Retrieved", residentsList);
+                    List<Resident> res = residentService.getAllResidents();
+                    System.out.println("SERVER GET_RESIDENTS size=" + res.size());
+
+                    StringBuilder resXml = new StringBuilder();
+                    resXml.append("<residents>");
+                    for (var r : res) {
+                        resXml.append("<resident id=\"").append(r.getID()).append("\">")
+                                .append("<firstname>").append(r.getFirstName()).append("</firstname>")
+                                .append("<lastname>").append(r.getLastName()).append("</lastname>")
+                                .append("<status>").append(r.getStatus()).append("</status>")
+                                .append("</resident>");
+                    }
+                    resXml.append("</residents>");
+
+                    System.out.println("SERVER GET_RESIDENTS xml=" + resXml); // debug
+                    return new Response(true, "Residents Retrieved", resXml.toString());
+
 
                 default:
                     return new Response(false, "Unknown Request Action", null);
-
 
             }
 
