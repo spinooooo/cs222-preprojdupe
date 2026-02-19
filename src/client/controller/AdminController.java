@@ -48,7 +48,6 @@ public class AdminController {
 
             EditAccountsDoctor editView = new EditAccountsDoctor();
 
-
             setupEditDoctorWindow(editView);
         });
 

@@ -6,6 +6,7 @@ import client.view.LoginForm;
 import client.view.MainFrameClient;
 import client.view.Admin.MainFrameAdmin;
 import client.view.MainFrameDoctor.MainFrameDoctor;
+import client.view.RegisterForm;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 
@@ -23,6 +24,13 @@ public class LoginController {
         this.view = view;
         this.connection = connection;
         this.xmlHandler = xmlHandler;
+
+        view.getRegisterButton().addActionListener(e -> {
+            RegisterForm registerView = new RegisterForm();
+            new RegisterController(registerView, this.connection);
+            registerView.pack();
+            registerView.setVisible(true);
+        });
 
         initListeners();
     }
