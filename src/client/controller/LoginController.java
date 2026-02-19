@@ -91,7 +91,7 @@ public class LoginController {
                         "Success",
                         JOptionPane.INFORMATION_MESSAGE);
 
-                // ✅ OPEN CORRECT MAIN FRAME
+                // OPEN CORRECT MAIN FRAME
                 switch (requestType) {
                     case "LOGIN_DOCTOR" -> new MainFrameDoctor();
                     case "LOGIN_ADMIN" -> new MainFrameAdmin();
