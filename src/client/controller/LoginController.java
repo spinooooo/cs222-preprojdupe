@@ -34,10 +34,16 @@ public class LoginController {
 
         view.getRegisterButton().addActionListener(e -> {
             RegisterForm registerView = new RegisterForm();
-            new RegisterController(registerView, this.connection);
+            new RegisterController(registerView, this.connection, view); // pass login view
+
             registerView.pack();
+            registerView.setLocationRelativeTo(view);
             registerView.setVisible(true);
+
+            view.setVisible(false); // hide login
         });
+
+
     }
 
     private void doLogin() {

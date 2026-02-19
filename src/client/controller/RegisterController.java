@@ -1,5 +1,6 @@
 package client.controller;
 
+import client.view.LoginForm;
 import client.view.RegisterForm;
 import client.connection.ClientConnection;
 import client.modelmanager.XMLRequestHandler;
@@ -7,20 +8,31 @@ import client.modelmanager.XMLResponseHandler;
 import javax.swing.JOptionPane;
 
 public class RegisterController {
+    private final LoginForm loginForm;
     private RegisterForm view;
     private ClientConnection connection;
     private XMLRequestHandler xmlHandler;
     private XMLResponseHandler xmlResponseHandler;
 
-    public RegisterController(RegisterForm view, ClientConnection connection) {
+    public RegisterController(RegisterForm view, ClientConnection connection, LoginForm loginForm) {
         this.view = view;
         this.connection = connection;
+        this.loginForm = loginForm;
         this.xmlHandler = new XMLRequestHandler();
         this.xmlResponseHandler = new XMLResponseHandler();
 
         this.view.getSubmitRegistrationButton().addActionListener(e -> handleRegistration());
 
-        this.view.getLoginButton().addActionListener(e -> this.view.dispose());
+        this.view.getLoginButton().addActionListener(e -> {
+            this.view.dispose();
+            this.loginForm.setVisible(true); // show login again
+        });
+
+        this.view.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override public void windowClosed(java.awt.event.WindowEvent e) {
+                loginForm.setVisible(true);
+            }
+        });
     }
 
     private void handleRegistration() {
@@ -52,6 +64,8 @@ public class RegisterController {
         } catch (Exception ex) {
             ex.printStackTrace();
             JOptionPane.showMessageDialog(view, "Error: " + ex.getMessage());
+        }finally {
+            connection.disconnect();
         }
     }
 }

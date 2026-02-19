@@ -1,5 +1,8 @@
 package client;
 
+import client.connection.ClientConnection;
+import client.controller.LoginController;
+import client.modelmanager.XMLRequestHandler;
 import client.view.LoginForm;
 
 import javax.swing.*;
@@ -12,7 +15,15 @@ public class ClientMain {
             } catch (Exception e) {
                 e.printStackTrace();
             }
-            new LoginForm();
+            // 1) create the view
+            LoginForm loginView = new LoginForm();
+
+            // 2) create connection + xml handler
+            ClientConnection connection = new ClientConnection("127.0.0.1", 6767); // change port if needed
+            XMLRequestHandler xmlHandler = new XMLRequestHandler();
+
+            // 3) attach controller (THIS is what makes buttons work)
+            new LoginController(loginView, connection, xmlHandler);
         });
 
         boolean startServer = false;

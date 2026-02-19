@@ -23,8 +23,6 @@ public class LoginForm extends JFrame {
         setVisible(true);
     }
 
-    // ===== GETTERS FOR CONTROLLER =====
-
     public String getUserId() {
         return textField1.getText();
     }
