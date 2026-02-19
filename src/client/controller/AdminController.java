@@ -310,7 +310,6 @@ public class AdminController {
             }
         });
 
-
         editView.getMakeInactiveBtn().addActionListener(e -> {
             int row = editView.getDoctorsTable().getSelectedRow();
             if (row != -1) {
@@ -322,6 +321,12 @@ public class AdminController {
                     JOptionPane.showMessageDialog(editView, "Doctor Disabled!");
                 }
             }
+        });
+
+        editView.getDoctorsTable().getSelectionModel().addListSelectionListener(e -> {
+            boolean selected = editView.getDoctorsTable().getSelectedRow() != -1;
+            editView.getMakeActiveBtn().setEnabled(selected);
+            editView.getMakeInactiveBtn().setEnabled(selected);
         });
 
 
