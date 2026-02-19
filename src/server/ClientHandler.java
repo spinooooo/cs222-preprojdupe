@@ -82,8 +82,10 @@ public class ClientHandler implements Runnable{
                             end_time_book,
                             purpose_book
                     );
+                    // compose a readable time range for logging
+                    String timeRange = (start_time_book == null ? "" : start_time_book) + (end_time_book == null ? "" : "-" + end_time_book);
                     logger.log(resId_book, "BOOK_APPOINTMENT",
-                            "Doctor: " + docId_book + ", Date: " + date_book + ", Time: " + time_book +
+                            "Doctor: " + docId_book + ", Date: " + date_book + ", Time: " + timeRange +
                             " | Status: " + (booked ? "SUCCESS" : "FAILED"));
                     return new Response(booked, booked ? "Booking Successful" : "Slot taken", null);
 

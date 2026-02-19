@@ -3,12 +3,10 @@ package client.modelmanager;
 import model.Appointment;
 
 import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Random;
+import java.util.*;
 import java.util.stream.Collectors;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 
 public class AppointmentManager {
     private List<Appointment> appointments;
@@ -58,18 +56,71 @@ public class AppointmentManager {
         }
     }
     public boolean addAppointment(java.util.Map<String, Object> data) {
+        // Accept a flexible set of key names and value types (String or LocalDate/LocalTime)
         try {
-            String id = String.valueOf(data.get("appointmentID"));
-            String residentID = String.valueOf(data.get("residentID"));
-            String doctorID = String.valueOf(data.get("doctorID"));
+            // appointment ID (optional); if missing, generate one
+            Object idObj = firstPresent(data, "appointmentID", "id");
+            String id = idObj == null ? null : String.valueOf(idObj);
+            if (id == null || id.trim().isEmpty()) {
+                id = generateAppointmentID();
+            }
 
-            Appointment appt = new Appointment(UUID.randomUUID().toString(), residentId, doctorId, date, time, "BOOKED");
-            appt.setAppointmentID(id);
-            appt.setResidentID(residentID);
-            appt.setDoctorID(doctorID);
+            // resident ID
+            Object resObj = firstPresent(data, "residentID", "residentId", "resident");
+            if (resObj == null) return false;
+            String residentID = String.valueOf(resObj);
 
+            // doctor ID
+            Object docObj = firstPresent(data, "doctorID", "doctorId", "doctor");
+            if (docObj == null) return false;
+            String doctorID = String.valueOf(docObj);
+
+            // date
+            Object dateObj = firstPresent(data, "date");
+            if (dateObj == null) return false;
+            LocalDate date;
+            if (dateObj instanceof LocalDate) {
+                date = (LocalDate) dateObj;
+            } else {
+                date = LocalDate.parse(String.valueOf(dateObj));
+            }
+
+            // start time
+            Object startObj = firstPresent(data, "startTime", "start");
+            if (startObj == null) return false;
+            LocalTime startTime;
+            if (startObj instanceof LocalTime) {
+                startTime = (LocalTime) startObj;
+            } else {
+                startTime = LocalTime.parse(String.valueOf(startObj));
+            }
+
+            // end time
+            Object endObj = firstPresent(data, "endTime", "end");
+            if (endObj == null) return false;
+            LocalTime endTime;
+            if (endObj instanceof LocalTime) {
+                endTime = (LocalTime) endObj;
+            } else {
+                endTime = LocalTime.parse(String.valueOf(endObj));
+            }
+
+            // service / purpose
+            Object purposeObj = firstPresent(data, "serviceType", "purpose", "service");
+            String serviceType = purposeObj == null ? "" : String.valueOf(purposeObj);
+
+            // Build the appointment using the correct constructor parameter order
+            Appointment appt = new Appointment(id, date, residentID, doctorID, serviceType, startTime, endTime);
+
+            // Add appointment (existing addAppointment handles duplicate id check)
             this.addAppointment(appt);
-            return true;
+
+            // Verify it was added
+            return findAppointmentById(id).isPresent();
+
+        } catch (DateTimeParseException dtpe) {
+            // invalid date/time format
+            return false;
         } catch (Exception e) {
             return false;
         }
@@ -105,5 +156,16 @@ public class AppointmentManager {
 
     public List<Appointment> getAllAppointments() {
         return new ArrayList<>(appointments);
+    }
+
+    // helper to get the first non-null value for a list of possible keys
+    private static Object firstPresent(java.util.Map<String, Object> data, String... keys) {
+        for (String k : keys) {
+            if (data.containsKey(k)) {
+                Object v = data.get(k);
+                if (v != null) return v;
+            }
+        }
+        return null;
     }
 }
