@@ -4,6 +4,8 @@ import client.connection.ClientConnection;
 import client.modelmanager.AdminManager;
 import client.modelmanager.XMLRequestHandler;
 import client.modelmanager.XMLResponseHandler;
+import client.view.Admin.EditAccountsDoctor;
+import client.view.Admin.EditAccountsResidents;
 import client.view.Admin.MainFrameAdmin;
 
 import javax.swing.*;
@@ -26,24 +28,6 @@ public class AdminController {
         this.xmlHandler = new XMLRequestHandler();
         this.xmlResponseHandler = new XMLResponseHandler();
 
-        view.editDoctor.addActionListener(e -> {
-            int row = view.getDoctorsList().getSelectedRow();
-            if (row != -1) {
-                String id = view.getDoctorsList().getValueAt(row, 0).toString();
-                String currentName = view.getDoctorsList().getValueAt(row, 1).toString();
-                handleEditRequest("Doctor", id, currentName);
-            }
-        });
-
-        view.editRes.addActionListener(e -> {
-            int row = view.getResList().getSelectedRow();
-            if (row != -1) {
-                String id = view.getResList().getValueAt(row, 0).toString();
-                String currentName = view.getResList().getValueAt(row, 1).toString();
-                handleEditRequest("Resident", id, currentName);
-            }
-        });
-
         view.deleteDr.addActionListener(e -> {
             int row = view.getDoctorsList().getSelectedRow();
             if (row != -1) {
@@ -58,6 +42,22 @@ public class AdminController {
                 String id = view.getResList().getValueAt(row, 0).toString();
                 handleDeleteRequest("Resident", id);
             }
+        });
+
+        view.editDoctor.addActionListener(e -> {
+
+            EditAccountsDoctor editView = new EditAccountsDoctor();
+
+
+            setupEditDoctorWindow(editView);
+        });
+
+
+        view.editRes.addActionListener(e -> {
+
+            EditAccountsResidents resView = new EditAccountsResidents();
+
+            setupEditResidentWindow(resView);
         });
 
         loadDoctors();
@@ -294,18 +294,106 @@ public class AdminController {
         }
     }
 
-    private void handleEditRequest(String type, String id, String currentName) {
-        String newName = JOptionPane.showInputDialog(view, "Edit Name for ID: " + id, currentName);
+    private void setupEditDoctorWindow(EditAccountsDoctor editView) {
+        refreshDoctorTable(editView.getDoctorsTable());
 
-        if (newName != null && !newName.trim().isEmpty()) {
+        editView.getMakeActiveBtn().addActionListener(e -> {
+            int row = editView.getDoctorsTable().getSelectedRow();
+            if (row != -1) {
+                String id = editView.getDoctorsTable().getValueAt(row, 0).toString();
 
-            String[] data = {id, newName};
 
-            if (type.equals("Doctor")) {
-                updateDoctor(data);
-            } else {
-                updateResident(data);
+                if (enableDoctor(id)) {
+                    refreshDoctorTable(editView.getDoctorsTable()); // Refresh popup
+                    JOptionPane.showMessageDialog(editView, "Doctor Enabled!");
+                }
             }
+        });
+
+
+        editView.getMakeInactiveBtn().addActionListener(e -> {
+            int row = editView.getDoctorsTable().getSelectedRow();
+            if (row != -1) {
+                String id = editView.getDoctorsTable().getValueAt(row, 0).toString();
+
+
+                if (disableDoctor(id)) {
+                    refreshDoctorTable(editView.getDoctorsTable()); // Refresh popup
+                    JOptionPane.showMessageDialog(editView, "Doctor Disabled!");
+                }
+            }
+        });
+
+
+        editView.getGoBackBtn().addActionListener(e -> editView.dispose());
+    }
+
+    private void refreshDoctorTable(JTable table) {
+        try {
+            String request = xmlHandler.buildDoctorsListRequest();
+            String response = sendRequest(request);
+            if (response != null) {
+                List<String[]> doctors = xmlResponseHandler.getDoctors(response);
+                DefaultTableModel model = (DefaultTableModel) table.getModel();
+                model.setRowCount(0);
+                for (String[] d : doctors) {
+                    model.addRow(d);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void setupEditResidentWindow(EditAccountsResidents resView) {
+        refreshResidentTable(resView.getResidentsTable());
+
+
+        resView.getMakeActiveBtn().addActionListener(e -> {
+            int row = resView.getResidentsTable().getSelectedRow();
+            if (row != -1) {
+                String id = resView.getResidentsTable().getValueAt(row, 0).toString();
+
+
+                if (enableResident(id)) {
+                    refreshResidentTable(resView.getResidentsTable());
+                    JOptionPane.showMessageDialog(resView, "Resident account is now Active.");
+                }
+            }
+        });
+
+
+        resView.getMakeInactiveBtn().addActionListener(e -> {
+            int row = resView.getResidentsTable().getSelectedRow();
+            if (row != -1) {
+                String id = resView.getResidentsTable().getValueAt(row, 0).toString();
+
+
+                if (disableResident(id)) {
+                    refreshResidentTable(resView.getResidentsTable());
+                    JOptionPane.showMessageDialog(resView, "Resident account is now Inactive.");
+                }
+            }
+        });
+
+
+        resView.getGoBackBtn().addActionListener(e -> resView.dispose());
+    }
+
+    private void refreshResidentTable(JTable table) {
+        try {
+            String request = xmlHandler.buildResidentsListRequest();
+            String response = sendRequest(request);
+            if (response != null) {
+                List<String[]> residents = xmlResponseHandler.getResidents(response);
+                DefaultTableModel model = (DefaultTableModel) table.getModel();
+                model.setRowCount(0);
+                for (String[] r : residents) {
+                    model.addRow(r);
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 }
