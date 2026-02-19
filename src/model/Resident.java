@@ -12,7 +12,7 @@ public class Resident {
         this.firstName = firstName;
         this.lastName = lastName;
         this.appointment = null;
-        this.status = "";
+        this.status = status; // Changed "" to = status
     }
 
     public String getID() {

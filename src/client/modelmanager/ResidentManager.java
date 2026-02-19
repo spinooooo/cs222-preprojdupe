@@ -24,8 +24,9 @@ public class ResidentManager {
     }
 
 
-    public Optional<Resident> findResidentById(int id) {
-        return residents.stream().filter(r -> r.getID() == id).findFirst();
+    public Optional<Resident> findResidentById(String id) {
+
+        return residents.stream().filter(r -> r.getID().equals(id)).findFirst();
     }
 
 
@@ -34,8 +35,9 @@ public class ResidentManager {
     }
 
 
-    public boolean removeResident(int id) {
-        return residents.removeIf(r -> r.getID() == id);
+    public boolean removeResident(String id) {
+        // Use .equals() instead of ==
+        return residents.removeIf(r -> r.getID().equals(id));
     }
 
 
