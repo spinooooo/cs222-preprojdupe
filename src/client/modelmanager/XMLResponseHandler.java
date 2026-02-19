@@ -99,4 +99,54 @@ public class XMLResponseHandler {
         if (nodeList.getLength() == 0) return "";
         return nodeList.item(0).getTextContent();
     }
+
+    // New: parse list of <doctor> elements into List<String[]>
+    public List<String[]> getDoctors(String xmlResponse) {
+        try {
+            return parseElementList(xmlResponse, "doctor");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+
+    // New: parse list of <resident> elements into List<String[]>
+    public List<String[]> getResidents(String xmlResponse) {
+        try {
+            return parseElementList(xmlResponse, "resident");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ArrayList<>();
+        }
+    }
+
+    // Helper: generic parser that collects child element text values (in document order)
+    private List<String[]> parseElementList(String xmlResponse, String tagName) throws Exception {
+        List<String[]> result = new ArrayList<>();
+
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        DocumentBuilder builder = factory.newDocumentBuilder();
+
+        InputSource is = new InputSource(new StringReader(xmlResponse));
+        Document doc = builder.parse(is);
+        doc.getDocumentElement().normalize();
+
+        NodeList nodes = doc.getElementsByTagName(tagName);
+        for (int i = 0; i < nodes.getLength(); i++) {
+            Element el = (Element) nodes.item(i);
+            NodeList children = el.getChildNodes();
+            List<String> values = new ArrayList<>();
+
+            for (int j = 0; j < children.getLength(); j++) {
+                Node n = children.item(j);
+                if (n.getNodeType() == Node.ELEMENT_NODE) {
+                    values.add(n.getTextContent());
+                }
+            }
+
+            result.add(values.toArray(new String[0]));
+        }
+
+        return result;
+    }
 }
