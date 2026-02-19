@@ -35,7 +35,7 @@
         </properties>
         <border type="none"/>
         <children>
-          <component id="ea609" class="javax.swing.JLabel" binding="residentsList">
+          <component id="ea609" class="javax.swing.JLabel" binding="residentsListLabel">
             <constraints border-constraint="North"/>
             <properties>
               <background color="-1"/>
@@ -43,7 +43,7 @@
               <text value="Resident Accounts List"/>
             </properties>
           </component>
-          <component id="f2c60" class="javax.swing.JTable" binding="table1" default-binding="true">
+          <component id="f2c60" class="javax.swing.JTable" binding="residentsListTable">
             <constraints border-constraint="Center"/>
             <properties>
               <background color="-1"/>
