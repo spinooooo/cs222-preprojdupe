@@ -32,6 +32,11 @@ public class XMLDataProcessingHandler {
     private String appointXML = BASE + "appointments.xml";
     private String adminXML = BASE + "admins.xml";
 
+    public XMLDataProcessingHandler() {
+        System.out.println("[XML] user.dir = " + System.getProperty("user.dir"));
+        System.out.println("[XML] resXML path = " + resXML);
+    }
+
     private Document loadDocument(String filename) {
 
         try {
@@ -94,14 +99,23 @@ public class XMLDataProcessingHandler {
 
         for (int i = 0; i < nodes.getLength(); i++) {
             Element e = (Element) nodes.item(i);
-            residents.add(new Resident(e.getAttribute("id"),
-                    e.getElementsByTagName("firstname").item(0).getTextContent(),
-                    e.getElementsByTagName("lastname").item(0).getTextContent(),
-                    e.getElementsByTagName("status").item(0).getTextContent()));
+
+            String id = e.getAttribute("id");
+            String first = getText(e, "firstname");
+            String last = getText(e, "lastname");
+            String status = getText(e, "status");
+
+            // read password
+            String password = getText(e, "password");
+            if (password == null) password = "";
+
+            //
+            residents.add(new Resident(id, first, last, password, status));
         }
 
         return residents;
     }
+
 
     public synchronized List<Doctor> loadDoctors() {
         List<Doctor> doctors = new ArrayList<>();
@@ -166,11 +180,16 @@ public class XMLDataProcessingHandler {
             Element lName = doc.createElement("lastname");
             lName.setTextContent(r.getLastName());
 
+
+            Element pass = doc.createElement("password");
+            pass.setTextContent(r.getPassword() == null ? "" : r.getPassword());
+
             Element status = doc.createElement("status");
             status.setTextContent(r.getStatus());
 
             user.appendChild(fName);
             user.appendChild(lName);
+            user.appendChild(pass);
             user.appendChild(status);
 
             root.appendChild(user);

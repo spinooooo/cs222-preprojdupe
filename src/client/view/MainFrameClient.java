@@ -25,6 +25,7 @@ public class MainFrameClient extends JFrame {
     private JComboBox timeslotDropdown;
     private JTable schedulesTable;
     private JButton submitBookingButton;
+    private JButton logoutButton;
 
     public MainFrameClient(String residentID) {
         super();
@@ -246,5 +247,7 @@ public class MainFrameClient extends JFrame {
         return cancelledAppointmentsCheckBox.isSelected();
     }
 
-
+    public JButton getLogoutButton() {
+        return logoutButton;
+    }
 }

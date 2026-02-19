@@ -1,12 +1,16 @@
 package client.controller;
 
 import client.connection.ClientConnection;
+import client.modelmanager.AdminManager;
+import client.modelmanager.DoctorManager;
+import client.modelmanager.ScheduleManager;
 import client.modelmanager.XMLRequestHandler;
 import client.view.LoginForm;
 import client.view.MainFrameClient;
 import client.view.Admin.MainFrameAdmin;
 import client.view.MainFrameDoctor.MainFrameDoctor;
 import client.view.RegisterForm;
+import model.Admin;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 
@@ -75,6 +79,8 @@ public class LoginController {
             return;
         }
 
+        boolean loggedIn = false;
+
         try {
             if (!connection.connect()) {
                 JOptionPane.showMessageDialog(null,
@@ -93,27 +99,56 @@ public class LoginController {
             boolean success = parseSuccess(responseXml);
             String message = parseMessage(responseXml);
 
-            if (success) {
-                JOptionPane.showMessageDialog(null,
-                        message != null ? message : "Login Successful",
-                        "Success",
-                        JOptionPane.INFORMATION_MESSAGE);
-
-                // OPEN CORRECT MAIN FRAME
-                switch (requestType) {
-                    case "LOGIN_DOCTOR" -> new MainFrameDoctor();
-                    case "LOGIN_ADMIN" -> new MainFrameAdmin();
-                    case "LOGIN_RESIDENT" -> new MainFrameClient(id); // <-- residentID required
-                }
-
-                view.dispose(); // close login window
-
-            } else {
+            if (!success) {
                 JOptionPane.showMessageDialog(null,
                         message != null ? message : "Login Failed",
                         "Error",
-                        JOptionPane.ERROR_MESSAGE);
+                        JOptionPane.INFORMATION_MESSAGE);
+                return;
             }
+            loggedIn = true;
+            JOptionPane.showMessageDialog(null,
+                    message != null ? message : "Login Successful",
+                    "Success",
+                    JOptionPane.INFORMATION_MESSAGE);
+
+            view.dispose(); // close login window
+
+                // OPEN CORRECT MAIN FRAME
+                switch (requestType) {
+                    case "LOGIN_DOCTOR" -> {
+                        MainFrameDoctor doctorView = new MainFrameDoctor();
+                        doctorView.pack();
+                        doctorView.setLocationRelativeTo(null);
+                        doctorView.setVisible(true);
+
+                        new DoctorsScheduleController(
+                                doctorView,
+                                new ScheduleManager(),
+                                connection,
+                                xmlHandler,
+                                id
+                        );
+                    }
+                    case "LOGIN_ADMIN" -> {
+                        MainFrameAdmin adminView = new MainFrameAdmin();
+                        adminView.pack();
+                        adminView.setLocationRelativeTo(null);
+                        adminView.setVisible(true);
+
+                        new AdminController(adminView, connection, new AdminManager());
+                    }
+                    case "LOGIN_RESIDENT" -> {
+                        MainFrameClient resView = new MainFrameClient(id);
+                        resView.pack();
+                        resView.setLocationRelativeTo(null);
+                        resView.setVisible(true);
+
+
+                        new ResidentController(resView);
+                    }
+                }
+                return;
 
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -122,7 +157,9 @@ public class LoginController {
                     "Error",
                     JOptionPane.ERROR_MESSAGE);
         } finally {
-            connection.disconnect();
+            if (!loggedIn) {
+                connection.disconnect();
+            }
         }
     }
 

@@ -46,6 +46,7 @@ public class RegisterController {
         }
 
         String xmlRequest = xmlHandler.buildRegisterResidentRequest(fullName, contact);
+
         try {
             if (!connection.connect()) {
                 JOptionPane.showMessageDialog(view, "Could not connect to server.");
@@ -58,19 +59,32 @@ public class RegisterController {
             System.out.println("[REGISTER] Response = " + response);
             System.out.println("[REGISTER] Request = " + xmlRequest);
 
-            if (response == null || response.isBlank()) {
-                JOptionPane.showMessageDialog(view,
-                        "No response from server. Is the server running on the correct port?",
-                        "Server Error",
-                        JOptionPane.ERROR_MESSAGE);
-                return;
-            }
-
             if (xmlResponseHandler.isSuccess(response)) {
-                JOptionPane.showMessageDialog(view, "Registration Successful!");
+                String generatedPassword = xmlResponseHandler.getGeneratedPassword(response);
+                String residentId = xmlResponseHandler.getResidentId(response); // optional
+                String msg = "Registration Successful!\n\n"
+                        + "Your ID: " + residentId + "\n"
+                        + "Your Permanent Password: " + generatedPassword + "\n\n";
+
+                JOptionPane.showMessageDialog(
+                        view,
+                        msg,
+                        "Registration Success",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+
                 view.dispose();
+                loginForm.setVisible(true);
+
             } else {
-                JOptionPane.showMessageDialog(view, "Server rejected registration.");
+                String serverMsg = xmlResponseHandler.getMessage(response);
+
+                JOptionPane.showMessageDialog(
+                        view,
+                        serverMsg != null && !serverMsg.isBlank() ? serverMsg : "Server rejected registration.",
+                        "Registration Failed",
+                        JOptionPane.ERROR_MESSAGE
+                );
             }
 
         } catch (Exception ex) {

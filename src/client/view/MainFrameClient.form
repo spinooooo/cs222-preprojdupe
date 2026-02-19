@@ -30,9 +30,9 @@
               <component id="c1aeb" class="javax.swing.JLabel">
                 <constraints border-constraint="North"/>
                 <properties>
-                  <font name="Franklin Gothic Heavy" size="26" style="0"/>
-                  <horizontalAlignment value="0"/>
-                  <text value="Barangay Health Center Appointments App"/>
+                  <font name="Franklin Gothic Medium" size="20" style="0"/>
+                  <horizontalAlignment value="2"/>
+                  <text value="Welcome Name:"/>
                 </properties>
               </component>
             </children>
@@ -286,6 +286,36 @@
           </grid>
         </children>
       </tabbedpane>
+      <grid id="91865" layout-manager="BorderLayout" hgap="0" vgap="0">
+        <constraints border-constraint="North"/>
+        <properties/>
+        <border type="none"/>
+        <children>
+          <component id="a9d3e" class="javax.swing.JLabel">
+            <constraints border-constraint="Center"/>
+            <properties>
+              <font name="Franklin Gothic Heavy" size="28"/>
+              <horizontalAlignment value="0"/>
+              <text value="Barangay Health Center Appointments App"/>
+            </properties>
+          </component>
+          <grid id="de19f" layout-manager="BorderLayout" hgap="0" vgap="0">
+            <constraints border-constraint="South"/>
+            <properties/>
+            <border type="none"/>
+            <children>
+              <component id="6a053" class="javax.swing.JButton" binding="logoutButton" default-binding="true">
+                <constraints border-constraint="East"/>
+                <properties>
+                  <background color="-1"/>
+                  <horizontalAlignment value="0"/>
+                  <text value="Logout"/>
+                </properties>
+              </component>
+            </children>
+          </grid>
+        </children>
+      </grid>
     </children>
   </grid>
 </form>

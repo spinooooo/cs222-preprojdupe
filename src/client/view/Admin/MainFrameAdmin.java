@@ -1,6 +1,7 @@
 package client.view.Admin;
 
 import javax.swing.*;
+import java.awt.*;
 
 public class MainFrameAdmin extends JFrame{
     private JPanel mainPanel;
@@ -24,18 +25,21 @@ public class MainFrameAdmin extends JFrame{
     private JPanel actionsResContainer;
     public JButton editRes;
     public JButton deleteRes;
+    private JButton logoutbtn;
 
 
     public MainFrameAdmin() {
         super();
 
         setTitle("Barangay Health Center Accounts Manager");
+        setMinimumSize(new Dimension(800, 300));
         setSize(800,600);
         setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
 
         setContentPane(mainPanel);
+        pack();
 
         setVisible(true);
 
@@ -48,7 +52,7 @@ public class MainFrameAdmin extends JFrame{
         ));
 
         resList.setModel(new javax.swing.table.DefaultTableModel(
-                new Object[]{"Resident ID", "Name"}, 0
+                new Object[]{"Resident ID", "Name", "Status"}, 0
         ));
     }
 
@@ -80,4 +84,19 @@ public class MainFrameAdmin extends JFrame{
         return totalUsers;
     }
 
+    public JButton getEditDoctor() {
+        return editDoctor;
+    }
+
+    public JButton getDeleteDr() {
+        return deleteDr;
+    }
+
+    public JButton getEditRes() {
+        return editRes;
+    }
+
+    public JButton getLogoutbtn() {
+        return logoutbtn;
+    }
 }

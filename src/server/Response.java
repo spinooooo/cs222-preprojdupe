@@ -19,7 +19,7 @@ public class Response implements Serializable {
     public Response (boolean success, String message, Object data) {
         this.message = message;
         this.success = success;
-        this.data = success;
+        this.data = data;
     }
 
     public void setData(Object data) {

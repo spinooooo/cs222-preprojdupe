@@ -624,7 +624,7 @@ public class XMLRequestHandler {
             Document doc = builder.newDocument();
 
             Element root = doc.createElement("request");
-            root.setAttribute("type", "ENABLE_RESIDENT");
+            root.setAttribute("type", "ACTIVATE_ACCOUNT");
             doc.appendChild(root);
 
             addNode(doc, root, "residentId", residentId);
@@ -649,7 +649,7 @@ public class XMLRequestHandler {
             Document doc = builder.newDocument();
 
             Element root = doc.createElement("request");
-            root.setAttribute("type", "DISABLE_RESIDENT");
+            root.setAttribute("type", "DEACTIVATE_ACCOUNT");
             doc.appendChild(root);
 
             addNode(doc, root, "residentId", residentId);

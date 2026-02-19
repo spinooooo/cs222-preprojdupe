@@ -25,6 +25,20 @@
               <text value="Barangay Health Center Accounts Manager"/>
             </properties>
           </component>
+          <grid id="1725c" layout-manager="BorderLayout" hgap="0" vgap="0">
+            <constraints border-constraint="South"/>
+            <properties/>
+            <border type="none"/>
+            <children>
+              <component id="673cc" class="javax.swing.JButton" binding="logoutbtn">
+                <constraints border-constraint="East"/>
+                <properties>
+                  <background color="-10197916"/>
+                  <text value="Logout"/>
+                </properties>
+              </component>
+            </children>
+          </grid>
         </children>
       </grid>
       <tabbedpane id="65d04" binding="Users">
@@ -147,6 +161,7 @@
               <component id="edc82" class="javax.swing.JTable" binding="resList">
                 <constraints border-constraint="Center"/>
                 <properties>
+                  <autoResizeMode value="4"/>
                   <background color="-1"/>
                 </properties>
               </component>

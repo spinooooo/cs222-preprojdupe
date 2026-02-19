@@ -110,29 +110,80 @@ public class XMLResponseHandler {
         }
     }
 
-    // New: parse list of <resident> elements into List<String[]>
-    public List<String[]> getResidents(String responseXml) {
+    // parse list of <resident> elements into List<String[]>
+    public List<String[]> getResidents(String xml) {
         List<String[]> list = new ArrayList<>();
+
         try {
-            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
-            Document doc = builder.parse(new InputSource(new StringReader(responseXml)));
+            Document doc = DocumentBuilderFactory.newInstance()
+                    .newDocumentBuilder()
+                    .parse(new InputSource(new StringReader(xml)));
 
             NodeList nodes = doc.getElementsByTagName("resident");
+
             for (int i = 0; i < nodes.getLength(); i++) {
                 Element e = (Element) nodes.item(i);
 
                 String id = e.getAttribute("id");
                 String first = e.getElementsByTagName("firstname").item(0).getTextContent();
-                String last  = e.getElementsByTagName("lastname").item(0).getTextContent();
+                String last = e.getElementsByTagName("lastname").item(0).getTextContent();
+                String status = e.getElementsByTagName("status").item(0).getTextContent();
 
-                list.add(new String[]{ id, first + " " + last });
+                list.add(new String[]{
+                        id,
+                        first + " " + last,
+                        status
+                });
             }
-        } catch (Exception ex) {
-            ex.printStackTrace();
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
+
         return list;
     }
 
+    //parse <residentId>R-0001</residentId> if server returns it
+    public String getResidentId(String xmlResponse) {
+        try {
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Document doc = builder.parse(xmlResponse);
+            doc.getDocumentElement().normalize();
+            NodeList nl = doc.getElementsByTagName("residentId");
+            if (nl.getLength() == 0) return null;
+            return nl.item(0).getTextContent();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    //parse <message>...</message> if present
+    public String getMessage(String xmlResponse) {
+        try {
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Document doc = builder.parse(xmlResponse);
+            NodeList nl = doc.getElementsByTagName("message");
+            doc.getDocumentElement().normalize();
+            if (nl.getLength() == 0) return null;
+            return nl.item(0).getTextContent();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    //
+    public String getGeneratedPassword(String xmlResponse) {
+        try {
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Document doc = builder.parse(xmlResponse);
+            NodeList nl = doc.getElementsByTagName("generatedPassword");
+            doc.getDocumentElement().normalize();
+            if (nl.getLength() == 0) return null;
+            return nl.item(0).getTextContent().trim();
+        } catch (Exception e) {
+            return null;
+        }
+    }
 
     // Helper: generic parser that collects child element text values (in document order)
     private List<String[]> parseElementList(String xmlResponse, String tagName) throws Exception {

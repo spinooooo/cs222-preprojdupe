@@ -2,6 +2,7 @@ package client.view.MainFrameDoctor;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import java.awt.*;
 import java.time.YearMonth;
 
 public class MainFrameDoctor extends JFrame {
@@ -61,9 +62,10 @@ public class MainFrameDoctor extends JFrame {
         setTitle("Doctor Management System");
         setContentPane(mainPanel);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setMinimumSize(new Dimension(800, 600));
         setSize(800,600);
         setLocationRelativeTo(null);
-
+        pack();
         tabbedPane1.setSelectedIndex(1);
         tabbedPane2.setSelectedIndex(0);
 

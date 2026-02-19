@@ -6,12 +6,14 @@ public class Resident {
     private String lastName;
     private Appointment appointment;
     private String status;
+    private String password;
 
-    public Resident(String ID, String firstName, String lastName, String status) {
+    public Resident(String ID, String firstName, String lastName, String password, String status) {
         this.ID = ID;
         this.firstName = firstName;
         this.lastName = lastName;
         this.appointment = null;
+        this.password = password;
         this.status = status; // Changed "" to = status
     }
 
@@ -35,6 +37,10 @@ public class Resident {
         return status;
     }
 
+    public String getPassword() {
+        return password;
+    }
+
     public void setID(String ID) {
         this.ID = ID;
     }
@@ -53,5 +59,9 @@ public class Resident {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 }

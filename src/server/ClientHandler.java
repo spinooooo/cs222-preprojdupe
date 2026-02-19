@@ -66,7 +66,7 @@ public class ClientHandler implements Runnable{
 
                 out.println(resXML);
             }
-            System.out.println("SERVER: client closed connection (readLine returned null)");
+
 
 
         } catch (IOException e) {
@@ -212,12 +212,21 @@ public class ClientHandler implements Runnable{
                 case "LOGIN_RESIDENT":
                     String residentId = (String) request.getData().get("id");
                     String residentPass = (String) request.getData().get("password");
+
                     var residents = residentService.getAllResidents();
+
                     boolean validR = residents.stream()
-                            .anyMatch(r -> r.getID().equals(residentId) && r.getStatus().equals("ACTIVE"));
+                            .anyMatch(r ->
+                                    r.getID().equals(residentId) &&
+                                            r.getPassword().equals(residentPass) &&
+                                            r.getStatus().equals("ACTIVE")
+                            );
+
                     logger.log(residentId, "LOGIN_RESIDENT",
                             "Status: " + (validR ? "SUCCESS" : "FAILED - Invalid credentials or inactive account"));
+
                     return new Response(validR, validR ? "Login Successful" : "Invalid Credentials", null);
+
 
                 case "LOGIN_DOCTOR":
                     String doctorLoginId = (String) request.getData().get("id");
@@ -249,42 +258,77 @@ public class ClientHandler implements Runnable{
 
 
                     return new Response(validA,
-                            validA ? "Login Successful" : "Invalid Credentials",
-                            null);
+                            validA ? "Login Successful" : "Invalid Credentials",null);
 
                 // ACCOUNT MANAGEMENT OPERATIONS
                 case "REGISTER_ACCOUNT":
                     String newResidentName = (String) request.getData().get("name");
-                    residentService.addResident(newResidentName, "INACTIVE");
+                    String generatedPassword = PasswordGenerator.generateResidentPassword();
+                    Resident newResident = residentService.addResident(newResidentName, generatedPassword, "INACTIVE");
+                    if (newResident == null) {
+                        return new Response(false, "Registration Failed", null);
+                    }
+
+                    //Return password + ID inside data
+                    String data =
+                            "<residentId>" + newResident.getID() + "</residentId>" +
+                                    "<generatedPassword>" + generatedPassword + "</generatedPassword>";
+
                     logger.log("SYSTEM", "REGISTER_ACCOUNT", "New resident registered: " + newResidentName);
-                    return new Response(true, "Account Registered Successfully", null);
+                    return new Response(true, "Account Registered Successfully", data);
 
                 case "ACTIVATE_ACCOUNT":
                     String resIdToActivate = (String) request.getData().get("residentId");
-                    var residentList = residentService.getAllResidents();
-                    var residentToActivate = residentList.stream()
-                            .filter(r -> r.getID().equals(resIdToActivate))
-                            .findFirst();
-                    if (residentToActivate.isPresent()) {
-                        residentToActivate.get().setStatus("ACTIVE");
-                        logger.log("ADMIN", "ACTIVATE_ACCOUNT", "Resident ID: " + resIdToActivate + " activated");
+
+                    List<Resident> residentList = residentService.getAllResidents();
+
+                    boolean isUpdated = false;
+
+                    for (Resident r : residentList) {
+                        if (r.getID().equals(resIdToActivate)) {
+                            r.setStatus("ACTIVE");
+                            isUpdated = true;
+                            break;
+                        }
+                    }
+
+                    if (isUpdated) {
+                        // SAVE BACK TO XML
+                        residentService.saveAllResidents(residentList);
+
+                        logger.log("ADMIN", "ACTIVATE_ACCOUNT",
+                                "Resident ID: " + resIdToActivate + " activated");
+
                         return new Response(true, "Account Activated", null);
                     }
-                    logger.log("ADMIN", "ACTIVATE_ACCOUNT", "FAILED - Resident ID: " + resIdToActivate + " not found");
+
                     return new Response(false, "Resident Not Found", null);
+
 
                 case "DEACTIVATE_ACCOUNT":
                     String resIdToDeactivate = (String) request.getData().get("residentId");
-                    var residentList2 = residentService.getAllResidents();
-                    var residentToDeactivate = residentList2.stream()
-                            .filter(r -> r.getID().equals(resIdToDeactivate))
-                            .findFirst();
-                    if (residentToDeactivate.isPresent()) {
-                        residentToDeactivate.get().setStatus("INACTIVE");
-                        logger.log("ADMIN", "DEACTIVATE_ACCOUNT", "Resident ID: " + resIdToDeactivate + " deactivated");
+                    List<Resident> residentList2 = residentService.getAllResidents();
+
+                    boolean isUpdated2 = false;
+
+                    for (Resident r : residentList2) {
+                        if (r.getID().equals(resIdToDeactivate)) {
+                            r.setStatus("INACTIVE");
+                            isUpdated2 = true;
+                            break;
+                        }
+                    }
+
+                    if (isUpdated2) {
+                        // SAVE BACK TO XML
+                        residentService.saveAllResidents(residentList2);
+
+                        logger.log("ADMIN", "ACTIVATE_ACCOUNT",
+                                "Resident ID: " + resIdToDeactivate + " deactivated");
+
                         return new Response(true, "Account Deactivated", null);
                     }
-                    logger.log("ADMIN", "DEACTIVATE_ACCOUNT", "FAILED - Resident ID: " + resIdToDeactivate + " not found");
+
                     return new Response(false, "Resident Not Found", null);
 
                 case "DELETE_ACCOUNT":
