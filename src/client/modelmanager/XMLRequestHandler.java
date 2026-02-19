@@ -101,6 +101,49 @@ public class XMLRequestHandler {
     }
 
     /*
+      Sample Output for Doctor:
+      <request type="LOGIN_DOCTOR">
+        <id>d-1</id>
+        <password>1234</password>
+      </request>
+
+      Sample Output for Resident:
+      <request type="LOGIN_RESIDENT">
+        <id>r-5</id>
+        <password>abc123</password>
+      </request>
+
+
+    * */
+    public String buildLoginRequest(String type, String id, String password) {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", type);
+            doc.appendChild(root);
+
+            addNode(doc, root, "id", id);
+            addNode(doc, root, "password", password);
+
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString().replaceAll("\n|\r", "");
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+
+    /*
     <request type="CANCEL_APPOINTMENT">
         <appointmentID>A-1234</appointmentID>
     </request>
