@@ -4,6 +4,8 @@ import model.Appointment;
 import server.ServerLogger;
 import server.repo.AppointmentRepo;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
@@ -30,28 +32,35 @@ public class AppointmentService {
     public boolean bookAppointment(String residentId,
                                    String doctorId,
                                    String date,
-                                   String time){
+                                   String startTime,
+                                   String endTime,
+                                   String purpose) {
 
-        synchronized(bookingLock){
+        synchronized (bookingLock) {
 
-            if(repository.slotTaken(doctorId, date, time)){
+            if (repository.slotTaken(doctorId, date, startTime)) {
 
                 logger.log(
                         residentId,
                         "BOOK_APPOINTMENT_FAILED",
-                        doctorId + " " + date + " " + time
+                        doctorId + " " + date + " " + startTime
                 );
 
                 return false;
             }
 
+            LocalDate parsedDate = LocalDate.parse(date);
+            LocalTime parsedStart = LocalTime.parse(startTime);
+            LocalTime parsedEnd = LocalTime.parse(endTime);
+
             Appointment appointment = new Appointment(
                     UUID.randomUUID().toString(),
-                    residentId,
+                    parsedDate,
                     doctorId,
-                    date,
-                    time,
-                    "BOOKED"
+                    residentId,
+                    purpose,
+                    parsedStart,
+                    parsedEnd
             );
 
             repository.save(appointment);
@@ -72,35 +81,57 @@ public class AppointmentService {
     }
 
     // UPDATE
-    public boolean cancelAppointment(String appointmentId){
+    public boolean cancelAppointment(String appointmentId) {
 
-        var apptOpt = repository.getAppointmentById(appointmentId);
+        synchronized (bookingLock) {
 
-        if(apptOpt.isEmpty())
-            return false;
+            var apptOpt = repository.getAppointmentById(appointmentId);
 
-        Appointment appt = apptOpt.get();
-        appt.setCancelled(true);
+            if (apptOpt.isEmpty())
+                return false;
 
-        repository.update(appt);
+            Appointment appt = apptOpt.get();
+            appt.setCancelled(true);
 
-        logger.log(
-                appt.getResidentID(),
-                "CANCEL_APPOINTMENT",
-                appointmentId
-        );
+            repository.update(appt);
 
-        return true;
+            logger.log(
+                    appt.getResidentID(),
+                    "CANCEL_APPOINTMENT",
+                    appointmentId
+            );
+
+            return true;
+        }
     }
+
 
     // DELETE (Admin use)
-    public void deleteAppointment(String id){
-        repository.delete(id);
+    public boolean deleteAppointment(String residentId, String appointmentId) {
 
-        logger.log(
-                "ADMIN",
-                "DELETE_APPOINTMENT",
-                id
-        );
+        synchronized (bookingLock) {
+
+            var apptOpt = repository.getAppointmentById(appointmentId);
+
+            if (apptOpt.isEmpty())
+                return false;
+
+            Appointment appt = apptOpt.get();
+
+            // Security check: resident must own the appointment
+            if (!appt.getResidentID().equals(residentId))
+                return false;
+
+            repository.delete(appointmentId);
+
+            logger.log(
+                    residentId,
+                    "DELETE_APPOINTMENT",
+                    appointmentId
+            );
+
+            return true;
+        }
     }
+
 }

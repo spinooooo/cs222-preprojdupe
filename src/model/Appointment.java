@@ -14,17 +14,6 @@ public class Appointment {
     private LocalTime endTime;
     private boolean isCancelled;
 
-    public Appointment (String string, String residentId, String doctorId, String date, String time, String booked) {
-        this.appointmentID = "";
-        this.date = null;
-        this.doctorID = "";
-        this.residentID = "";
-        this.serviceType = "";
-        this.startTime = null;
-        this.endTime = null;
-        this.isCancelled = false;
-    }
-
     public Appointment (String appointmentID, LocalDate date,
                          String residentID, String doctorID, String serviceType,
                          LocalTime startTime, LocalTime endTime) {
