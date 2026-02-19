@@ -8,10 +8,7 @@ public class AdminService {
     private AdminRepo repository;
 
     public AdminService(){
-        this.repository = null;
-    }
-    public AdminService(AdminRepo repository) {
-        this.repository = repository;
+        this.repository = new AdminRepo();
     }
 
     /**

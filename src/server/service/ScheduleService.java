@@ -11,11 +11,7 @@ public class ScheduleService {
     private ScheduleRepo repository;
 
     public ScheduleService(){
-        this.repository = null;
-    }
-
-    public ScheduleService(ScheduleRepo repository) {
-        this.repository = repository;
+        this.repository = new ScheduleRepo();
     }
 
     public Schedule addSchedule(String doctorId, String date, String time) {

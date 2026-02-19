@@ -8,10 +8,7 @@ public class DoctorService {
     private DoctorRepo repository;
 
     public DoctorService(){
-        this.repository = null;
-    }
-    public DoctorService(DoctorRepo repository) {
-        this.repository = repository;
+        this.repository = new DoctorRepo();
     }
 
     public Doctor addDoctor(String name, String specialization) {

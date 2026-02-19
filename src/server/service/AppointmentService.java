@@ -16,16 +16,9 @@ public class AppointmentService {
     // SINGLE LOCK for booking
     private Object bookingLock = new Object();
 
-    public AppointmentService(AppointmentRepo repository,
-                              ServerLogger logger){
-        this.repository = repository;
-        this.logger = logger;
-    }
-
     public AppointmentService() {
-        this.repository = null;
-        this.logger = null;
-        this.bookingLock = null;
+        this.repository = new AppointmentRepo();
+        this.logger = ServerLogger.getInstance();
     }
 
     // CREATE with concurrency protection

@@ -10,8 +10,8 @@ import java.util.Optional;
 public class DoctorRepo {
     private XMLDataProcessingHandler xmlManager;
 
-    public DoctorRepo(XMLDataProcessingHandler xmlManager) {
-        this.xmlManager = xmlManager;
+    public DoctorRepo() {
+        this.xmlManager = new XMLDataProcessingHandler();
     }
 
     public List<Doctor> getDoctors() {

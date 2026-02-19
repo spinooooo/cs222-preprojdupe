@@ -8,8 +8,8 @@ import java.util.Optional;
 public class ResidentRepo {
     private XMLDataProcessingHandler xmlManager;
 
-    public ResidentRepo(XMLDataProcessingHandler xmlManager) {
-        this.xmlManager = xmlManager;
+    public ResidentRepo() {
+        this.xmlManager = new XMLDataProcessingHandler();
     }
 
     public List<Resident> getResidents() {

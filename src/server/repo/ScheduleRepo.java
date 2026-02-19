@@ -7,8 +7,8 @@ import java.util.List;
 public class ScheduleRepo {
     private XMLDataProcessingHandler xmlManager;
 
-    public ScheduleRepo(XMLDataProcessingHandler xmlManager) {
-        this.xmlManager = xmlManager;
+    public ScheduleRepo() {
+        this.xmlManager = new XMLDataProcessingHandler();
     }
 
     public List<Schedule> getSchedules() {

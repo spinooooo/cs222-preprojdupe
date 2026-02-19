@@ -9,10 +9,7 @@ public class ResidentService {
 
 
     public ResidentService(){
-        this.repository = null;
-    }
-    public ResidentService(ResidentRepo repository) {
-        this.repository = repository;
+        this.repository = new ResidentRepo();
     }
 
 

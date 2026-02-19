@@ -8,8 +8,8 @@ import java.util.Optional;
 public class AppointmentRepo {
     private XMLDataProcessingHandler xmlManager;
 
-    public void AppointmentRepo(XMLDataProcessingHandler xmlManager){
-        this.xmlManager = xmlManager;
+    public AppointmentRepo(){
+        this.xmlManager = new XMLDataProcessingHandler();
     }
 
     public List<Appointment> getAppointments(){
