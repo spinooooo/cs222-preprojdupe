@@ -9,6 +9,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.StringReader;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,8 +46,9 @@ public class XMLResponseHandler {
 
                 // Convert strings to LocalDate / LocalTime
                 LocalDate date = LocalDate.parse(dateStr); // format: YYYY-MM-DD
-                LocalTime startTime = LocalTime.parse(startStr); // format: HH:MM
-                LocalTime endTime = LocalTime.parse(endStr);     // format: HH:MM
+                DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("H:mm");
+                LocalTime startTime = LocalTime.parse(startStr, timeFormatter); // format: H:MM
+                LocalTime endTime = LocalTime.parse(endStr, timeFormatter);     // format: H:MM
 
                 Appointment appointment = new Appointment(
                         id,

@@ -41,6 +41,16 @@ public class MainFrameClient extends JFrame {
         setupMutuallyExclusiveStatusCheckBoxes();
 
         setContentPane(mainPanel);
+
+        // Initialize logout button if not created by form designer
+        if (logoutButton == null) {
+            logoutButton = new JButton("Logout");
+            // Add to a panel if mainPanel has a layout that supports it
+            if (mainPanel.getLayout() instanceof java.awt.BorderLayout) {
+                mainPanel.add(logoutButton, java.awt.BorderLayout.SOUTH);
+            }
+        }
+
         setVisible(true);
     }
 

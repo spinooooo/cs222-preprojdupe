@@ -13,6 +13,7 @@ public class MainFrameDoctor extends JFrame {
 
     //Home Panel
     private JPanel homePanel;
+    private JButton logoutButton;
 
     //Schedule Components
     private JPanel schedulePanel;
@@ -76,6 +77,12 @@ public class MainFrameDoctor extends JFrame {
                 Object.class,
                 new AvailabilityCellMarker()
         );
+
+        // Initialize logout button if not created by the form designer
+        if (logoutButton == null) {
+            logoutButton = new JButton("Logout");
+            homePanel.add(logoutButton, BorderLayout.SOUTH);
+        }
 
         setVisible(true);
     }
@@ -177,6 +184,9 @@ public class MainFrameDoctor extends JFrame {
         return editCancelBtn;
     }
 
+    public JButton getLogoutButton() {
+        return logoutButton;
+    }
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(MainFrameDoctor::new);

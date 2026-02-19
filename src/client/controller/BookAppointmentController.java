@@ -13,6 +13,7 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
@@ -48,7 +49,8 @@ public class BookAppointmentController {
         if (selectedTimeslot == null) return;
 
         String[] parts = selectedTimeslot.split("-");
-        LocalTime selectedStart = LocalTime.parse(parts[0]);
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("H:mm");
+        LocalTime selectedStart = LocalTime.parse(parts[0], timeFormatter);
 
         for (Schedule schedule : schedulesList) {
 
@@ -113,8 +115,9 @@ public class BookAppointmentController {
             return;
         }
         String[] timeslotTexts = timeslotText.split("-"); // string format here is 13:00-14:00
-        LocalTime startTime = LocalTime.parse(timeslotTexts[0]);
-        LocalTime endTime = LocalTime.parse(timeslotTexts[1]);
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("H:mm");
+        LocalTime startTime = LocalTime.parse(timeslotTexts[0], timeFormatter);
+        LocalTime endTime = LocalTime.parse(timeslotTexts[1], timeFormatter);
 
         // capacity check
         int available = computeAvailableSlots(schedule, startTime);
