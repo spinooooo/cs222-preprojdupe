@@ -96,9 +96,9 @@ public class XMLDataProcessingHandler {
 
     public synchronized List<Doctor> loadDoctors() {
         List<Doctor> doctors = new ArrayList<>();
-        Document doc = loadDocument(resXML);
+        Document doc = loadDocument(docXML);
 
-        NodeList nodes = doc.getElementsByTagName("resident");
+        NodeList nodes = doc.getElementsByTagName("doctor");
 
         for (int i = 0; i < nodes.getLength(); i++) {
             Element e = (Element) nodes.item(i);
@@ -188,7 +188,7 @@ public class XMLDataProcessingHandler {
             root.appendChild(user);
         }
 
-        saveDoc(doc, resXML);
+        saveDoc(doc, docXML);
     }
 
     public synchronized void saveAdmin(List<Admin> admins){
@@ -265,17 +265,18 @@ public class XMLDataProcessingHandler {
             ex.printStackTrace();
         }
 
-        return list;
+            return list;
+    }
+    public synchronized List<Schedule> loadSchedules() {
+        return loadSchedules(new File(this.schedXML));
     }
 
-    public synchronized void saveSchedules(List<Schedule> schedules){
-
+    public synchronized void saveSchedules(List<Schedule> schedules) {
         Document doc = loadDocument(schedXML);
         Element root = doc.getDocumentElement();
         root.setTextContent("");
 
-        for(Schedule s : schedules){
-
+        for (Schedule s : schedules) {
             Element sched = doc.createElement("schedule");
             sched.setAttribute("id", s.getScheduleID());
 
@@ -285,18 +286,51 @@ public class XMLDataProcessingHandler {
             Element date = doc.createElement("date");
             date.setTextContent(s.getDate().toString());
 
-            Element appointment = doc.createElement("appointment");
-            appointment.setTextContent(s.getAppointments().toString());
+            // container
+            Element appointmentsElem = doc.createElement("appointments");
+
+            for (Appointment a : s.getAppointments()) {
+                Element appt = doc.createElement("appointment");
+                appt.setAttribute("id", a.getAppointmentID());
+
+                Element residentId = doc.createElement("residentId");
+                residentId.setTextContent(a.getResidentID());
+
+                Element purpose = doc.createElement("purpose");
+                purpose.setTextContent(a.getServiceType());
+
+                Element apptDate = doc.createElement("date");
+                apptDate.setTextContent(a.getDate().toString());
+
+                Element startTime = doc.createElement("startTime");
+                startTime.setTextContent(a.getStartTime().toString());
+
+                Element endTime = doc.createElement("endTime");
+                endTime.setTextContent(a.getEndTime().toString());
+
+                Element cancelled = doc.createElement("cancelled");
+                cancelled.setTextContent(String.valueOf(a.isCancelled()));
+
+                appt.appendChild(residentId);
+                appt.appendChild(purpose);
+                appt.appendChild(apptDate);
+                appt.appendChild(startTime);
+                appt.appendChild(endTime);
+                appt.appendChild(cancelled);
+
+                appointmentsElem.appendChild(appt);
+            }
 
             sched.appendChild(doctor);
             sched.appendChild(date);
-            sched.appendChild(appointment);
+            sched.appendChild(appointmentsElem);
 
             root.appendChild(sched);
         }
 
         saveDoc(doc, schedXML);
     }
+
 
     public synchronized List<Appointment> loadAppointments(){
 

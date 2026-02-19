@@ -2,6 +2,7 @@ package server;
 
 import client.modelmanager.*;
 import model.Appointment;
+import model.Schedule;
 import org.w3c.dom.NodeList;
 import server.service.*;
 import org.w3c.dom.Document;
@@ -26,6 +27,7 @@ public class ClientHandler implements Runnable{
     private ServerLogger logger;
 
     public ClientHandler (Socket socket) {
+
         this.socket = socket;
         appointmentService = new AppointmentService();
         scheduleService = new ScheduleService();
@@ -136,6 +138,13 @@ public class ClientHandler implements Runnable{
                     String date_create = (String) request.getData().get("date");
                     String time_create = (String) request.getData().get("time");
                     scheduleService.addSchedule(docId_create, date_create, time_create);
+
+                    Schedule created = scheduleService.addSchedule(docId_create, date_create, time_create);
+
+                    if (created == null) {
+                        return new Response(false, "Schedule already exists for that date", null);
+                    }
+
                     logger.log("ADMIN", "CREATE_SCHEDULE",
                             "Doctor: " + docId_create + ", Date: " + date_create + ", Time: " + time_create);
                     return new Response(true, "Schedule Created", null);
@@ -145,7 +154,11 @@ public class ClientHandler implements Runnable{
                     var allSchedules = scheduleService.getAllSchedules();
                     String scheduleData = allSchedules.stream()
                             .filter(s -> s.getDoctorID().equals(docId_get))
-                            .toString();
+                            .map(s -> s.getDate().toString()) // "YYYY-MM-DD"
+                            .distinct()
+                            .sorted()
+                            .reduce((a, b) -> a + "," + b)
+                            .orElse("");
                     logger.log(docId_get, "GET_DOCTOR_SCHEDULE", "Retrieved schedule for Doctor: " + docId_get);
                     return new Response(true, "Doctor Schedule Retrieved", scheduleData);
 
@@ -155,6 +168,17 @@ public class ClientHandler implements Runnable{
                     String date_update = (String) request.getData().get("date");
                     String time_update = (String) request.getData().get("time");
                     scheduleService.deleteSchedule(scheduleId);
+
+                    // remove existing for that doctor+date then add again
+                    scheduleService.deleteByDoctorAndDate(docId_update, date_update);
+
+                    Schedule updated = scheduleService.addSchedule(docId_update, date_update, time_update);
+
+                    if (updated == null) {
+                        // should not happen after delete, but just in case
+                        return new Response(false, "Update failed", null);
+                    }
+
                     scheduleService.addSchedule(docId_update, date_update, time_update);
                     logger.log("ADMIN", "UPDATE_SCHEDULE",
                             "Schedule ID: " + scheduleId + ", Doctor: " + docId_update +

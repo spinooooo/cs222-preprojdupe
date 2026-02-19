@@ -5,9 +5,16 @@ import client.modelmanager.ScheduleManager;
 import client.modelmanager.XMLRequestHandler;
 import client.view.MainFrameDoctor.AvailabilityCellMarker;
 import client.view.MainFrameDoctor.MainFrameDoctor;
+import org.w3c.dom.Document;
+import org.w3c.dom.NodeList;
+import org.xml.sax.InputSource;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+
+import javax.xml.parsers.DocumentBuilder;
+import javax.xml.parsers.DocumentBuilderFactory;
+import java.io.StringReader;
 import java.time.YearMonth;
 import java.util.*;
 
@@ -144,73 +151,107 @@ public class DoctorsScheduleController {
     private void saveSchedule() {
 
         if (availableDays.isEmpty()) {
-            JOptionPane.showMessageDialog(null, "Please Select at least one available day", "Warning", JOptionPane.WARNING_MESSAGE);{
-                return;
-            }
+            JOptionPane.showMessageDialog(null,
+                    "Please Select at least one available day",
+                    "Warning",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
         }
 
-        try{
+        try {
             if (!connection.connect()) {
-                JOptionPane.showMessageDialog(null, "Unable to connect to server.", "Connection Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(null,
+                        "Unable to connect to server.",
+                        "Connection Error",
+                        JOptionPane.ERROR_MESSAGE);
                 return;
             }
 
             int monthIndex = view.getCreateSchedDate().getSelectedIndex() + 1;
-            String month = String.valueOf(monthIndex);
 
             List<String> daysList = new ArrayList<>(availableDays);
             Collections.sort(daysList);
 
-            String xmlRequest = xmlHandler.buildDoctorSchedule(drID, month, daysList);
+            // Example fixed time block for availability
+            String timeBlock = "08:00-17:00";
 
-            connection.send(xmlRequest);
+            boolean allOk = true;
 
-            String response = connection.receive();
+            for (String dayStr : daysList) {
+                int day = Integer.parseInt(dayStr);
 
-            if (response != null && response.contains("success")) {
-                JOptionPane.showMessageDialog(null, "Schedule saved successfully!", "Success", JOptionPane.INFORMATION_MESSAGE
-                );
+                // build ISO date: 2026-MM-DD
+                String date = String.format("2026-%02d-%02d", monthIndex, day);
 
-            } else {
-                JOptionPane.showMessageDialog(null, "Failed to save schedule.", "Error", JOptionPane.ERROR_MESSAGE
-                );
+                String xmlRequest = xmlHandler.buildSchedule(drID, date, timeBlock);
+
+                connection.send(xmlRequest);
+
+                String response = connection.receive();
+                if (!responseSuccess(response)) {
+                    allOk = false;
+                }
+
             }
-        }catch (Exception e){
+
+            if (allOk) {
+                JOptionPane.showMessageDialog(null,
+                        "Schedule saved successfully!",
+                        "Success",
+                        JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(null,
+                        "Failed to save schedule (one or more days).",
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
+
+        } catch (Exception e) {
             e.printStackTrace();
-            JOptionPane.showMessageDialog(null, "Error connecting to server.", "Connection Error", JOptionPane.ERROR_MESSAGE
-            );
-        }finally{
+            JOptionPane.showMessageDialog(null,
+                    "Error connecting to server.",
+                    "Connection Error",
+                    JOptionPane.ERROR_MESSAGE);
+        } finally {
             connection.disconnect();
         }
     }
 
     private void loadScheduleForEdit() {
-        try{
-
-            //Throws an error message being unable to connect to server
-
+        try {
             if (!connection.connect()) {
-                JOptionPane.showMessageDialog(null, "Unable to connect to server.", "Connection Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(null,
+                        "Unable to connect to server.",
+                        "Connection Error",
+                        JOptionPane.ERROR_MESSAGE);
                 return;
             }
 
             int monthIndex = view.getEditDate().getSelectedIndex() + 1;
-            String month = String.valueOf(monthIndex);
 
-            String xmlRequest = xmlHandler.getDoctorSchedule(drID, month);
-
+            String xmlRequest = xmlHandler.getDoctorScheduleEntries(drID);
             connection.send(xmlRequest);
 
             String response = connection.receive();
 
             availableDays.clear();
 
-            if (response != null && !response.isEmpty()) {
+            // Extract <data>...</data>
+            String data = extractTagValue(response, "data");
+            if (data != null && !data.isBlank()) {
+                String[] dates = data.split(",");
 
-                String[] days = response.split(",");
+                for (String date : dates) {
+                    // date format expected: YYYY-MM-DD
+                    String[] parts = date.trim().split("-");
+                    if (parts.length == 3) {
+                        int m = Integer.parseInt(parts[1]);
+                        int d = Integer.parseInt(parts[2]);
 
-                for (String day : days) {
-                    availableDays.add(day.trim());
+                        if (m == monthIndex) {
+                            availableDays.add(String.valueOf(d));
+                        }
+                    }
                 }
             }
 
@@ -222,6 +263,19 @@ public class DoctorsScheduleController {
             connection.disconnect();
         }
     }
+
+    //
+    private String extractTagValue(String xml, String tag) {
+        if (xml == null) return null;
+        String open = "<" + tag + ">";
+        String close = "</" + tag + ">";
+        int s = xml.indexOf(open);
+        int e = xml.indexOf(close);
+        if (s == -1 || e == -1) return null;
+        return xml.substring(s + open.length(), e).trim();
+    }
+
+
 
     private void updateSchedule(){
         if (availableDays.isEmpty()){
@@ -264,4 +318,41 @@ public class DoctorsScheduleController {
             connection.disconnect();
         }
     }
+
+    //Helper method for successful response
+    private boolean responseSuccess(String responseXml) {
+        if (responseXml == null) return false;
+        try {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document doc = builder.parse(new InputSource(new StringReader(responseXml)));
+
+            String successText = doc.getElementsByTagName("success")
+                    .item(0).getTextContent();
+
+            return Boolean.parseBoolean(successText.trim());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    private String responseData(String responseXml) {
+        if (responseXml == null) return null;
+        try {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document doc = builder.parse(new InputSource(new StringReader(responseXml)));
+
+            NodeList data = doc.getElementsByTagName("data");
+            if (data.getLength() == 0) return null;
+            return data.item(0).getTextContent().trim();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+
+
 }

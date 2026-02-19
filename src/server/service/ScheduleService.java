@@ -23,7 +23,7 @@ public class ScheduleService {
         String scheduleId = "s-" + (repository.getSchedules().size() + 1);
 
 
-        if (repository.exists(doctorId, date, time)) {
+        if (repository.exists(doctorId, date)) {
             return null;
         }
 
@@ -39,6 +39,10 @@ public class ScheduleService {
 
         repository.save(schedule);
         return schedule;
+    }
+
+    public void deleteByDoctorAndDate(String doctorId, String date) {
+        repository.deleteByDoctorAndDate(doctorId, date);
     }
 
     public List<Schedule> getAllSchedules() {

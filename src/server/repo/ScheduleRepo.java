@@ -27,12 +27,22 @@ public class ScheduleRepo {
         xmlManager.saveSchedules(schedules);
     }
 
-    public boolean exists(String doctorId, String date, String time) {
+    public boolean exists(String doctorId, String date) {
         return getSchedules()
                 .stream()
                 .anyMatch(s ->
-                        s.getScheduleID().equals(doctorId) &&
-                                s.getDate().equals(date)
+                        s.getDoctorID().equals(doctorId) &&
+                                s.getDate().toString().equals(date)
                 );
     }
+
+    public void deleteByDoctorAndDate(String doctorId, String date) {
+        List<Schedule> schedules = getSchedules();
+        schedules.removeIf(s ->
+                s.getDoctorID().equals(doctorId) &&
+                        s.getDate().toString().equals(date)
+        );
+        xmlManager.saveSchedules(schedules);
+    }
+
 }

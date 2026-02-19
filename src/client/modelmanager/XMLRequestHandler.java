@@ -9,7 +9,6 @@ import javax.xml.transform.*;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import java.io.StringWriter;
-import java.time.LocalDate;
 import java.util.List;
 
 public class XMLRequestHandler {
@@ -180,7 +179,7 @@ public class XMLRequestHandler {
     </request>
     */
 
-    public String getDoctorSchedule(String drID, String month){
+    public String getDoctorScheduleEntries(String doctorId) {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
@@ -190,31 +189,24 @@ public class XMLRequestHandler {
             root.setAttribute("type", "GET_DOCTOR_SCHEDULE");
             doc.appendChild(root);
 
-            Element scheduleElem = doc.createElement("schedule");
-            scheduleElem.setAttribute("doctorID", drID);
-            root.appendChild(scheduleElem);
+            addNode(doc, root, "doctorId", doctorId);
 
-            addNode(doc, scheduleElem, "month", month);
-
-            TransformerFactory transformerFactory = TransformerFactory.newInstance();
-            Transformer transformer = transformerFactory.newTransformer();
-
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
             transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
-            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
 
             StringWriter writer = new StringWriter();
             transformer.transform(new DOMSource(doc), new StreamResult(writer));
 
-            return writer.toString();
-
+            return writer.toString().replaceAll("[\\r\\n]+", "");
         } catch (Exception e) {
             e.printStackTrace();
             return null;
         }
     }
 
-    public String createDoctorSchedule (String drID, String month, List<String> availablesDays){
-        try{
+
+    public String buildSchedule(String doctorId, String date, String time) {
+        try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
             Document doc = builder.newDocument();
@@ -223,36 +215,23 @@ public class XMLRequestHandler {
             root.setAttribute("type", "CREATE_SCHEDULE");
             doc.appendChild(root);
 
-            Element scheduleElem = doc.createElement("schedule");
-            scheduleElem.setAttribute("doctorID", drID);
-            root.appendChild(scheduleElem);
+            addNode(doc, root, "doctorId", doctorId);
+            addNode(doc, root, "date", date);   // "2026-02-15"
+            addNode(doc, root, "time", time);   // "08:00-17:00" (or "AVAILABLE")
 
-            addNode(doc, scheduleElem, "month", month);
-
-            Element daysElem = doc.createElement("availableDays");
-
-            for (String day: availablesDays){
-                addNode(doc, daysElem, "day", day);
-            }
-
-            scheduleElem.appendChild(daysElem);
-
-            TransformerFactory transformerFactory = TransformerFactory.newInstance();
-            Transformer transformer = transformerFactory.newTransformer();
-
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
             transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
-            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
-            transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
 
             StringWriter writer = new StringWriter();
             transformer.transform(new DOMSource(doc), new StreamResult(writer));
 
-            return writer.toString();
+            return writer.toString().replaceAll("[\\r\\n]+", "");
         } catch (Exception e) {
             e.printStackTrace();
             return null;
         }
     }
+
 
 
     /*
@@ -270,8 +249,8 @@ public class XMLRequestHandler {
     </request>
 
     */
-    public String updateDoctorSchedule(String drID, String month, List<String> days){
-        try{
+    public String updateDoctorSchedule(String doctorId, String date, List<String> time){
+        try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
             Document doc = builder.newDocument();
@@ -280,31 +259,20 @@ public class XMLRequestHandler {
             root.setAttribute("type", "UPDATE_SCHEDULE");
             doc.appendChild(root);
 
-            Element scheduleElem = doc.createElement("schedule");
-            scheduleElem.setAttribute("doctorID", drID);
-            root.appendChild(scheduleElem);
+            // server expects these keys directly under <request>
+            addNode(doc, root, "doctorId", doctorId);
+            addNode(doc, root, "date", date);
+            addNode(doc, root, "time", time);
 
-            addNode(doc, scheduleElem, "month", month);
-
-            Element daysElem = doc.createElement("availableDays");
-
-            for (String day: days){
-                addNode(doc, daysElem, "day", day);
-            }
-
-            scheduleElem.appendChild(daysElem);
-
-            TransformerFactory transformerFactory = TransformerFactory.newInstance();
-            Transformer transformer = transformerFactory.newTransformer();
-
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
             transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
-            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
 
             StringWriter writer = new StringWriter();
             transformer.transform(new DOMSource(doc), new StreamResult(writer));
 
-            return writer.toString();
-        }catch (Exception e){
+            return writer.toString().replaceAll("[\\r\\n]+", "");
+
+        } catch (Exception e) {
             e.printStackTrace();
             return null;
         }
