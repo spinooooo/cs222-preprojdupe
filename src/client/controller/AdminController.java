@@ -1,26 +1,64 @@
 package client.controller;
 
 import client.connection.ClientConnection;
+import client.modelmanager.AdminManager;
 import client.modelmanager.XMLRequestHandler;
 import client.modelmanager.XMLResponseHandler;
 import client.view.Admin.MainFrameAdmin;
 
+import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.util.List;
 
 public class AdminController {
     private MainFrameAdmin view;
     private ClientConnection connection;
+    private AdminManager adminManager;
     private XMLRequestHandler xmlHandler;
     private XMLResponseHandler xmlResponseHandler;
 
     public AdminController(MainFrameAdmin view,
-                           ClientConnection connection) {
+                           ClientConnection connection, AdminManager adminManager) {
 
         this.view = view;
         this.connection = connection;
+        this.adminManager = adminManager;
         this.xmlHandler = new XMLRequestHandler();
         this.xmlResponseHandler = new XMLResponseHandler();
+
+        view.editDoctor.addActionListener(e -> {
+            int row = view.getDoctorsList().getSelectedRow();
+            if (row != -1) {
+                String id = view.getDoctorsList().getValueAt(row, 0).toString();
+                String currentName = view.getDoctorsList().getValueAt(row, 1).toString();
+                handleEditRequest("Doctor", id, currentName);
+            }
+        });
+
+        view.editRes.addActionListener(e -> {
+            int row = view.getResList().getSelectedRow();
+            if (row != -1) {
+                String id = view.getResList().getValueAt(row, 0).toString();
+                String currentName = view.getResList().getValueAt(row, 1).toString();
+                handleEditRequest("Resident", id, currentName);
+            }
+        });
+
+        view.deleteDr.addActionListener(e -> {
+            int row = view.getDoctorsList().getSelectedRow();
+            if (row != -1) {
+                String id = view.getDoctorsList().getValueAt(row, 0).toString();
+                handleDeleteRequest("Doctor", id);
+            }
+        });
+
+        view.deleteRes.addActionListener(e -> {
+            int row = view.getResList().getSelectedRow();
+            if (row != -1) {
+                String id = view.getResList().getValueAt(row, 0).toString();
+                handleDeleteRequest("Resident", id);
+            }
+        });
 
         loadDoctors();
         loadResidents();
@@ -242,5 +280,32 @@ public class AdminController {
         view.getTotalUsers().setText(
                 "Total Users: " + (doctors + residents)
         );
+    }
+
+    private void handleDeleteRequest(String type, String id) {
+        if (type.equals("Doctor")) {
+
+            deleteDoctor(id);
+
+        } else {
+
+            deleteResident(id);
+
+        }
+    }
+
+    private void handleEditRequest(String type, String id, String currentName) {
+        String newName = JOptionPane.showInputDialog(view, "Edit Name for ID: " + id, currentName);
+
+        if (newName != null && !newName.trim().isEmpty()) {
+
+            String[] data = {id, newName};
+
+            if (type.equals("Doctor")) {
+                updateDoctor(data);
+            } else {
+                updateResident(data);
+            }
+        }
     }
 }

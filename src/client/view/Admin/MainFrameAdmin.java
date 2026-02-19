@@ -19,11 +19,11 @@ public class MainFrameAdmin extends JFrame{
     private JTable doctorsList;
     private JTable resList;
     private JPanel actionsDrContainer;
-    private JButton editDoctor;
-    private JButton deleteDr;
+    public JButton editDoctor;
+    public JButton deleteDr;
     private JPanel actionsResContainer;
-    private JButton editRes;
-    private JButton deleteRes;
+    public JButton editRes;
+    public JButton deleteRes;
 
 
     public MainFrameAdmin() {
