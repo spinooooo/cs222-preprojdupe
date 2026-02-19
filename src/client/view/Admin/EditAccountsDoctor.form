@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="client.view.Admin.EditAccountsDoctor">
+  <grid id="27dc6" binding="mainPanel" layout-manager="BorderLayout" hgap="0" vgap="0">
+    <constraints>
+      <xy x="20" y="20" width="500" height="400"/>
+    </constraints>
+    <properties>
+      <background color="-1"/>
+    </properties>
+    <border type="none"/>
+    <children>
+      <grid id="8f438" binding="titleContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+        <constraints border-constraint="North"/>
+        <properties>
+          <background color="-1"/>
+        </properties>
+        <border type="none"/>
+        <children>
+          <component id="d172e" class="javax.swing.JLabel" binding="title">
+            <constraints border-constraint="Center"/>
+            <properties>
+              <background color="-1"/>
+              <enabled value="true"/>
+              <font name="Franklin Gothic Heavy" size="28"/>
+              <horizontalAlignment value="0"/>
+              <horizontalTextPosition value="0"/>
+              <text value="Editing Doctor Accounts"/>
+            </properties>
+          </component>
+        </children>
+      </grid>
+      <grid id="310db" layout-manager="BorderLayout" hgap="0" vgap="0">
+        <constraints border-constraint="Center"/>
+        <properties>
+          <background color="-1"/>
+        </properties>
+        <border type="none"/>
+        <children>
+          <component id="c02be" class="javax.swing.JLabel" binding="doctorslistlabel">
+            <constraints border-constraint="North"/>
+            <properties>
+              <background color="-1"/>
+              <font name="Franklin Gothic Book" size="16"/>
+              <text value="Doctor Accounts List"/>
+            </properties>
+          </component>
+          <component id="89024" class="javax.swing.JTable" binding="doctorsListTable">
+            <constraints border-constraint="Center"/>
+            <properties>
+              <background color="-1"/>
+            </properties>
+          </component>
+          <grid id="dc7f" binding="actionContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+            <constraints border-constraint="South"/>
+            <properties>
+              <background color="-1"/>
+            </properties>
+            <border type="none"/>
+            <children>
+              <component id="fa7bb" class="javax.swing.JButton" binding="makeActiveBtn">
+                <constraints border-constraint="Center"/>
+                <properties>
+                  <background color="-14966747"/>
+                  <text value="Make Account Active"/>
+                </properties>
+              </component>
+              <component id="40cb6" class="javax.swing.JButton" binding="makeInactiveBtn">
+                <constraints border-constraint="South"/>
+                <properties>
+                  <background color="-5762034"/>
+                  <text value="Make Account Inactive"/>
+                </properties>
+              </component>
+            </children>
+          </grid>
+        </children>
+      </grid>
+      <component id="506f1" class="javax.swing.JButton" binding="goBackBtn">
+        <constraints border-constraint="South"/>
+        <properties>
+          <background color="-10197916"/>
+          <text value="Go Back"/>
+        </properties>
+      </component>
+    </children>
+  </grid>
+</form>
