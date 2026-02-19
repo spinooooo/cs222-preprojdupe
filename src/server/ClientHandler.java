@@ -233,10 +233,12 @@ public class ClientHandler implements Runnable{
                     String doctorPass = (String) request.getData().get("password");
                     var doctors = doctorService.getAllDoctors();
                     boolean validD = doctors.stream()
-                            .anyMatch(d -> d.getID().equals(doctorLoginId) && d.getStatus().equals("ACTIVE"));
+                            .anyMatch(d -> d.getID().equals(doctorLoginId) &&
+                                    d.getPassword().equals(doctorPass) &&
+                                    d.getStatus().equals("ACTIVE"));
                     logger.log(doctorLoginId, "LOGIN_DOCTOR",
                             "Status: " + (validD ? "SUCCESS" : "FAILED - Invalid credentials or inactive account"));
-                    return new Response(validD, validD ? "Login Successful" : "Invalid Credentials", null);
+                    return new Response(validD, validD ? "Login Successful" : "Invalid Credentials or Inactive Account", null);
 
                 case "LOGIN_ADMIN":
                     String adminId = (String) request.getData().get("id");

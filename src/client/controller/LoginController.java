@@ -79,8 +79,6 @@ public class LoginController {
             return;
         }
 
-        boolean loggedIn = false;
-
         try {
             if (!connection.connect()) {
                 JOptionPane.showMessageDialog(null,
@@ -104,9 +102,11 @@ public class LoginController {
                         message != null ? message : "Login Failed",
                         "Error",
                         JOptionPane.INFORMATION_MESSAGE);
+                connection.disconnect();
                 return;
             }
-            loggedIn = true;
+
+            // Success - show message and proceed
             JOptionPane.showMessageDialog(null,
                     message != null ? message : "Login Successful",
                     "Success",
@@ -114,7 +114,8 @@ public class LoginController {
 
             view.dispose(); // close login window
 
-                // OPEN CORRECT MAIN FRAME
+            // OPEN CORRECT MAIN FRAME
+            try {
                 switch (requestType) {
                     case "LOGIN_DOCTOR" -> {
                         MainFrameDoctor doctorView = new MainFrameDoctor();
@@ -144,22 +145,26 @@ public class LoginController {
                         resView.setLocationRelativeTo(null);
                         resView.setVisible(true);
 
-
                         new ResidentController(resView);
                     }
                 }
-                return;
+            } catch (Exception e) {
+                e.printStackTrace();
+                JOptionPane.showMessageDialog(null,
+                        "Error opening main window.",
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
 
         } catch (Exception ex) {
             ex.printStackTrace();
             JOptionPane.showMessageDialog(null,
-                    "Error during login.",
+                    "Error during login: " + ex.getMessage(),
                     "Error",
                     JOptionPane.ERROR_MESSAGE);
-        } finally {
-            if (!loggedIn) {
+            try {
                 connection.disconnect();
-            }
+            } catch (Exception ignored) {}
         }
     }
 

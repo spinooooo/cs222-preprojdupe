@@ -5,6 +5,7 @@ import client.modelmanager.ScheduleManager;
 import client.modelmanager.XMLRequestHandler;
 import client.view.MainFrameDoctor.AvailabilityCellMarker;
 import client.view.MainFrameDoctor.MainFrameDoctor;
+import client.view.LoginForm;
 import org.w3c.dom.Document;
 import org.w3c.dom.NodeList;
 import org.xml.sax.InputSource;
@@ -46,6 +47,8 @@ public class DoctorsScheduleController {
 
 
     private void initListeners() {
+
+        view.getLogoutButton().addActionListener(e -> logout());
 
         view.getCreateSchedDate().addActionListener(e -> {
             int month = view.getCreateSchedDate().getSelectedIndex() + 1;
@@ -353,6 +356,36 @@ public class DoctorsScheduleController {
         }
     }
 
+    private void logout() {
+        int confirm = JOptionPane.showConfirmDialog(
+                view,
+                "Are you sure you want to logout?",
+                "Logout",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm != JOptionPane.YES_OPTION) return;
+
+        // disconnect
+        try { connection.disconnect(); } catch (Exception ignored) {}
+
+        // close doctor window
+        view.dispose();
+
+        // open login window again
+        SwingUtilities.invokeLater(() -> {
+            LoginForm loginView = new LoginForm();
+
+            ClientConnection loginConn = new ClientConnection("localhost", 6767);
+            XMLRequestHandler xmlHandler = new XMLRequestHandler();
+
+            new LoginController(loginView, loginConn, xmlHandler);
+
+            loginView.pack();
+            loginView.setLocationRelativeTo(null);
+            loginView.setVisible(true);
+        });
+    }
 
 
 }

@@ -125,11 +125,18 @@ public class XMLDataProcessingHandler {
 
         for (int i = 0; i < nodes.getLength(); i++) {
             Element e = (Element) nodes.item(i);
-            doctors.add(new Doctor(e.getElementsByTagName("firstname").item(0).getTextContent(),
+            Doctor doctor = new Doctor(e.getElementsByTagName("firstname").item(0).getTextContent(),
                     e.getElementsByTagName("lastname").item(0).getTextContent(),
                     e.getAttribute("id"),
                     e.getElementsByTagName("specialization").item(0).getTextContent(),
-                    e.getElementsByTagName("status").item(0).getTextContent()));
+                    e.getElementsByTagName("status").item(0).getTextContent());
+
+            // Load password if it exists
+            String password = getText(e, "password");
+            if (password == null) password = "";
+            doctor.setPassword(password);
+
+            doctors.add(doctor);
         }
         return doctors;
     }
@@ -222,10 +229,14 @@ public class XMLDataProcessingHandler {
             Element status = doc.createElement("status");
             status.setTextContent(d.getStatus());
 
+            Element pass = doc.createElement("password");
+            pass.setTextContent(d.getPassword() != null ? d.getPassword() : "");
+
             user.appendChild(fName);
             user.appendChild(lName);
             user.appendChild(spe);
             user.appendChild(status);
+            user.appendChild(pass);
 
             root.appendChild(user);
         }
@@ -287,7 +298,8 @@ public class XMLDataProcessingHandler {
 
             NodeList nodes = doc.getElementsByTagName("schedule");
 
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd"); // adjust if needed
+            DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+            DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("H:mm");
 
             for (int i = 0; i < nodes.getLength(); i++) {
                 Element e = (Element) nodes.item(i);
@@ -295,7 +307,7 @@ public class XMLDataProcessingHandler {
                 String scheduleID = e.getAttribute("id");
                 String doctorID = e.getElementsByTagName("doctorId").item(0).getTextContent();
                 String dateStr = e.getElementsByTagName("date").item(0).getTextContent();
-                LocalDate date = LocalDate.parse(dateStr, formatter);
+                LocalDate date = LocalDate.parse(dateStr, dateFormatter);
 
                 // load appointments for this schedule
                 List<Appointment> appointments = new ArrayList<>();
@@ -305,9 +317,9 @@ public class XMLDataProcessingHandler {
                     String appId = apptElement.getAttribute("id");
                     String residentID = apptElement.getElementsByTagName("residentId").item(0).getTextContent();
                     String serviceType = apptElement.getElementsByTagName("purpose").item(0).getTextContent();
-                    LocalDate apptDate = LocalDate.parse(apptElement.getElementsByTagName("date").item(0).getTextContent(), formatter);
-                    LocalTime startTime = LocalTime.parse(apptElement.getElementsByTagName("startTime").item(0).getTextContent());
-                    LocalTime endTime = LocalTime.parse(apptElement.getElementsByTagName("endTime").item(0).getTextContent());
+                    LocalDate apptDate = LocalDate.parse(apptElement.getElementsByTagName("date").item(0).getTextContent(), dateFormatter);
+                    LocalTime startTime = LocalTime.parse(apptElement.getElementsByTagName("startTime").item(0).getTextContent(), timeFormatter);
+                    LocalTime endTime = LocalTime.parse(apptElement.getElementsByTagName("endTime").item(0).getTextContent(), timeFormatter);
                     boolean cancelled = Boolean.parseBoolean(apptElement.getElementsByTagName("cancelled").item(0).getTextContent());
 
                     Appointment appt = new Appointment(appId, apptDate, residentID, doctorID, serviceType, startTime, endTime);

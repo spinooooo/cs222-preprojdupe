@@ -6,6 +6,7 @@ import java.time.LocalTime;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
 public class AppointmentManager {
@@ -92,7 +93,8 @@ public class AppointmentManager {
             if (startObj instanceof LocalTime) {
                 startTime = (LocalTime) startObj;
             } else {
-                startTime = LocalTime.parse(String.valueOf(startObj));
+                DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("H:mm");
+                startTime = LocalTime.parse(String.valueOf(startObj), timeFormatter);
             }
 
             // end time
@@ -102,7 +104,8 @@ public class AppointmentManager {
             if (endObj instanceof LocalTime) {
                 endTime = (LocalTime) endObj;
             } else {
-                endTime = LocalTime.parse(String.valueOf(endObj));
+                DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("H:mm");
+                endTime = LocalTime.parse(String.valueOf(endObj), timeFormatter);
             }
 
             // service / purpose

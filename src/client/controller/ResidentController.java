@@ -21,7 +21,12 @@ public class ResidentController {
         new BookAppointmentController(view, connection);
         new ShowAppointmentsController(view, connection);
 
-        view.getLogoutButton().addActionListener(e -> logout());
+        // Add logout button listener with null check
+        if (view.getLogoutButton() != null) {
+            view.getLogoutButton().addActionListener(e -> logout());
+        } else {
+            System.err.println("Warning: Logout button not found in MainFrameClient");
+        }
 
         view.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
