@@ -25,13 +25,6 @@ public class LoginController {
         this.connection = connection;
         this.xmlHandler = xmlHandler;
 
-        view.getRegisterButton().addActionListener(e -> {
-            RegisterForm registerView = new RegisterForm();
-            new RegisterController(registerView, this.connection);
-            registerView.pack();
-            registerView.setVisible(true);
-        });
-
         initListeners();
     }
 
@@ -39,10 +32,11 @@ public class LoginController {
 
         view.getLoginButton().addActionListener(e -> doLogin());
 
-        // optional: register button
         view.getRegisterButton().addActionListener(e -> {
-            // TODO: open RegisterForm
-            // new RegisterFormFrame();
+            RegisterForm registerView = new RegisterForm();
+            new RegisterController(registerView, this.connection);
+            registerView.pack();
+            registerView.setVisible(true);
         });
     }
 
