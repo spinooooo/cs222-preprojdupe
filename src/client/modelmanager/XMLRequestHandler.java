@@ -262,7 +262,7 @@ public class XMLRequestHandler {
             // server expects these keys directly under <request>
             addNode(doc, root, "doctorId", doctorId);
             addNode(doc, root, "date", date);
-            addNode(doc, root, "time", time);
+            addNode(doc, root, "time", String.valueOf(time));
 
             Transformer transformer = TransformerFactory.newInstance().newTransformer();
             transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
