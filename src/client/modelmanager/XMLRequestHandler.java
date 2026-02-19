@@ -316,7 +316,7 @@ public class XMLRequestHandler {
     <request type="GET_DOCTORS"/>
     */
     //gets list of doctors from the server
-    public String buildDoctorsListResponse() {
+    public String buildDoctorsListRequest() {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
@@ -347,7 +347,7 @@ public class XMLRequestHandler {
     <request type="GET_RESIDENTS"/>
     */
 
-    public String buildResidentsListResponse() {
+    public String buildResidentsListRequest() {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
@@ -373,6 +373,295 @@ public class XMLRequestHandler {
         }
     }
 
+    // --- Doctor CRUD / enable-disable builders ---
+    // doctorData expected order: [id, name, email, phone, specialty] (adjust if your UI differs)
+    public String buildDoctorCreateRequest(String[] doctorData) {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "CREATE_DOCTOR");
+            doc.appendChild(root);
+
+            Element doctor = doc.createElement("doctor");
+            addNode(doc, doctor, "id", safe(doctorData,0));
+            addNode(doc, doctor, "name", safe(doctorData,1));
+            addNode(doc, doctor, "email", safe(doctorData,2));
+            addNode(doc, doctor, "phone", safe(doctorData,3));
+            addNode(doc, doctor, "specialty", safe(doctorData,4));
+            root.appendChild(doctor);
+
+            TransformerFactory tf = TransformerFactory.newInstance();
+            Transformer transformer = tf.newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+            return writer.toString();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public String buildDoctorUpdateRequest(String[] doctorData) {
+        try {
+            // same fields as create; server expected to identify by id
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "UPDATE_DOCTOR");
+            doc.appendChild(root);
+
+            Element doctor = doc.createElement("doctor");
+            addNode(doc, doctor, "id", safe(doctorData,0));
+            addNode(doc, doctor, "name", safe(doctorData,1));
+            addNode(doc, doctor, "email", safe(doctorData,2));
+            addNode(doc, doctor, "phone", safe(doctorData,3));
+            addNode(doc, doctor, "specialty", safe(doctorData,4));
+            root.appendChild(doctor);
+
+            TransformerFactory tf = TransformerFactory.newInstance();
+            Transformer transformer = tf.newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+            return writer.toString();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public String buildDoctorDeleteRequest(String doctorId) {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "DELETE_DOCTOR");
+            doc.appendChild(root);
+
+            addNode(doc, root, "doctorId", doctorId);
+
+            TransformerFactory tf = TransformerFactory.newInstance();
+            Transformer transformer = tf.newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+            return writer.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public String buildDoctorEnableRequest(String doctorId) {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "ENABLE_DOCTOR");
+            doc.appendChild(root);
+
+            addNode(doc, root, "doctorId", doctorId);
+
+            TransformerFactory tf = TransformerFactory.newInstance();
+            Transformer transformer = tf.newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+            return writer.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public String buildDoctorDisableRequest(String doctorId) {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "DISABLE_DOCTOR");
+            doc.appendChild(root);
+
+            addNode(doc, root, "doctorId", doctorId);
+
+            TransformerFactory tf = TransformerFactory.newInstance();
+            Transformer transformer = tf.newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+            return writer.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    // --- Resident CRUD / enable-disable builders ---
+    // residentData expected order: [id, name, email, phone, address] (adjust if needed)
+    public String buildResidentCreateRequest(String[] residentData) {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "CREATE_RESIDENT");
+            doc.appendChild(root);
+
+            Element resident = doc.createElement("resident");
+            addNode(doc, resident, "id", safe(residentData,0));
+            addNode(doc, resident, "name", safe(residentData,1));
+            addNode(doc, resident, "email", safe(residentData,2));
+            addNode(doc, resident, "phone", safe(residentData,3));
+            addNode(doc, resident, "address", safe(residentData,4));
+            root.appendChild(resident);
+
+            TransformerFactory tf = TransformerFactory.newInstance();
+            Transformer transformer = tf.newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+            return writer.toString();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public String buildResidentUpdateRequest(String[] residentData) {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "UPDATE_RESIDENT");
+            doc.appendChild(root);
+
+            Element resident = doc.createElement("resident");
+            addNode(doc, resident, "id", safe(residentData,0));
+            addNode(doc, resident, "name", safe(residentData,1));
+            addNode(doc, resident, "email", safe(residentData,2));
+            addNode(doc, resident, "phone", safe(residentData,3));
+            addNode(doc, resident, "address", safe(residentData,4));
+            root.appendChild(resident);
+
+            TransformerFactory tf = TransformerFactory.newInstance();
+            Transformer transformer = tf.newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+            return writer.toString();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public String buildResidentDeleteRequest(String residentId) {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "DELETE_RESIDENT");
+            doc.appendChild(root);
+
+            addNode(doc, root, "residentId", residentId);
+
+            TransformerFactory tf = TransformerFactory.newInstance();
+            Transformer transformer = tf.newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+            return writer.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public String buildResidentEnableRequest(String residentId) {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "ENABLE_RESIDENT");
+            doc.appendChild(root);
+
+            addNode(doc, root, "residentId", residentId);
+
+            TransformerFactory tf = TransformerFactory.newInstance();
+            Transformer transformer = tf.newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+            return writer.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public String buildResidentDisableRequest(String residentId) {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "DISABLE_RESIDENT");
+            doc.appendChild(root);
+
+            addNode(doc, root, "residentId", residentId);
+
+            TransformerFactory tf = TransformerFactory.newInstance();
+            Transformer transformer = tf.newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+            return writer.toString();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    // small helper to avoid index OOB
+    private String safe(String[] arr, int idx) {
+        if (arr == null) return "";
+        if (idx < 0 || idx >= arr.length) return "";
+        return arr[idx] == null ? "" : arr[idx];
+    }
 
     private void addNode(Document doc , Element parent, String tagName, String data) {
         Element node = doc.createElement(tagName);

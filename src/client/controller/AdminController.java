@@ -29,12 +29,9 @@ public class AdminController {
 
     private void loadDoctors() {
         try {
-            if (!connection.connect()) return;
-
-            String request = xmlHandler.buildDoctorsListResponse();
-            connection.send(request);
-
-            String response = connection.receive();
+            String request = xmlHandler.buildDoctorsListRequest();
+            String response = sendRequest(request);
+            if (response == null) return;
 
             List<String[]> doctors =
                     xmlResponseHandler.getDoctors(response);
@@ -50,19 +47,14 @@ public class AdminController {
 
         } catch (Exception e) {
             e.printStackTrace();
-        } finally {
-            connection.disconnect();
         }
     }
 
     private void loadResidents() {
         try {
-            if (!connection.connect()) return;
-
-            String request = xmlHandler.buildResidentsListResponse();
-            connection.send(request);
-
-            String response = connection.receive();
+            String request = xmlHandler.buildResidentsListRequest();
+            String response = sendRequest(request);
+            if (response == null) return;
 
             List<String[]> residents =
                     xmlResponseHandler.getResidents(response);
@@ -78,9 +70,169 @@ public class AdminController {
 
         } catch (Exception e) {
             e.printStackTrace();
+        }
+    }
+
+    // helper to centralize connection lifecycle
+    private String sendRequest(String request) {
+        try {
+            if (!connection.connect()) return null;
+            connection.send(request);
+            return connection.receive();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
         } finally {
             connection.disconnect();
         }
+    }
+
+    // Doctor operations
+    public boolean createDoctor(String[] doctorData) {
+        try {
+            String request = xmlHandler.buildDoctorCreateRequest(doctorData);
+            String response = sendRequest(request);
+            if (response != null && xmlResponseHandler.isSuccess(response)) {
+                loadDoctors();
+                updateTotalUsers();
+                return true;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean updateDoctor(String[] doctorData) {
+        try {
+            String request = xmlHandler.buildDoctorUpdateRequest(doctorData);
+            String response = sendRequest(request);
+            if (response != null && xmlResponseHandler.isSuccess(response)) {
+                loadDoctors();
+                updateTotalUsers();
+                return true;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean deleteDoctor(String doctorId) {
+        try {
+            String request = xmlHandler.buildDoctorDeleteRequest(doctorId);
+            String response = sendRequest(request);
+            if (response != null && xmlResponseHandler.isSuccess(response)) {
+                loadDoctors();
+                updateTotalUsers();
+                return true;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean enableDoctor(String doctorId) {
+        try {
+            String request = xmlHandler.buildDoctorEnableRequest(doctorId);
+            String response = sendRequest(request);
+            if (response != null && xmlResponseHandler.isSuccess(response)) {
+                loadDoctors();
+                return true;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean disableDoctor(String doctorId) {
+        try {
+            String request = xmlHandler.buildDoctorDisableRequest(doctorId);
+            String response = sendRequest(request);
+            if (response != null && xmlResponseHandler.isSuccess(response)) {
+                loadDoctors();
+                return true;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    // Resident operations
+    public boolean createResident(String[] residentData) {
+        try {
+            String request = xmlHandler.buildResidentCreateRequest(residentData);
+            String response = sendRequest(request);
+            if (response != null && xmlResponseHandler.isSuccess(response)) {
+                loadResidents();
+                updateTotalUsers();
+                return true;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean updateResident(String[] residentData) {
+        try {
+            String request = xmlHandler.buildResidentUpdateRequest(residentData);
+            String response = sendRequest(request);
+            if (response != null && xmlResponseHandler.isSuccess(response)) {
+                loadResidents();
+                updateTotalUsers();
+                return true;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean deleteResident(String residentId) {
+        try {
+            String request = xmlHandler.buildResidentDeleteRequest(residentId);
+            String response = sendRequest(request);
+            if (response != null && xmlResponseHandler.isSuccess(response)) {
+                loadResidents();
+                updateTotalUsers();
+                return true;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean enableResident(String residentId) {
+        try {
+            String request = xmlHandler.buildResidentEnableRequest(residentId);
+            String response = sendRequest(request);
+            if (response != null && xmlResponseHandler.isSuccess(response)) {
+                loadResidents();
+                return true;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
+    public boolean disableResident(String residentId) {
+        try {
+            String request = xmlHandler.buildResidentDisableRequest(residentId);
+            String response = sendRequest(request);
+            if (response != null && xmlResponseHandler.isSuccess(response)) {
+                loadResidents();
+                return true;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
     }
 
     private void updateTotalUsers() {
