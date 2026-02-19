@@ -149,7 +149,7 @@ public class XMLResponseHandler {
     public String getResidentId(String xmlResponse) {
         try {
             DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
-            Document doc = builder.parse(xmlResponse);
+            Document doc = builder.parse(new InputSource(new StringReader(xmlResponse)));
             doc.getDocumentElement().normalize();
             NodeList nl = doc.getElementsByTagName("residentId");
             if (nl.getLength() == 0) return null;
@@ -163,9 +163,9 @@ public class XMLResponseHandler {
     public String getMessage(String xmlResponse) {
         try {
             DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
-            Document doc = builder.parse(xmlResponse);
-            NodeList nl = doc.getElementsByTagName("message");
+            Document doc = builder.parse(new InputSource(new StringReader(xmlResponse)));
             doc.getDocumentElement().normalize();
+            NodeList nl = doc.getElementsByTagName("message");
             if (nl.getLength() == 0) return null;
             return nl.item(0).getTextContent();
         } catch (Exception e) {
@@ -177,9 +177,9 @@ public class XMLResponseHandler {
     public String getGeneratedPassword(String xmlResponse) {
         try {
             DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
-            Document doc = builder.parse(xmlResponse);
-            NodeList nl = doc.getElementsByTagName("generatedPassword");
+            Document doc = builder.parse(new InputSource(new StringReader(xmlResponse)));
             doc.getDocumentElement().normalize();
+            NodeList nl = doc.getElementsByTagName("generatedPassword");
             if (nl.getLength() == 0) return null;
             return nl.item(0).getTextContent().trim();
         } catch (Exception e) {
