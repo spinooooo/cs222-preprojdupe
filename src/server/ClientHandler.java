@@ -1,6 +1,8 @@
 package server;
 
 import client.modelmanager.*;
+import model.Appointment;
+import org.w3c.dom.NodeList;
 import server.service.*;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -10,6 +12,8 @@ import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.*;
 import java.net.*;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ClientHandler implements Runnable{
 
@@ -61,16 +65,20 @@ public class ClientHandler implements Runnable{
         try {
             switch (request.getOperation()) {
                 // APPOINTMENT OPERATIONS
-                case "BOOK_APPOINTMENT":
+                case "BOOK_APPOINTMENT": // good
                     String resId_book = (String) request.getData().get("residentId");
                     String docId_book = (String) request.getData().get("doctorId");
                     String date_book = (String) request.getData().get("date");
-                    String time_book = (String) request.getData().get("time");
+                    String start_time_book = (String) request.getData().get("startTime");
+                    String end_time_book = (String) request.getData().get("endTime");
+                    String purpose_book = (String) request.getData().get("purpose");
                     boolean booked = appointmentService.bookAppointment(
                             resId_book,
                             docId_book,
                             date_book,
-                            time_book
+                            start_time_book,
+                            end_time_book,
+                            purpose_book
                     );
                     logger.log(resId_book, "BOOK_APPOINTMENT",
                             "Doctor: " + docId_book + ", Date: " + date_book + ", Time: " + time_book +
@@ -84,20 +92,43 @@ public class ClientHandler implements Runnable{
                             "Appointment ID: " + appointId_cancel + " | Status: " + (cancelled ? "SUCCESS" : "FAILED"));
                     return new Response(cancelled, cancelled ? "Appointment Cancelled" : "Cancellation Failed", null);
 
-                case "REMOVE_APPOINTMENT":
+                case "REMOVE_APPOINTMENT": // good
                     String appointId_remove = (String) request.getData().get("appointmentId");
-                    appointmentService.deleteAppointment(appointId_remove);
-                    logger.log("ADMIN", "REMOVE_APPOINTMENT", "Appointment ID: " + appointId_remove);
-                    return new Response(true, "Appointment Removed", null);
+                    boolean deleted = appointmentService.deleteAppointment(
+                            appointId_remove,
+                            (String) request.getData().get("appointmentId")
+                    );
 
                 case "GET_RES_APPOINTMENTS":
                     String resId = (String) request.getData().get("residentId");
-                    var appointments = appointmentService.getAllAppointments();
-                    String appointmentData = appointments.stream()
+
+                    var filteredAppointments = appointmentService.getAllAppointments()
+                            .stream()
                             .filter(a -> a.getResidentID().equals(resId))
-                            .toString();
-                    logger.log(resId, "GET_RES_APPOINTMENTS", "Retrieved " + appointments.size() + " appointments");
-                    return new Response(true, "Appointments Retrieved", appointmentData);
+                            .toList();
+
+                    StringBuilder xmlData = new StringBuilder();
+                    xmlData.append("<appointments>");
+
+                    for (Appointment a : filteredAppointments) {
+                        xmlData.append("<appointment id=\"")
+                                .append(a.getAppointmentID())
+                                .append("\">");
+
+                        xmlData.append("<doctorId>").append(a.getDoctorID()).append("</doctorId>");
+                        xmlData.append("<date>").append(a.getDate()).append("</date>");
+                        xmlData.append("<startTime>").append(a.getStartTime()).append("</startTime>");
+                        xmlData.append("<endTime>").append(a.getEndTime()).append("</endTime>");
+                        xmlData.append("<purpose>").append(a.getServiceType()).append("</purpose>");
+                        xmlData.append("<cancelled>").append(a.isCancelled()).append("</cancelled>");
+
+                        xmlData.append("</appointment>");
+                    }
+
+                    xmlData.append("</appointments>");
+
+                    return new Response(true, "Appointments Retrieved", xmlData.toString());
+
 
                 // SCHEDULE OPERATIONS
                 case "CREATE_SCHEDULE":
@@ -239,21 +270,33 @@ public class ClientHandler implements Runnable{
             Document doc = builder.parse(is);
 
             Element root = doc.getDocumentElement();
+            String type = root.getAttribute("type");
 
-            String action = root.getAttribute("type"); // gets createAppointment
-            String data = root.getTextContent(); // or parse appointment node properly
+            Map<String, Object> data = new HashMap<>();
 
-            return new Request(action, data);
+            NodeList children = root.getChildNodes();
+
+            for (int i = 0; i < children.getLength(); i++) {
+                if (children.item(i) instanceof Element element) {
+                    data.put(element.getTagName(), element.getTextContent());
+                }
+            }
+
+            return new Request(type, null, data);
+
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            e.printStackTrace();
+            return null;
         }
     }
 
-    private String convertResponseToXML (Response response) {
+    private String convertResponseToXML(Response response) {
         return "<response>" +
                 "<success>" + response.isSuccess() + "</success>" +
                 "<message>" + response.getMessage() + "</message>" +
-                "<data>" + response.getData() + "</data>" +
+                (response.getData() != null
+                        ? "<data>" + response.getData() + "</data>"
+                        : "") +
                 "</response>";
     }
 }

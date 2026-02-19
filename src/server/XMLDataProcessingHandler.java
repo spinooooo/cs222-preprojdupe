@@ -16,6 +16,9 @@ import javax.xml.transform.stream.StreamResult;
 import java.io.File;
 import java.io.IOException;
 import java.io.StringReader;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -215,27 +218,51 @@ public class XMLDataProcessingHandler {
         saveDoc(doc, resXML);
     }
 
-    public synchronized List<Schedule> loadSchedules(){
-
+    public synchronized List<Schedule> loadSchedules(File schedXML) {
         List<Schedule> list = new ArrayList<>();
+        try {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document doc = builder.parse(schedXML);
+            doc.getDocumentElement().normalize();
 
-        Document doc = loadDocument(schedXML);
+            NodeList nodes = doc.getElementsByTagName("schedule");
 
-        NodeList nodes = doc.getElementsByTagName("schedule");
+            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd"); // adjust if needed
 
-        for(int i=0;i<nodes.getLength();i++){
+            for (int i = 0; i < nodes.getLength(); i++) {
+                Element e = (Element) nodes.item(i);
 
-            Element e = (Element) nodes.item(i);
+                String scheduleID = e.getAttribute("id");
+                String doctorID = e.getElementsByTagName("doctorId").item(0).getTextContent();
+                String dateStr = e.getElementsByTagName("date").item(0).getTextContent();
+                LocalDate date = LocalDate.parse(dateStr, formatter);
 
-            list.add(new Schedule(
-                    e.getAttribute("id"),
-                    e.getElementsByTagName("doctorId")
-                            .item(0).getTextContent(),
-                    e.getElementsByTagName("date")
-                            .item(0).getTextContent(),
-                    e.getElementsByTagName("time").toString()
-                            .item(0).getTextContent()
-            ));
+                // load appointments for this schedule
+                List<Appointment> appointments = new ArrayList<>();
+                NodeList apptNodes = e.getElementsByTagName("appointment");
+                for (int j = 0; j < apptNodes.getLength(); j++) {
+                    Element apptElement = (Element) apptNodes.item(j);
+                    String appId = apptElement.getAttribute("id");
+                    String residentID = apptElement.getElementsByTagName("residentId").item(0).getTextContent();
+                    String serviceType = apptElement.getElementsByTagName("purpose").item(0).getTextContent();
+                    LocalDate apptDate = LocalDate.parse(apptElement.getElementsByTagName("date").item(0).getTextContent(), formatter);
+                    LocalTime startTime = LocalTime.parse(apptElement.getElementsByTagName("startTime").item(0).getTextContent());
+                    LocalTime endTime = LocalTime.parse(apptElement.getElementsByTagName("endTime").item(0).getTextContent());
+                    boolean cancelled = Boolean.parseBoolean(apptElement.getElementsByTagName("cancelled").item(0).getTextContent());
+
+                    Appointment appt = new Appointment(appId, apptDate, residentID, doctorID, serviceType, startTime, endTime);
+                    if (cancelled) appt.setCancelled(true);
+
+                    appointments.add(appt);
+                }
+
+                Schedule schedule = new Schedule(scheduleID, doctorID, date, appointments);
+                list.add(schedule);
+            }
+
+        } catch (Exception ex) {
+            ex.printStackTrace();
         }
 
         return list;
