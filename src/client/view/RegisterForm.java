@@ -28,18 +28,15 @@ public class RegisterForm extends JFrame {
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
     }
 
-    // Getters so RegisterController can see the buttons
     public JButton getSubmitRegistrationButton() { return submitRegistrationButton; }
     public JButton getLoginButton() { return loginButton; }
 
-    // Update these in RegisterForm.java to match the XML tags
     public String getFullName() {
-        // Combines Surname, Given Name, and MI into one string for the <name> tag
         return textField2.getText() + " " + textField3.getText() + " " + textField1.getText();
     }
 
     public String getContactNumber() {
-        // Matches the <contact> tag in your XML
+
         return textField6.getText();
     }
 
