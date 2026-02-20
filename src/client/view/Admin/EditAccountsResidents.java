@@ -14,6 +14,8 @@ public class EditAccountsResidents extends JFrame {
     private JButton makeActiveBtn;
     private JButton makeInactiveBtn;
     private JButton goBackBtn;
+    private JButton makeDr;
+    private JButton makeAdmin;
 
     public EditAccountsResidents() {
         super();

@@ -70,6 +70,27 @@
                   <text value="Make Account Inactive"/>
                 </properties>
               </component>
+              <grid id="f4ad0" layout-manager="BorderLayout" hgap="0" vgap="0">
+                <constraints border-constraint="North"/>
+                <properties/>
+                <border type="none"/>
+                <children>
+                  <component id="15c75" class="javax.swing.JButton" binding="makeDr">
+                    <constraints border-constraint="Center"/>
+                    <properties>
+                      <background color="-8414541"/>
+                      <text value="Make Doctor"/>
+                    </properties>
+                  </component>
+                  <component id="55709" class="javax.swing.JButton" binding="makeAdmin">
+                    <constraints border-constraint="North"/>
+                    <properties>
+                      <background color="-4470017"/>
+                      <text value="Make Admin"/>
+                    </properties>
+                  </component>
+                </children>
+              </grid>
             </children>
           </grid>
         </children>
