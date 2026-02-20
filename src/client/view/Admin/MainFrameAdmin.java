@@ -48,7 +48,7 @@ public class MainFrameAdmin extends JFrame{
 
     private void initTables() {
         doctorsList.setModel(new javax.swing.table.DefaultTableModel(
-                new Object[]{"Doctor ID", "Name"}, 0
+                new Object[]{"Doctor ID", "Name", "Specialization", "Status"}, 0
         ));
 
         resList.setModel(new javax.swing.table.DefaultTableModel(

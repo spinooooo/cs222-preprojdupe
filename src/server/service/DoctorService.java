@@ -2,6 +2,7 @@ package server.service;
 
 import model.Doctor;
 import server.repo.DoctorRepo;
+import server.PasswordGenerator;
 import java.util.List;
 
 public class DoctorService {
@@ -21,6 +22,10 @@ public class DoctorService {
 
         Doctor doctor = new Doctor(firstName, lastName, doctorId, specialization, "ACTIVE");
 
+        // Generate a password for the new doctor
+        String generatedPassword = PasswordGenerator.generateDoctorPassword();
+        doctor.setPassword(generatedPassword);
+
         repository.save(doctor);
 
         return doctor;
@@ -36,3 +41,5 @@ public class DoctorService {
         repository.delete(id);
     }
 }
+
+

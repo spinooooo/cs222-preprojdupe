@@ -23,7 +23,7 @@ public class Doctor {
         this.lastName = lN;
         this.ID = ID;
         this.specialization = spe;
-        this.status = "";
+        this.status = status;
         this.password = "";
     }
 

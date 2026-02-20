@@ -104,8 +104,32 @@ public class XMLResponseHandler {
 
     // New: parse list of <doctor> elements into List<String[]>
     public List<String[]> getDoctors(String xmlResponse) {
+        List<String[]> list = new ArrayList<>();
+
         try {
-            return parseElementList(xmlResponse, "doctor");
+            Document doc = DocumentBuilderFactory.newInstance()
+                    .newDocumentBuilder()
+                    .parse(new InputSource(new StringReader(xmlResponse)));
+
+            NodeList nodes = doc.getElementsByTagName("doctor");
+
+            for (int i = 0; i < nodes.getLength(); i++) {
+                Element e = (Element) nodes.item(i);
+
+                String id = e.getAttribute("id");
+                String first = e.getElementsByTagName("firstname").item(0).getTextContent();
+                String last = e.getElementsByTagName("lastname").item(0).getTextContent();
+                String specialization = e.getElementsByTagName("specialization").item(0).getTextContent();
+                String status = e.getElementsByTagName("status").item(0).getTextContent();
+
+                // Combine first and last name
+                String fullName = first + " " + last;
+
+                // Return as: [ID, Name, Specialization, Status]
+                list.add(new String[]{id, fullName, specialization, status});
+            }
+
+            return list;
         } catch (Exception e) {
             e.printStackTrace();
             return new ArrayList<>();

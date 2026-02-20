@@ -448,6 +448,54 @@ public class ClientHandler implements Runnable{
 
                     return new Response(false, "Resident Not Found", null);
 
+                case "ENABLE_DOCTOR":
+                    String docIdToEnable = (String) request.getData().get("doctorId");
+                    List<Doctor> doctorListEnable = doctorService.getAllDoctors();
+
+                    boolean isDoctorEnabled = false;
+
+                    for (Doctor d : doctorListEnable) {
+                        if (d.getID().equals(docIdToEnable)) {
+                            d.setStatus("ACTIVE");
+                            isDoctorEnabled = true;
+                            break;
+                        }
+                    }
+
+                    if (isDoctorEnabled) {
+                        // Save back to XML
+                        XMLDataProcessingHandler xmlHandler = new XMLDataProcessingHandler();
+                        xmlHandler.saveDoctors(doctorListEnable);
+                        logger.log("ADMIN", "ENABLE_DOCTOR", "Doctor ID: " + docIdToEnable + " enabled");
+                        return new Response(true, "Doctor Enabled", null);
+                    }
+
+                    return new Response(false, "Doctor Not Found", null);
+
+                case "DISABLE_DOCTOR":
+                    String docIdToDisable = (String) request.getData().get("doctorId");
+                    List<Doctor> doctorListDisable = doctorService.getAllDoctors();
+
+                    boolean isDoctorDisabled = false;
+
+                    for (Doctor d : doctorListDisable) {
+                        if (d.getID().equals(docIdToDisable)) {
+                            d.setStatus("INACTIVE");
+                            isDoctorDisabled = true;
+                            break;
+                        }
+                    }
+
+                    if (isDoctorDisabled) {
+                        // Save back to XML
+                        XMLDataProcessingHandler xmlHandler = new XMLDataProcessingHandler();
+                        xmlHandler.saveDoctors(doctorListDisable);
+                        logger.log("ADMIN", "DISABLE_DOCTOR", "Doctor ID: " + docIdToDisable + " disabled");
+                        return new Response(true, "Doctor Disabled", null);
+                    }
+
+                    return new Response(false, "Doctor Not Found", null);
+
                 default:
                     return new Response(false, "Unknown Request Action", null);
 

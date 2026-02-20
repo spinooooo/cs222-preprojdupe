@@ -4,21 +4,28 @@
         <firstname>Charles</firstname>
         <lastname>M Leclerc</lastname>
         <specialization>General</specialization>
-        <status/>
-        <password/>
+        <status>ACTIVE</status>
+        <password>doc-2MTA2</password>
     </doctor>
     <doctor id="d-2">
         <firstname>Lando</firstname>
         <lastname>M Norris</lastname>
         <specialization>General</specialization>
-        <status/>
-        <password/>
+        <status>ACTIVE</status>
+        <password>doc-43B8S</password>
     </doctor>
     <doctor id="d-3">
         <firstname>Oscar</firstname>
         <lastname>J Piastri</lastname>
         <specialization>General</specialization>
-        <status/>
-        <password/>
+        <status>ACTIVE</status>
+        <password>doc-ORCV2</password>
+    </doctor>
+    <doctor id="d-4">
+        <firstname>Gerhard</firstname>
+        <lastname>B Berger</lastname>
+        <specialization>General</specialization>
+        <status>ACTIVE</status>
+        <password>doc-RWNQR</password>
     </doctor>
 </records>

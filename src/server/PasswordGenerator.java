@@ -16,4 +16,24 @@ public class PasswordGenerator {
 
         return sb.toString();
     }
+
+    public static String generateDoctorPassword() {
+        StringBuilder sb = new StringBuilder("doc-");
+
+        for (int i = 0; i < 5; i++) {
+            sb.append(ALPHANUM.charAt(RANDOM.nextInt(ALPHANUM.length())));
+        }
+
+        return sb.toString();
+    }
+
+    public static String generateAdminPassword() {
+        StringBuilder sb = new StringBuilder("adm-");
+
+        for (int i = 0; i < 5; i++) {
+            sb.append(ALPHANUM.charAt(RANDOM.nextInt(ALPHANUM.length())));
+        }
+
+        return sb.toString();
+    }
 }

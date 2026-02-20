@@ -125,19 +125,31 @@ public class XMLDataProcessingHandler {
 
         for (int i = 0; i < nodes.getLength(); i++) {
             Element e = (Element) nodes.item(i);
+            String status = e.getElementsByTagName("status").item(0).getTextContent();
+            // Set default status if empty
+            if (status == null || status.trim().isEmpty()) {
+                status = "ACTIVE";
+            }
+
             Doctor doctor = new Doctor(e.getElementsByTagName("firstname").item(0).getTextContent(),
                     e.getElementsByTagName("lastname").item(0).getTextContent(),
                     e.getAttribute("id"),
                     e.getElementsByTagName("specialization").item(0).getTextContent(),
-                    e.getElementsByTagName("status").item(0).getTextContent());
+                    status);
 
-            // Load password if it exists
+            // Load password if it exists, otherwise generate one
             String password = getText(e, "password");
-            if (password == null) password = "";
+            if (password == null || password.trim().isEmpty()) {
+                password = PasswordGenerator.generateDoctorPassword();
+            }
             doctor.setPassword(password);
 
             doctors.add(doctor);
         }
+
+        // Save back to ensure all doctors have passwords and proper status in the XML
+        saveDoctors(doctors);
+
         return doctors;
     }
 
