@@ -3,7 +3,7 @@
     <schedule id="s-1">
         <date>2026-03-09</date>
         <doctorId>d-2</doctorId>
-        <day>Monday</day>
+        <doctorName>Dr. Smith</doctorName> <day>Monday</day>
         <taken>false</taken>
         <appointments/>
     </schedule>

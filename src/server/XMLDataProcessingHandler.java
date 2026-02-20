@@ -371,39 +371,50 @@ public class XMLDataProcessingHandler {
                 Element e = (Element) nodes.item(i);
 
                 String scheduleID = e.getAttribute("id");
-                String doctorID = e.getElementsByTagName("doctorId").item(0).getTextContent();
-                String dateStr = e.getElementsByTagName("date").item(0).getTextContent();
-                LocalDate date = LocalDate.parse(dateStr, dateFormatter);
+                // Use getText helper to prevent NullPointerException
+                String doctorID = getText(e, "doctorId");
+                String doctorName = getText(e, "doctorName"); // Added for UI compatibility
+                String dateStr = getText(e, "date");
 
-                // load appointments for this schedule
+                LocalDate date = dateStr.isEmpty() ? LocalDate.now() : LocalDate.parse(dateStr, dateFormatter);
+
                 List<Appointment> appointments = new ArrayList<>();
                 NodeList apptNodes = e.getElementsByTagName("appointment");
+
                 for (int j = 0; j < apptNodes.getLength(); j++) {
                     Element apptElement = (Element) apptNodes.item(j);
                     String appId = apptElement.getAttribute("id");
-                    String residentID = apptElement.getElementsByTagName("residentId").item(0).getTextContent();
-                    String serviceType = apptElement.getElementsByTagName("purpose").item(0).getTextContent();
-                    LocalDate apptDate = LocalDate.parse(apptElement.getElementsByTagName("date").item(0).getTextContent(), dateFormatter);
-                    LocalTime startTime = LocalTime.parse(apptElement.getElementsByTagName("startTime").item(0).getTextContent(), timeFormatter);
-                    LocalTime endTime = LocalTime.parse(apptElement.getElementsByTagName("endTime").item(0).getTextContent(), timeFormatter);
-                    boolean cancelled = Boolean.parseBoolean(apptElement.getElementsByTagName("cancelled").item(0).getTextContent());
 
-                    Appointment appt = new Appointment(appId, apptDate, residentID, doctorID, serviceType, startTime, endTime);
+                    // Safe extraction for appointment fields
+                    String residentID = getText(apptElement, "residentId");
+                    String serviceType = getText(apptElement, "purpose");
+                    String apptDateStr = getText(apptElement, "date");
+                    String startStr = getText(apptElement, "startTime");
+                    String endStr = getText(apptElement, "endTime");
+                    boolean cancelled = Boolean.parseBoolean(getText(apptElement, "cancelled"));
+
+                    LocalDate apptDate = apptDateStr.isEmpty() ? date : LocalDate.parse(apptDateStr, dateFormatter);
+                    LocalTime startTime = startStr.isEmpty() ? LocalTime.NOON : LocalTime.parse(startStr, timeFormatter);
+                    LocalTime endTime = endStr.isEmpty() ? LocalTime.NOON.plusHours(1) : LocalTime.parse(endStr, timeFormatter);
+
+                    // Include doctorName in the Appointment constructor if your model was updated
+                    Appointment appt = new Appointment(appId, apptDate, residentID, doctorID, doctorName, serviceType, startTime, endTime);
                     if (cancelled) appt.setCancelled(true);
 
                     appointments.add(appt);
                 }
 
                 Schedule schedule = new Schedule(scheduleID, doctorID, date, appointments);
+                schedule.setDoctorName(doctorName); // Ensure schedule shows the name in the table
                 list.add(schedule);
             }
-
         } catch (Exception ex) {
+            System.err.println("[XML] Error loading schedules: " + ex.getMessage());
             ex.printStackTrace();
         }
-
-            return list;
+        return list;
     }
+
     public synchronized List<Schedule> loadSchedules() {
         return loadSchedules(new File(this.schedXML));
     }
@@ -469,24 +480,25 @@ public class XMLDataProcessingHandler {
     }
 
 
-    public synchronized List<Appointment> loadAppointments(){
-
+    public synchronized List<Appointment> loadAppointments() {
         List<Appointment> list = new ArrayList<>();
-
         Document doc = loadDocument(appointXML);
-
         NodeList nodes = doc.getElementsByTagName("appointment");
 
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        // Ensure this matches your XML time format (H:mm or HH:mm)
         DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("H:mm");
 
-        for(int i=0;i<nodes.getLength();i++){
-
+        for (int i = 0; i < nodes.getLength(); i++) {
             Element e = (Element) nodes.item(i);
             try {
                 String id = e.getAttribute("id");
                 String residentID = getText(e, "residentId");
                 String doctorID = getText(e, "doctorId");
+
+                // NEW: Extract the doctorName tag we recently added to saving
+                String doctorName = getText(e, "doctorName");
+
                 String dateStr = getText(e, "date");
                 String startTimeStr = getText(e, "starttime");
                 String endTimeStr = getText(e, "endtime");
@@ -496,45 +508,40 @@ public class XMLDataProcessingHandler {
                 LocalTime startTime = LocalTime.parse(startTimeStr, timeFormatter);
                 LocalTime endTime = LocalTime.parse(endTimeStr, timeFormatter);
 
-                // Correct constructor: id, date, residentID, doctorID, serviceType, startTime, endTime
-                Appointment appt = new Appointment(id, date, residentID, doctorID, serviceType, startTime, endTime);
+                // Updated constructor call to include doctorName
+                Appointment appt = new Appointment(id, date, residentID, doctorID, doctorName, serviceType, startTime, endTime);
 
-                // Load cancelled status if present
-                String cancelledStr = getText(e, "cancelled");
-                if ("true".equalsIgnoreCase(cancelledStr)) {
+                // Load statuses
+                if ("true".equalsIgnoreCase(getText(e, "cancelled"))) {
                     appt.setCancelled(true);
                 }
-
-                // Load isTaken status if present
-                String isTakenStr = getText(e, "isTaken");
-                if ("true".equalsIgnoreCase(isTakenStr)) {
+                if ("true".equalsIgnoreCase(getText(e, "isTaken"))) {
                     appt.setIsTaken(true);
                 }
 
                 list.add(appt);
             } catch (Exception ex) {
                 System.err.println("[XML] Error loading appointment: " + ex.getMessage());
-                ex.printStackTrace();
             }
         }
-
         return list;
     }
 
-    public synchronized void saveAppointments(List<Appointment> appointments){
-
+    public synchronized void saveAppointments(List<Appointment> appointments) {
         Document doc = loadDocument(appointXML);
         Element root = doc.getDocumentElement();
-        root.setTextContent("");
+        root.setTextContent(""); // Clear file
 
-        for(Appointment a : appointments){
-
+        for (Appointment a : appointments) {
             Element appt = doc.createElement("appointment");
             appt.setAttribute("id", a.getAppointmentID());
 
+            // We add the doctorName to the fields array
+            // NOTE: Ensure your Appointment class has a getDoctorName() method!
             String[][] fields = {
                     {"residentId", a.getResidentID()},
                     {"doctorId", a.getDoctorID()},
+                    {"doctorName", a.getDoctorName()}, // Added this line
                     {"date", String.valueOf(a.getDate())},
                     {"starttime", String.valueOf(a.getStartTime())},
                     {"endtime", String.valueOf(a.getEndTime())},
@@ -543,9 +550,10 @@ public class XMLDataProcessingHandler {
                     {"isTaken", String.valueOf(a.isTaken())}
             };
 
-            for(String[] f : fields){
+            for (String[] f : fields) {
                 Element el = doc.createElement(f[0]);
-                el.setTextContent(f[1]);
+                // Safety: if the value is null, use an empty string to avoid crashes
+                el.setTextContent(f[1] != null ? f[1] : "");
                 appt.appendChild(el);
             }
 
@@ -554,6 +562,8 @@ public class XMLDataProcessingHandler {
 
         saveDoc(doc, appointXML);
     }
+
+
 
 
 

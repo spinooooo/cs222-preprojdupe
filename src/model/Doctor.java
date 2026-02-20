@@ -31,6 +31,10 @@ public class Doctor {
         return ID;
     }
 
+    public String getFullName() {
+        return "Dr. " + firstName + " " + lastName;
+    }
+
     public String getFirstName() {
         return firstName;
     }

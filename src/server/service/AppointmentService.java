@@ -33,9 +33,19 @@ public class AppointmentService {
                 LocalTime parsedStart = LocalTime.parse(startTime, timeFormatter);
                 LocalTime parsedEnd = LocalTime.parse(endTime, timeFormatter);
 
+                // We update the constructor to include both ID and Name.
+                // Since this method receives 'doctorName', we use it for the name field.
                 model.Appointment appt = new model.Appointment(
-                        java.util.UUID.randomUUID().toString(), parsedDate, residentId, doctorName, purpose, parsedStart, parsedEnd
+                        java.util.UUID.randomUUID().toString(),
+                        parsedDate,
+                        residentId,
+                        "N/A",        // doctorID placeholder (Update if you have the ID available)
+                        doctorName,   // doctorName correctly passed here
+                        purpose,
+                        parsedStart,
+                        parsedEnd
                 );
+
                 appt.setIsTaken(true);
                 repository.save(appt);
 

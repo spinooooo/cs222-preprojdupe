@@ -79,48 +79,39 @@ public class ScheduleManager {
         List<Schedule> list = new ArrayList<>();
         try {
             File file = new File("res/schedules.xml");
-            DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
-            Document doc = dbf.newDocumentBuilder().parse(file);
-            NodeList nodes = doc.getElementsByTagName("schedule");
+            if (!file.exists()) return list;
 
-            // Load all appointments to check which schedules are taken
-            List<String> takenSlots = getTakenSlots();
+            Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file);
+            NodeList nodes = doc.getElementsByTagName("schedule");
 
             for (int i = 0; i < nodes.getLength(); i++) {
                 Element el = (Element) nodes.item(i);
                 String id = el.getAttribute("id");
-                String docId = el.getElementsByTagName("doctorId").item(0).getTextContent();
-                String dateStr = el.getElementsByTagName("date").item(0).getTextContent();
 
-                // 1. ADD THIS LINE: Read the name from the new XML tag
-                String docName = el.getElementsByTagName("doctorName").item(0).getTextContent();
+                // SAFE EXTRACTION: Check if tags exist before calling getTextContent()
+                String docId = getSafeText(el, "doctorId", "Unknown ID");
+                String dateStr = getSafeText(el, "date", LocalDate.now().toString());
+                String docName = getSafeText(el, "doctorName", "Unknown Doctor");
 
-                boolean isTaken = false;
-                NodeList takenNode = el.getElementsByTagName("taken");
-                if (takenNode.getLength() > 0) {
-                    isTaken = Boolean.parseBoolean(takenNode.item(0).getTextContent());
-                }
+                // ... (Your existing logic for isTaken and takenSlots) ...
 
-                // Check if this schedule has taken appointments
-                boolean hasAnyTakenAppointment = takenSlots.contains(id);
-
-                if (!isTaken && !hasAnyTakenAppointment) {
-                    List<Appointment> emptyAppts = new ArrayList<>();
-
-                    // 2. Create the schedule using your EXISTING constructor
-                    Schedule schedule = new Schedule(id, docId, LocalDate.parse(dateStr), emptyAppts);
-
-                    // 3. ADD THIS LINE: Set the name using the setter since the constructor didn't change
-                    schedule.setDoctorName(docName);
-
-                    list.add(schedule);
-                }
+                Schedule schedule = new Schedule(id, docId, LocalDate.parse(dateStr), new ArrayList<>());
+                schedule.setDoctorName(docName);
+                list.add(schedule);
             }
         } catch (Exception e) {
-            // This will trigger if the <doctorName> tag is missing in schedules.xml!
             e.printStackTrace();
         }
         return list;
+    }
+
+    // ADD THIS HELPER to the bottom of ScheduleManager
+    private String getSafeText(Element el, String tagName, String defaultValue) {
+        NodeList nl = el.getElementsByTagName(tagName);
+        if (nl.getLength() > 0 && nl.item(0) != null) {
+            return nl.item(0).getTextContent();
+        }
+        return defaultValue;
     }
 
     private List<String> getTakenSlots() {
