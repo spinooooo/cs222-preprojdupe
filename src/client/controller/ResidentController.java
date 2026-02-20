@@ -70,7 +70,11 @@ public class ResidentController {
             showAppointmentsController.stopAutoRefresh();
         }
 
-        connection.disconnect(); // Now this won't trigger a loop!
+        // DISCONNECT
+        try {
+            connection.disconnect();
+        } catch (Exception ignored) {}
+
         view.dispose();
 
         // open login window again

@@ -1,12 +1,2 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<records>
-    <appointment id="A-1771615819285">
-        <residentId>r-00001</residentId>
-        <doctorName>Charles M Leclerc</doctorName>
-        <date>2026-01-05</date>
-        <startTime>09:00</startTime>
-        <endTime>10:00</endTime>
-        <status>General Checkup</status>
-        <cancelled>false</cancelled>
-    </appointment>
-</records>
+<records/>
