@@ -142,12 +142,6 @@
                                   <text value="Save Schedule"/>
                                 </properties>
                               </component>
-                              <grid id="63056" layout-manager="BorderLayout" hgap="0" vgap="0">
-                                <constraints border-constraint="North"/>
-                                <properties/>
-                                <border type="none"/>
-                                <children/>
-                              </grid>
                             </children>
                           </grid>
                           <grid id="b47dc" binding="createSchedCancelBtnContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
@@ -187,7 +181,10 @@
                                 <properties>
                                   <autoResizeMode value="4"/>
                                   <background color="-1"/>
+                                  <font name="Franklin Gothic Book" size="16"/>
                                   <preferredScrollableViewportSize width="500" height="400"/>
+                                  <rowSelectionAllowed value="false"/>
+                                  <updateSelectionOnSort value="false"/>
                                 </properties>
                               </component>
                             </children>
@@ -301,6 +298,7 @@
                                 <constraints/>
                                 <properties>
                                   <background color="-1"/>
+                                  <font name="Franklin Gothic Book" size="16"/>
                                 </properties>
                               </component>
                             </children>

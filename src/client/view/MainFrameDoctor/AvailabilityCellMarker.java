@@ -5,12 +5,15 @@ import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.*;
 import java.util.Set;
 
+
 public class AvailabilityCellMarker extends DefaultTableCellRenderer {
 
-    private static Set<String> availableDays;
+    private final Set<String> days;
 
-    public static void setAvailableDays(Set<String> days) {
-        availableDays = days;
+    public AvailabilityCellMarker(Set<String> days) {
+        this.days = days;
+        setHorizontalAlignment(CENTER);
+        setOpaque(true); // important so background shows
     }
 
     @Override
@@ -18,18 +21,26 @@ public class AvailabilityCellMarker extends DefaultTableCellRenderer {
             JTable table, Object value, boolean isSelected,
             boolean hasFocus, int row, int column) {
 
-        Component c = super.getTableCellRendererComponent(
-                table, value, isSelected, hasFocus, row, column);
+        super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
 
-        if (value != null && availableDays != null &&
-                availableDays.contains(value.toString())) {
-
-            c.setBackground(new Color(144, 238, 144));
-        } else {
-            c.setBackground(Color.WHITE);
+        // Optional: gray out weekends
+        if (column == 0 || column == 6) {
+            setBackground(new Color(240, 240, 240));
+            setForeground(Color.DARK_GRAY);
+            return this;
         }
 
-        setHorizontalAlignment(CENTER);
-        return c;
+        String day = (value == null) ? "" : value.toString().trim();
+
+        if (!day.isEmpty() && days.contains(day)) {
+            setBackground(new Color(144, 238, 144));
+            setForeground(Color.BLACK);
+        } else {
+            setBackground(Color.WHITE);
+            setForeground(Color.BLACK);
+        }
+
+        return this;
     }
 }
+

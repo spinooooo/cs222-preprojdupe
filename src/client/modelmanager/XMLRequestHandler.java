@@ -292,20 +292,26 @@ public class XMLRequestHandler {
     </request>
 
     */
-    public String updateDoctorSchedule(String doctorId, String date, List<String> time){
+    public String updateDoctorSchedule(String doctorId, int year, int month, List<String> days) {
         try {
-            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
             Document doc = builder.newDocument();
 
             Element root = doc.createElement("request");
             root.setAttribute("type", "UPDATE_SCHEDULE");
             doc.appendChild(root);
 
-            // server expects these keys directly under <request>
             addNode(doc, root, "doctorId", doctorId);
-            addNode(doc, root, "date", date);
-            addNode(doc, root, "time", String.valueOf(time));
+            addNode(doc, root, "year", String.valueOf(year));
+            addNode(doc, root, "month", String.valueOf(month));
+
+            Element daysEl = doc.createElement("days");
+            for (String d : days) {
+                Element dayEl = doc.createElement("day");
+                dayEl.setTextContent(d);
+                daysEl.appendChild(dayEl);
+            }
+            root.appendChild(daysEl);
 
             Transformer transformer = TransformerFactory.newInstance().newTransformer();
             transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
