@@ -64,29 +64,37 @@ public class ClientConnection {
     // Receive message from server
     public String receive() {
         try {
-            if (inStream != null) {
+            // Check if we are actually connected before trying to read
+            if (inStream != null && socket != null && !socket.isClosed()) {
                 return inStream.readLine();
             }
         } catch (IOException e) {
-            System.err.println("Failed to receive message: " + e.getMessage());
+            // ONLY print the error if we weren't trying to disconnect
+            if (socket != null && !socket.isClosed()) {
+                System.err.println("Failed to receive message: " + e.getMessage());
+            }
         }
         return null;
     }
 
     // Close connection
     public void disconnect() {
-        new Exception("disconnect trace").printStackTrace();
-
-        try { if (inStream != null) inStream.close(); } catch (Exception ignored) {}
-        try { if (outStream != null) outStream.close(); } catch (Exception ignored) {}
-        try { if (socket != null) socket.close(); } catch (Exception ignored) {}
         try {
-            if (socket != null) socket.close();
+            // 1. Close streams first
             if (inStream != null) inStream.close();
             if (outStream != null) outStream.close();
-            System.out.println("Disconnected from server.");
+            // 2. Close socket
+            if (socket != null && !socket.isClosed()) {
+                socket.close();
+            }
+            System.out.println("✓ Disconnected from server.");
         } catch (IOException e) {
-            System.err.println("Error closing connection: " + e.getMessage());
+            // Ignore errors during closing
+        } finally {
+            // 3. NULLIFY references so receive() stops immediately
+            inStream = null;
+            outStream = null;
+            socket = null;
         }
     }
 
