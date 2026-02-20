@@ -58,6 +58,14 @@ public class EditAccountsResidents extends JFrame {
         return goBackBtn;
     }
 
+    public JButton getMakeDrBtn() {
+        return makeDr;
+    }
+
+    public JButton getMakeAdminBtn() {
+        return makeAdmin;
+    }
+
     public JPanel getMainPanel() {
         return mainPanel;
     }

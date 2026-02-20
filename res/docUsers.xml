@@ -1,2 +1,24 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<records/>
+<records>
+    <doctor id="d-1">
+        <firstname>Charles</firstname>
+        <lastname>M Leclerc</lastname>
+        <specialization>General</specialization>
+        <status/>
+        <password/>
+    </doctor>
+    <doctor id="d-2">
+        <firstname>Lando</firstname>
+        <lastname>M Norris</lastname>
+        <specialization>General</specialization>
+        <status/>
+        <password/>
+    </doctor>
+    <doctor id="d-3">
+        <firstname>Oscar</firstname>
+        <lastname>J Piastri</lastname>
+        <specialization>General</specialization>
+        <status/>
+        <password/>
+    </doctor>
+</records>

@@ -695,6 +695,55 @@ public class XMLRequestHandler {
         }
     }
 
+    public String buildPromoteToDoctorRequest(String residentId) {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "PROMOTE_TO_DOCTOR");
+            doc.appendChild(root);
+
+            addNode(doc, root, "residentId", residentId);
+
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString().replaceAll("\n|\r", "");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public String buildPromoteToAdminRequest(String residentId) {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "PROMOTE_TO_ADMIN");
+            doc.appendChild(root);
+
+            addNode(doc, root, "residentId", residentId);
+
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString().replaceAll("\n|\r", "");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
 
     // small helper to avoid index OOB
     private String safe(String[] arr, int idx) {

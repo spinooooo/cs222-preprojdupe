@@ -32,6 +32,7 @@ public class AdminService {
         return admin;
     }
 
+
     public List<Admin> getAllAdmins() {
         return repository.getAdmins();
     }

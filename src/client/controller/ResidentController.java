@@ -17,6 +17,14 @@ public class ResidentController {
 
         this.connection = new ClientConnection("localhost", 6767);
 
+        // Connect to the server
+        if (!connection.connect()) {
+            JOptionPane.showMessageDialog(view,
+                    "Unable to connect to server. Some features may not work.",
+                    "Connection Warning",
+                    JOptionPane.WARNING_MESSAGE);
+        }
+
         // attach feature controllers
         new BookAppointmentController(view, connection);
         new ShowAppointmentsController(view, connection);

@@ -12,16 +12,4 @@
         <password>res-23OUH</password>
         <status>ACTIVE</status>
     </resident>
-    <resident id="r-00003">
-        <firstname>Max</firstname>
-        <lastname>E Verstapp</lastname>
-        <password>res-6XHVG</password>
-        <status>ACTIVE</status>
-    </resident>
-    <resident id="r-00004">
-        <firstname>Charles</firstname>
-        <lastname>M Leclerc</lastname>
-        <password>res-7C7FW</password>
-        <status>INACTIVE</status>
-    </resident>
 </records>

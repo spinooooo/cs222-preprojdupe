@@ -5,4 +5,9 @@
         <lastname>User</lastname>
         <password>admin123</password>
     </admin>
+    <admin id="a-2">
+        <firstname>Max</firstname>
+        <lastname>E Verstapp</lastname>
+        <password>res-6XHVG</password>
+    </admin>
 </records>

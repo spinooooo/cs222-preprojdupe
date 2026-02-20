@@ -17,15 +17,25 @@ public class EditAccountsResidentController {
     private final ClientConnection connection;
     private final XMLRequestHandler xmlHandler;
     private final XMLResponseHandler xmlResponseHandler;
+    private final Runnable onPromotionCallback;
 
     public EditAccountsResidentController(EditAccountsResidents view,
                                            ClientConnection connection,
                                            XMLRequestHandler xmlHandler,
                                            XMLResponseHandler xmlResponseHandler) {
+        this(view, connection, xmlHandler, xmlResponseHandler, null);
+    }
+
+    public EditAccountsResidentController(EditAccountsResidents view,
+                                           ClientConnection connection,
+                                           XMLRequestHandler xmlHandler,
+                                           XMLResponseHandler xmlResponseHandler,
+                                           Runnable onPromotionCallback) {
         this.view = view;
         this.connection = connection;
         this.xmlHandler = xmlHandler;
         this.xmlResponseHandler = xmlResponseHandler;
+        this.onPromotionCallback = onPromotionCallback;
 
         // Connect once for this window
         if (!connection.connect()) {
@@ -56,6 +66,8 @@ public class EditAccountsResidentController {
 
         view.getMakeActiveBtn().addActionListener(e -> setResidentStatus(true));
         view.getMakeInactiveBtn().addActionListener(e -> setResidentStatus(false));
+        view.getMakeDrBtn().addActionListener(e -> promoteResidentToDr());
+        view.getMakeAdminBtn().addActionListener(e -> promoteResidentToAdmin());
 
         view.getGoBackBtn().addActionListener(e -> view.dispose());
     }
@@ -64,6 +76,8 @@ public class EditAccountsResidentController {
         boolean selected = view.getResidentsTable().getSelectedRow() != -1;
         view.getMakeActiveBtn().setEnabled(selected);
         view.getMakeInactiveBtn().setEnabled(selected);
+        view.getMakeDrBtn().setEnabled(selected);
+        view.getMakeAdminBtn().setEnabled(selected);
     }
 
     private void refreshResidentsTable() {
@@ -134,6 +148,118 @@ public class EditAccountsResidentController {
         } catch (Exception ex) {
             ex.printStackTrace();
             JOptionPane.showMessageDialog(view, "Error updating resident status.");
+        }
+    }
+
+    private void promoteResidentToDr() {
+        int row = view.getResidentsTable().getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(view, "Please select a resident.");
+            return;
+        }
+
+        String residentId = view.getResidentsTable().getValueAt(row, 0).toString();
+
+        int confirm = JOptionPane.showConfirmDialog(
+                view,
+                "Promote resident " + residentId + " to Doctor?",
+                "Confirm",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm != JOptionPane.YES_OPTION) return;
+
+        try {
+            String request = xmlHandler.buildPromoteToDoctorRequest(residentId);
+            String response = sendRequest(request);
+            if (response == null) return;
+
+            if (xmlResponseHandler.isSuccess(response)) {
+                String newDoctorId = xmlResponseHandler.extractDoctorId(response);
+                String message = "Resident promoted to Doctor successfully!";
+                if (newDoctorId != null) {
+                    message += "\n\nNew Doctor ID: " + newDoctorId;
+                }
+                JOptionPane.showMessageDialog(
+                        view,
+                        message,
+                        "Success",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+                refreshResidentsTable();
+
+                // Call callback to refresh parent window
+                if (onPromotionCallback != null) {
+                    onPromotionCallback.run();
+                }
+            } else {
+                String msg = xmlResponseHandler.getMessage(response);
+                JOptionPane.showMessageDialog(
+                        view,
+                        msg != null ? msg : "Server rejected the request.",
+                        "Failed",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(view, "Error promoting resident to doctor.");
+        }
+    }
+
+    private void promoteResidentToAdmin() {
+        int row = view.getResidentsTable().getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(view, "Please select a resident.");
+            return;
+        }
+
+        String residentId = view.getResidentsTable().getValueAt(row, 0).toString();
+
+        int confirm = JOptionPane.showConfirmDialog(
+                view,
+                "Promote resident " + residentId + " to Admin?",
+                "Confirm",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm != JOptionPane.YES_OPTION) return;
+
+        try {
+            String request = xmlHandler.buildPromoteToAdminRequest(residentId);
+            String response = sendRequest(request);
+            if (response == null) return;
+
+            if (xmlResponseHandler.isSuccess(response)) {
+                String newAdminId = xmlResponseHandler.extractAdminId(response);
+                String message = "Resident promoted to Admin successfully!";
+                if (newAdminId != null) {
+                    message += "\n\nNew Admin ID: " + newAdminId;
+                }
+                JOptionPane.showMessageDialog(
+                        view,
+                        message,
+                        "Success",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+                refreshResidentsTable();
+
+                // Call callback to refresh parent window
+                if (onPromotionCallback != null) {
+                    onPromotionCallback.run();
+                }
+            } else {
+                String msg = xmlResponseHandler.getMessage(response);
+                JOptionPane.showMessageDialog(
+                        view,
+                        msg != null ? msg : "Server rejected the request.",
+                        "Failed",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            JOptionPane.showMessageDialog(view, "Error promoting resident to admin.");
         }
     }
 

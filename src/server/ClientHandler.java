@@ -5,6 +5,7 @@ import model.Appointment;
 import model.Doctor;
 import model.Resident;
 import model.Schedule;
+import model.Admin;
 import org.w3c.dom.NodeList;
 import server.repo.AdminRepo;
 import server.repo.DoctorRepo;
@@ -379,6 +380,73 @@ public class ClientHandler implements Runnable{
                     System.out.println("SERVER GET_RESIDENTS xml=" + resXml); // debug
                     return new Response(true, "Residents Retrieved", resXml.toString());
 
+                case "PROMOTE_TO_DOCTOR":
+                    String resIdToDoctor = (String) request.getData().get("residentId");
+                    List<Resident> residentListDoctor = residentService.getAllResidents();
+
+                    boolean isDoctorPromoted = false;
+                    String newDoctorId = null;
+
+                    for (Resident r : residentListDoctor) {
+                        if (r.getID().equals(resIdToDoctor)) {
+                            // Create new doctor with proper doctor ID format
+                            Doctor newDoctor = doctorService.addDoctor(
+                                    r.getFirstName() + " " + r.getLastName(),
+                                    "General"
+                            );
+                            newDoctorId = newDoctor.getID();
+
+                            // Set the resident's password on the new doctor and save back
+                            newDoctor.setPassword(r.getPassword());
+                            List<Doctor> promotedDoctors = doctorService.getAllDoctors();
+                            XMLDataProcessingHandler xmlHandler = new XMLDataProcessingHandler();
+                            xmlHandler.saveDoctors(promotedDoctors);
+
+                            // Remove from residents
+                            residentService.deleteResident(resIdToDoctor);
+                            isDoctorPromoted = true;
+                            break;
+                        }
+                    }
+
+                    if (isDoctorPromoted) {
+                        String responseData = "<doctorId>" + newDoctorId + "</doctorId>";
+                        logger.log("ADMIN", "PROMOTE_TO_DOCTOR", "Resident ID: " + resIdToDoctor + " promoted to Doctor ID: " + newDoctorId);
+                        return new Response(true, "Resident Promoted to Doctor", responseData);
+                    }
+
+                    return new Response(false, "Resident Not Found", null);
+
+                case "PROMOTE_TO_ADMIN":
+                    String resIdToAdmin = (String) request.getData().get("residentId");
+                    List<Resident> residentListAdmin = residentService.getAllResidents();
+
+                    boolean isAdminPromoted = false;
+                    String newAdminId = null;
+
+                    for (Resident r : residentListAdmin) {
+                        if (r.getID().equals(resIdToAdmin)) {
+                            // Create new admin with proper admin ID format
+                            Admin newAdmin = adminService.addAdmin(
+                                    r.getFirstName() + " " + r.getLastName(),
+                                    r.getPassword()
+                            );
+                            newAdminId = newAdmin.getAdminID();
+
+                            // Remove from residents
+                            residentService.deleteResident(resIdToAdmin);
+                            isAdminPromoted = true;
+                            break;
+                        }
+                    }
+
+                    if (isAdminPromoted) {
+                        String responseData = "<adminId>" + newAdminId + "</adminId>";
+                        logger.log("ADMIN", "PROMOTE_TO_ADMIN", "Resident ID: " + resIdToAdmin + " promoted to Admin ID: " + newAdminId);
+                        return new Response(true, "Resident Promoted to Admin", responseData);
+                    }
+
+                    return new Response(false, "Resident Not Found", null);
 
                 default:
                     return new Response(false, "Unknown Request Action", null);

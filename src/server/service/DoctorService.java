@@ -26,6 +26,7 @@ public class DoctorService {
         return doctor;
     }
 
+
     // Additional helpful methods
     public List<Doctor> getAllDoctors() {
         return repository.getDoctors();

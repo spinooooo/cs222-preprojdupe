@@ -134,11 +134,19 @@ public class AdminController {
 
         ClientConnection popupConn = newPopupConnection();
 
+        // Create a callback to refresh the main admin window when a resident is promoted
+        Runnable refreshCallback = () -> {
+            loadDoctors();
+            loadResidents();
+            updateTotalUsers();
+        };
+
         new EditAccountsResidentController(
                 editView,
                 popupConn,
                 xmlHandler,
-                xmlResponseHandler
+                xmlResponseHandler,
+                refreshCallback
         );
     }
 

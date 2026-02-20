@@ -187,6 +187,32 @@ public class XMLResponseHandler {
         }
     }
 
+    public String extractDoctorId(String xmlResponse) {
+        try {
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Document doc = builder.parse(new InputSource(new StringReader(xmlResponse)));
+            doc.getDocumentElement().normalize();
+            NodeList nl = doc.getElementsByTagName("doctorId");
+            if (nl.getLength() == 0) return null;
+            return nl.item(0).getTextContent().trim();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public String extractAdminId(String xmlResponse) {
+        try {
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Document doc = builder.parse(new InputSource(new StringReader(xmlResponse)));
+            doc.getDocumentElement().normalize();
+            NodeList nl = doc.getElementsByTagName("adminId");
+            if (nl.getLength() == 0) return null;
+            return nl.item(0).getTextContent().trim();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
     // Helper: generic parser that collects child element text values (in document order)
     private List<String[]> parseElementList(String xmlResponse, String tagName) throws Exception {
         List<String[]> result = new ArrayList<>();
