@@ -45,6 +45,7 @@ public class BookAppointmentController {
 
     private void populateTable() {
         DefaultTableModel model = frame.getSchedulesTableModel();
+        if (model == null) return; // Safety check
         model.setRowCount(0);
 
         schedulesList = scheduleManager.loadSchedulesFromXML();
@@ -52,23 +53,17 @@ public class BookAppointmentController {
         for (Schedule schedule : schedulesList) {
             String docId = schedule.getDoctorID();
 
-            // Fetches First + Last name from the Doctor object found via ID
+            // Join First and Last Name
             String docName = this.doctorManager.findDoctorById(docId)
                     .map(d -> d.getFirstName() + " " + d.getLastName())
                     .orElse("Unknown Doctor");
 
-            // ONLY 3 COLUMNS: ID, Full Name, and Date
             model.addRow(new Object[]{
                     schedule.getScheduleID(),
                     docName,
                     schedule.getDate()
             });
         }
-
-        // Hide the ID column
-        frame.getSchedulesTable().getColumnModel().getColumn(0).setMinWidth(0);
-        frame.getSchedulesTable().getColumnModel().getColumn(0).setMaxWidth(0);
-        frame.getSchedulesTable().getColumnModel().getColumn(0).setWidth(0);
     }
 
     private int computeAvailableSlots(Schedule schedule, LocalTime start) {
