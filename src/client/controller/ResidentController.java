@@ -21,6 +21,7 @@ public class ResidentController {
     private final MainFrameClient view;
     private final ClientConnection connection;
     private final XMLRequestHandler xmlHandler;
+    private ShowAppointmentsController showAppointmentsController;
 
 
     public ResidentController(MainFrameClient view) {
@@ -38,8 +39,10 @@ public class ResidentController {
         }
 
         // attach feature controllers
+
         new BookAppointmentController(view, connection);
         new ShowAppointmentsController(view, connection);
+        this.showAppointmentsController = new ShowAppointmentsController(view, connection);
         initHomeProfile();
         initEditName();
 
@@ -59,19 +62,15 @@ public class ResidentController {
     }
 
     private void logout() {
-        int confirm = JOptionPane.showConfirmDialog(
-                view,
-                "Are you sure you want to logout?",
-                "Logout",
-                JOptionPane.YES_NO_OPTION
-        );
-
+        int confirm = JOptionPane.showConfirmDialog(view, "Logout?", "Logout", JOptionPane.YES_NO_OPTION);
         if (confirm != JOptionPane.YES_OPTION) return;
 
-        // disconnect
-        try { connection.disconnect(); } catch (Exception ignored) {}
+        // 3. NOW THIS WILL WORK
+        if (showAppointmentsController != null) {
+            showAppointmentsController.stopAutoRefresh();
+        }
 
-        // close resident window
+        connection.disconnect(); // Now this won't trigger a loop!
         view.dispose();
 
         // open login window again

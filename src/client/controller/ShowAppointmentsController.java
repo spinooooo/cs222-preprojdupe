@@ -109,37 +109,36 @@ public class ShowAppointmentsController {
     }
 
     public void refreshAppointments() {
-        // Store currently selected row to restore after refresh (if not deleted)
+        // 1. THE KILL SWITCH: If the window is closed or connection is dead, stop the timer forever
+        if (frame == null || !frame.isVisible() || connection == null) {
+            stopAutoRefresh();
+            return;
+        }
+
+        // Existing logic to preserve selection
         JTable table = frame.getAppointmentsTable();
         int selectedRow = table.getSelectedRow();
         final String selectedAppointmentId;
 
-        // Get the ID of the currently selected appointment
         if (selectedRow >= 0 && selectedRow < table.getRowCount()) {
             selectedAppointmentId = table.getValueAt(selectedRow, 0).toString();
         } else {
             selectedAppointmentId = null;
         }
 
+        // 2. Perform the fetch
         fetchAppointmentsFromServer();
         populateAppointments(allAppointments);
         applyFilters();
 
-        // Restore selection only if the appointment still exists
-        if (selectedAppointmentId != null) {
-            boolean appointmentStillExists = allAppointments.stream()
-                    .anyMatch(a -> a.getAppointmentID().equals(selectedAppointmentId));
-
-            if (appointmentStillExists && table.getRowCount() > 0) {
-                // Try to restore selection to the same row or nearby
-                for (int i = 0; i < table.getRowCount(); i++) {
-                    if (table.getValueAt(i, 0).toString().equals(selectedAppointmentId)) {
-                        table.setRowSelectionInterval(i, i);
-                        break;
-                    }
+        // Restore selection logic...
+        if (selectedAppointmentId != null && table.getRowCount() > 0) {
+            for (int i = 0; i < table.getRowCount(); i++) {
+                if (table.getValueAt(i, 0).toString().equals(selectedAppointmentId)) {
+                    table.setRowSelectionInterval(i, i);
+                    break;
                 }
             }
-            // If appointment was deleted, don't restore selection (leave it clear)
         }
     }
 
