@@ -38,7 +38,9 @@ public class Request implements Serializable {
 
         NodeList nodes = xmlDocument.getElementsByTagName(tagName);
         for (int i = 0; i < nodes.getLength(); i++) {
-            values.add(nodes.item(i).getTextContent().trim());
+            if (nodes.item(i) != null) {
+                values.add(nodes.item(i).getTextContent().trim());
+            }
         }
         return values;
     }

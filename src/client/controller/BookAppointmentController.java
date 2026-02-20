@@ -28,10 +28,10 @@ public class BookAppointmentController {
         this.frame = frame;
         this.connection = connection;
 
-        // Initialize these first!
         this.appointmentManager = new AppointmentManager();
         this.scheduleManager = new ScheduleManager();
         this.doctorManager = new DoctorManager();
+        this.doctorManager.loadDoctorsFromXML();
         this.xmlRequestHandler = new XMLRequestHandler();
         this.xmlResponseHandler = new XMLResponseHandler();
 
@@ -48,21 +48,27 @@ public class BookAppointmentController {
         populateTable();
     }
 
-    // Inside BookAppointmentController.java
+
 
     private void populateTable() {
         DefaultTableModel model = frame.getSchedulesTableModel();
         model.setRowCount(0);
 
         if (schedulesList == null || schedulesList.isEmpty()) {
-            System.out.println("DEBUG: No schedules found for the selected day.");
+            System.out.println("No schedules found for the selected day.");
             return;
         }
 
         for (Schedule schedule : schedulesList) {
+
+            String docId = schedule.getDoctorID();
+            String doctorName = doctorManager.findDoctorById(docId)
+                    .map(d -> d.getFirstName() + " " + d.getLastName())
+                    .orElse("(Unknown Doctor: " + docId + ")");
+
             model.addRow(new Object[]{
                     schedule.getScheduleID(),
-                    schedule.getDoctorName(),
+                    doctorName,
                     schedule.getDate()
             });
         }
@@ -175,91 +181,61 @@ public class BookAppointmentController {
     }
 
     private void removeSelectedAppointment() {
-        String appointmentId = JOptionPane.showInputDialog(frame, "Enter Appointment ID to remove:");
+        // Get selected appointment from appointments table (in MainFrameClient)
+        int selectedRow = frame.getAppointmentsTable().getSelectedRow();
 
-        if (appointmentId != null && !appointmentId.isEmpty()) {
-            if (frame.showConfirmPrompt("Are you sure you want to remove this appointment?")) {
+        if (selectedRow < 0) {
+            frame.showMessage("Please select an appointment to remove first.");
+            return;
+        }
 
-                // 1. Find the appointment first so we know which date/schedule it belongs to
-                Optional<Appointment> apptOpt = appointmentManager.findAppointmentById(appointmentId);
+        // Only ask for one confirmation
+        if (!frame.showConfirmPrompt("Are you sure you want to remove this appointment? This action cannot be undone.")) {
+            return;
+        }
 
-                if (apptOpt.isPresent()) {
-                    Appointment appt = apptOpt.get();
-
-                    // 2. We need the Schedule ID.
-                    // You can find it by looking for a schedule with the same doctor and date
-                    Optional<Schedule> scheduleOpt = scheduleManager.getAllSchedules().stream()
-                            .filter(s -> s.getDoctorID().equals(appt.getDoctorID()) &&
-                                    s.getDate().equals(appt.getDate()))
-                            .findFirst();
-
-                    // 3. Remove the appointment from the record
-                    java.util.Map<String, Object> data = new java.util.HashMap<>();
-                    data.put("status", "removed");
-                    appointmentManager.removeAppointment(appointmentId, data);
-
-                    // 4. ADD THIS: Flip the switch back to 'false' so it reappears in the table!
-                    if (scheduleOpt.isPresent()) {
-                        String schedID = scheduleOpt.get().getScheduleID();
-                        scheduleManager.markScheduleAsTaken(schedID, false); //
-                    }
-
-                    frame.showMessage("Appointment removed. The slot is now available again.");
-                    populateTable(); // Refresh the JTable to show the newly freed date
-                } else {
-                    frame.showMessage("Appointment ID not found.");
-                }
+        try {
+            // Get appointment ID from the selected row
+            Object appointmentIdObj = frame.getAppointmentsTable().getValueAt(selectedRow, 0);
+            if (appointmentIdObj == null) {
+                frame.showMessage("Unable to get appointment ID.");
+                return;
             }
+
+            String appointmentId = appointmentIdObj.toString();
+
+            // 1. Find the appointment first so we know which date/schedule it belongs to
+            Optional<Appointment> apptOpt = appointmentManager.findAppointmentById(appointmentId);
+
+            if (apptOpt.isPresent()) {
+                Appointment appt = apptOpt.get();
+
+                // 2. We need the Schedule ID.
+                Optional<Schedule> scheduleOpt = scheduleManager.getAllSchedules().stream()
+                        .filter(s -> s.getDoctorID().equals(appt.getDoctorID()) &&
+                                s.getDate().equals(appt.getDate()))
+                        .findFirst();
+
+                // 3. Remove the appointment from the record
+                java.util.Map<String, Object> data = new java.util.HashMap<>();
+                data.put("status", "removed");
+                appointmentManager.removeAppointment(appointmentId, data);
+
+                // 4. Flip the switch back to 'false' so it reappears in the table
+                if (scheduleOpt.isPresent()) {
+                    String schedID = scheduleOpt.get().getScheduleID();
+                    scheduleManager.markScheduleAsTaken(schedID, false);
+                }
+
+                frame.showMessage("Appointment removed successfully. The slot is now available again.");
+                populateTable(); // Refresh the JTable to show the newly freed date
+            } else {
+                frame.showMessage("Appointment not found in system.");
+            }
+        } catch (Exception e) {
+            frame.showMessage("Error removing appointment: " + e.getMessage());
+            e.printStackTrace();
         }
     }
 
-    private void submitBooking() {
-        // 1. Get the selected row from the table
-        int selectedRow = frame.getSchedulesTable().getSelectedRow();
-
-        if (selectedRow == -1) {
-            JOptionPane.showMessageDialog(frame, "Please select a doctor's schedule from the table.");
-            return;
-        }
-
-        // 2. Extraction (using 'frame' instead of 'view')
-        // We pull from the TableModel to ensure we get the data correctly
-        String scheduleId = frame.getSchedulesTableModel().getValueAt(selectedRow, 0).toString();
-        String doctorName = frame.getSchedulesTableModel().getValueAt(selectedRow, 1).toString();
-        String date = frame.getSchedulesTableModel().getValueAt(selectedRow, 2).toString();
-
-        // Matching your frame's dropdown getters
-        String purpose = frame.getPurposeDropdownText();
-        String timeSlot = frame.getTimeslotDropdownText();
-
-        if (purpose.isEmpty() || timeSlot.isEmpty()) {
-            JOptionPane.showMessageDialog(frame, "Please select a purpose and a time slot.");
-            return;
-        }
-
-        // 3. Build the Request using the new method in xmlRequestHandler
-        // We use frame.getResidentID() to identify who is booking
-        String xmlRequest = xmlRequestHandler.buildBookAppointmentRequest(
-                frame.getResidentID(),
-                doctorName,
-                date,
-                timeSlot,
-                purpose,
-                scheduleId
-        );
-
-        // 4. Send to Server via the existing connection
-        // Inside submitBooking()
-        connection.send(xmlRequest);
-        String response = connection.receive();
-
-        // CHANGE THIS LINE: Look for the message sent by ClientHandler
-        if (response != null && response.contains("Booking Successful")) {
-            JOptionPane.showMessageDialog(frame, "Booking Successful!");
-            populateTable();
-        } else {
-            // This will now show the actual reason (e.g., "Slot taken")
-            JOptionPane.showMessageDialog(frame, "Failed: " + response);
-        }
-    }
 }

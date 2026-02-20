@@ -30,7 +30,7 @@ public class AppointmentService {
                 // 1. First, try to mark the schedule as taken in the XML
                 // This prevents two people from grabbing the same scheduleId at once
                 XMLDataProcessingHandler xmlHandler = new XMLDataProcessingHandler();
-                boolean slotSecured = xmlHandler.processBooking(residentId, doctorName, date, startTime, purpose, scheduleId);
+                boolean slotSecured = xmlHandler.processBooking(residentId, doctorName, date, startTime, endTime, purpose, scheduleId);
 
                 if (!slotSecured) {
                     return false; // Slot was already taken or scheduleId was invalid

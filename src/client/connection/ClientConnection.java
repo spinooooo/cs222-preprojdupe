@@ -75,6 +75,11 @@ public class ClientConnection {
 
     // Close connection
     public void disconnect() {
+        new Exception("disconnect trace").printStackTrace();
+
+        try { if (inStream != null) inStream.close(); } catch (Exception ignored) {}
+        try { if (outStream != null) outStream.close(); } catch (Exception ignored) {}
+        try { if (socket != null) socket.close(); } catch (Exception ignored) {}
         try {
             if (socket != null) socket.close();
             if (inStream != null) inStream.close();

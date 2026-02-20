@@ -70,7 +70,7 @@ public class ScheduleManager {
         try {
             File file = new File("res/schedules.xml");
             if (!file.exists()) {
-                System.out.println("DEBUG: schedules.xml not found at " + file.getAbsolutePath());
+                System.out.println("xml file not found at " + file.getAbsolutePath());
                 return list;
             }
 
@@ -102,7 +102,6 @@ public class ScheduleManager {
 
             // CRITICAL: Update class-level list so getSchedulesByDay() has data to filter
             this.schedules = list;
-            System.out.println("DEBUG: Loaded " + list.size() + " available schedules.");
 
         } catch (Exception e) {
             System.err.println("Error loading XML: " + e.getMessage());

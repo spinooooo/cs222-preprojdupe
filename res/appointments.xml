@@ -42,7 +42,7 @@
         <endtime>12:00</endtime>
         <status>Eye Examination</status>
         <cancelled>false</cancelled>
-        <isTaken>true</isTaken>
+        <isTaken>false</isTaken>
     </appointment>
     <appointment id="746830d2-4711-4e1d-934d-c2e6fe8eb280">
         <residentId>r-00003</residentId>

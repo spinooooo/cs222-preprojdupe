@@ -6,4 +6,10 @@
         <password>res-0D6EB</password>
         <status>ACTIVE</status>
     </resident>
+    <resident id="r-00002">
+        <firstname>Fernando</firstname>
+        <lastname>D Alonso</lastname>
+        <password>res-L8HAI</password>
+        <status>ACTIVE</status>
+    </resident>
 </records>

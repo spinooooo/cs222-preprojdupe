@@ -867,6 +867,40 @@ public class XMLRequestHandler {
         }
     }
 
+    /*
+    <request type="GET_DOCTOR_APPOINTMENTS">
+        <doctorId>D1234</doctorId>
+    </request>
+     */
+    public String buildGetDoctorAppointmentsRequest(String doctorID) {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
+            Document doc = dBuilder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "GET_DOCTOR_APPOINTMENTS");
+            doc.appendChild(root);
+
+            addNode(doc, root, "doctorId", doctorID);
+
+            TransformerFactory transformerFactory = TransformerFactory.newInstance();
+            Transformer transformer = transformerFactory.newTransformer();
+
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+            transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString().replaceAll("[\\r\\n]+", "");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
     // small helper to avoid index OOB
     private String safe(String[] arr, int idx) {
         if (arr == null) return "";
