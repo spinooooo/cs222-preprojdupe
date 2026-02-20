@@ -108,8 +108,6 @@ public class ResidentController {
 
         } catch (Exception ex) {
             ex.printStackTrace();
-        } finally {
-            connection.disconnect();
         }
     }
 

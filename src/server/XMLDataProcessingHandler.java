@@ -21,16 +21,17 @@ public class XMLDataProcessingHandler {
     private String healthCenterXML = BASE + "healthcenter.xml"; // Shared: Sched/Appt/Docs
     private String resXML = BASE + "resUsers.xml";              // Private: Residents
     private String adminXML = BASE + "admins.xml";              // Private: Admins
+    private String docXML = BASE + "docUsers.xml";
+    private String schedXML = BASE + "schedules.xml";
 
-    // Nicknames for the shared file to keep existing code working
-    private String docXML = healthCenterXML;
-    private String schedXML = healthCenterXML;
-    private String appointXML = healthCenterXML;
 
     public XMLDataProcessingHandler() {
         ensureFileExists(healthCenterXML);
         ensureFileExists(resXML);
         ensureFileExists(adminXML);
+        ensureFileExists(docXML);
+        ensureFileExists(schedXML);
+
     }
 
     // --- SHARED UTILITIES ---
@@ -63,7 +64,7 @@ public class XMLDataProcessingHandler {
 
     public synchronized List<Doctor> loadDoctors() {
         List<Doctor> doctors = new ArrayList<>();
-        Document doc = loadDocument(healthCenterXML);
+        Document doc = loadDocument(docXML);
         NodeList nodes = doc.getElementsByTagName("doctor");
 
         for (int i = 0; i < nodes.getLength(); i++) {
@@ -108,38 +109,58 @@ public class XMLDataProcessingHandler {
         return list;
     }
 
-    public synchronized boolean processBooking(String residentId, String doctorName, String date, String startTime, String purpose, String scheduleId) {
+    public synchronized boolean processBooking(String residentId, String doctorName, String date, String startTime,
+                                               String endTime, String purpose, String scheduleId) {
         try {
-            Document doc = loadDocument(healthCenterXML);
+            Document doc = loadDocument(schedXML);
             NodeList schedules = doc.getElementsByTagName("schedule");
 
             for (int i = 0; i < schedules.getLength(); i++) {
                 Element schedEl = (Element) schedules.item(i);
 
-                if (schedEl.getAttribute("id").equals(scheduleId)) {
-                    // 1. Update taken status
+                if (schedEl.getAttribute("id").trim().equals(scheduleId.trim())) {
+
+                    // 1) Mark taken = true (create tag if missing)
                     NodeList takenTags = schedEl.getElementsByTagName("taken");
-                    if (takenTags.getLength() > 0) takenTags.item(0).setTextContent("true");
+                    if (takenTags.getLength() > 0) {
+                        takenTags.item(0).setTextContent("true");
+                    } else {
+                        Element taken = doc.createElement("taken");
+                        taken.setTextContent("true");
+                        schedEl.appendChild(taken);
+                    }
 
-                    // 2. Add nested appointment
+                    // 2) Ensure <appointments> container exists
                     NodeList apptList = schedEl.getElementsByTagName("appointments");
-                    Element container = (apptList.getLength() > 0) ? (Element) apptList.item(0) : doc.createElement("appointments");
-                    if (apptList.getLength() == 0) schedEl.appendChild(container);
+                    Element container;
+                    if (apptList.getLength() > 0) {
+                        container = (Element) apptList.item(0);
+                    } else {
+                        container = doc.createElement("appointments");
+                        schedEl.appendChild(container);
+                    }
 
+                    // 3) Create appointment node
                     Element newAppt = doc.createElement("appointment");
                     newAppt.setAttribute("id", "A-" + System.currentTimeMillis());
                     addNode(doc, newAppt, "residentId", residentId);
                     addNode(doc, newAppt, "doctorName", doctorName);
+                    addNode(doc, newAppt, "date", date);
                     addNode(doc, newAppt, "startTime", startTime);
+                    addNode(doc, newAppt, "endTime", endTime);
                     addNode(doc, newAppt, "purpose", purpose);
                     addNode(doc, newAppt, "cancelled", "false");
 
                     container.appendChild(newAppt);
-                    saveDoc(doc, healthCenterXML);
+
+                    // 4) Save
+                    saveDoc(doc, schedXML);
                     return true;
                 }
             }
-        } catch (Exception e) { e.printStackTrace(); }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
         return false;
     }
 
@@ -222,9 +243,11 @@ public class XMLDataProcessingHandler {
     // --- DOCTOR OPERATIONS (Shared File) ---
 
     public synchronized void saveDoctors(List<Doctor> doctors) {
-        Document doc = loadDocument(healthCenterXML);
+        Document doc = loadDocument(docXML);
         Element root = doc.getDocumentElement();
-        clearTags(root, "doctor");
+
+        clearDirectChildren(root, "doctor");
+
         for (Doctor d : doctors) {
             Element docEl = doc.createElement("doctor");
             docEl.setAttribute("id", d.getID());
@@ -235,13 +258,13 @@ public class XMLDataProcessingHandler {
             addNode(doc, docEl, "password", d.getPassword());
             root.appendChild(docEl);
         }
-        saveDoc(doc, healthCenterXML);
+        saveDoc(doc, docXML);
     }
 
     // --- BOOKING & SCHEDULE OPERATIONS (Shared File) ---
 
     public synchronized void saveSchedules(List<Schedule> schedules) {
-        Document doc = loadDocument(healthCenterXML);
+        Document doc = loadDocument(schedXML);
         Element root = doc.getDocumentElement();
 
         // Clear ONLY existing schedules
@@ -271,7 +294,7 @@ public class XMLDataProcessingHandler {
             sched.appendChild(apptsElem);
             root.appendChild(sched);
         }
-        saveDoc(doc, healthCenterXML);
+        saveDoc(doc, schedXML);
     }
 
     private void appendAppointmentNode(Document doc, Element parent, Appointment a) {
@@ -285,17 +308,20 @@ public class XMLDataProcessingHandler {
         parent.appendChild(appt);
     }
 
-    private void clearTags(Element root, String tagName) {
-        NodeList nodes = root.getElementsByTagName(tagName);
-        while (nodes.getLength() > 0) {
-            root.removeChild(nodes.item(0));
+    private void clearDirectChildren(Element root, String tagName) {
+        NodeList kids = root.getChildNodes();
+        for (int i = kids.getLength() - 1; i >= 0; i--) {
+            Node n = kids.item(i);
+            if (n.getNodeType() == Node.ELEMENT_NODE && tagName.equals(n.getNodeName())) {
+                root.removeChild(n);
+            }
         }
     }
 
     public synchronized List<Schedule> loadSchedules() {
         List<Schedule> list = new ArrayList<>();
         try {
-            Document doc = loadDocument(healthCenterXML);
+            Document doc = loadDocument(schedXML);
             NodeList nodes = doc.getElementsByTagName("schedule");
             for (int i = 0; i < nodes.getLength(); i++) {
                 Element e = (Element) nodes.item(i);

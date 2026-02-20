@@ -334,6 +334,7 @@
                 <constraints border-constraint="East"/>
                 <properties>
                   <background color="-1"/>
+                  <font name="Franklin Gothic Book" size="16"/>
                   <horizontalAlignment value="0"/>
                   <text value="Logout"/>
                 </properties>
