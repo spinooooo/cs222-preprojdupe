@@ -36,6 +36,7 @@ public class AppointmentService {
                 model.Appointment appt = new model.Appointment(
                         java.util.UUID.randomUUID().toString(), parsedDate, residentId, doctorName, purpose, parsedStart, parsedEnd
                 );
+                appt.setIsTaken(true);
                 repository.save(appt);
 
                 logger.log(residentId, "BOOK_APPOINTMENT_SUCCESS", appt.getAppointmentID());

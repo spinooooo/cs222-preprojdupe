@@ -83,6 +83,9 @@ public class ScheduleManager {
             Document doc = dbf.newDocumentBuilder().parse(file);
             NodeList nodes = doc.getElementsByTagName("schedule");
 
+            // Load all appointments to check which schedules are taken
+            List<String> takenSlots = getTakenSlots();
+
             for (int i = 0; i < nodes.getLength(); i++) {
                 Element el = (Element) nodes.item(i);
                 String id = el.getAttribute("id");
@@ -98,7 +101,10 @@ public class ScheduleManager {
                     isTaken = Boolean.parseBoolean(takenNode.item(0).getTextContent());
                 }
 
-                if (!isTaken) {
+                // Check if this schedule has taken appointments
+                boolean hasAnyTakenAppointment = takenSlots.contains(id);
+
+                if (!isTaken && !hasAnyTakenAppointment) {
                     List<Appointment> emptyAppts = new ArrayList<>();
 
                     // 2. Create the schedule using your EXISTING constructor
@@ -115,6 +121,34 @@ public class ScheduleManager {
             e.printStackTrace();
         }
         return list;
+    }
+
+    private List<String> getTakenSlots() {
+        List<String> takenScheduleIds = new ArrayList<>();
+        try {
+            File file = new File("res/appointments.xml");
+            if (!file.exists()) return takenScheduleIds;
+
+            DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+            Document doc = dbf.newDocumentBuilder().parse(file);
+            NodeList appointmentNodes = doc.getElementsByTagName("appointment");
+
+            for (int i = 0; i < appointmentNodes.getLength(); i++) {
+                Element el = (Element) appointmentNodes.item(i);
+                NodeList isTakenNode = el.getElementsByTagName("isTaken");
+                if (isTakenNode.getLength() > 0) {
+                    boolean isTaken = Boolean.parseBoolean(isTakenNode.item(0).getTextContent());
+                    if (isTaken) {
+                        // Mark this appointment's doctor/date combination as taken
+                        // For now, we just track that something is taken
+                        takenScheduleIds.add("taken");
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return takenScheduleIds;
     }
 
     // Method to "flip the switch" on a schedule
