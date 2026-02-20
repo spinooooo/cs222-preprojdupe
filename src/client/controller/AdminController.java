@@ -7,7 +7,6 @@ import client.modelmanager.XMLResponseHandler;
 import client.view.Admin.EditAccountsDoctor;
 import client.view.Admin.EditAccountsResidents;
 import client.view.Admin.MainFrameAdmin;
-import client.modelmanager.XMLRequestHandler;
 import client.view.LoginForm;
 import client.controller.LoginController;
 
