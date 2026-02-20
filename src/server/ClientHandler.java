@@ -181,28 +181,34 @@ public class ClientHandler implements Runnable{
                     logger.log(docId_get, "GET_DOCTOR_SCHEDULE", "Retrieved schedule for Doctor: " + docId_get);
                     return new Response(true, "Doctor Schedule Retrieved", scheduleData);
 
-                case "UPDATE_SCHEDULE":
-                    String scheduleId = (String) request.getData().get("scheduleId");
-                    String docId_update = (String) request.getData().get("doctorId");
-                    String date_update = (String) request.getData().get("date");
-                    String time_update = (String) request.getData().get("time");
-                    scheduleService.deleteSchedule(scheduleId);
+                case "UPDATE_SCHEDULE": {
+                    String docId = (String) request.getData().get("doctorId");
+                    int year = Integer.parseInt((String) request.getData().get("year"));
+                    int month = Integer.parseInt((String) request.getData().get("month"));
 
-                    // remove existing for that doctor+date then add again
-                    scheduleService.deleteByDoctorAndDate(docId_update, date_update);
+                    // delete existing schedules for that month
+                    scheduleService.deleteByDoctorAndMonth(docId, year, month);
 
-                    Schedule updated = scheduleService.addSchedule(docId_update, date_update, time_update);
+                    List<String> dayList = request.getList("day");
 
-                    if (updated == null) {
-                        // should not happen after delete, but just in case
-                        return new Response(false, "Update failed", null);
+                    boolean success = dayList != null && !dayList.isEmpty();
+
+                    if (success) {
+                        for (String d : dayList) {
+                            int day = Integer.parseInt(d.trim());
+                            String date = String.format("%04d-%02d-%02d", year, month, day);
+
+                            Schedule newSched = scheduleService.addSchedule(docId, date, "08:00-17:00");
+                            if (newSched == null) success = false;
+                        }
                     }
 
-                    scheduleService.addSchedule(docId_update, date_update, time_update);
-                    logger.log("ADMIN", "UPDATE_SCHEDULE",
-                            "Schedule ID: " + scheduleId + ", Doctor: " + docId_update +
-                            ", New Date: " + date_update + ", New Time: " + time_update);
-                    return new Response(true, "Schedule Updated", null);
+                    return new Response(
+                            success,
+                            success ? "Schedule Updated Successfully" : "Schedule Update Failed",
+                            null
+                    );
+                }
 
                 case "SEARCH_SCHEDULE":
                     String schedules = scheduleService.getAllSchedules().toString();
@@ -507,6 +513,12 @@ public class ClientHandler implements Runnable{
         }
     }
 
+    private String getTagValue(Document doc, String tag) {
+        NodeList nodes = doc.getElementsByTagName(tag);
+        if (nodes.getLength() == 0) return null;
+        return nodes.item(0).getTextContent().trim();
+    }
+
     private Request parseRequest(String xml) {
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -521,14 +533,13 @@ public class ClientHandler implements Runnable{
             Map<String, Object> data = new HashMap<>();
 
             NodeList children = root.getChildNodes();
-
             for (int i = 0; i < children.getLength(); i++) {
                 if (children.item(i) instanceof Element element) {
-                    data.put(element.getTagName(), element.getTextContent());
+                    data.put(element.getTagName(), element.getTextContent().trim());
                 }
             }
 
-            return new Request(type, null, data);
+            return new Request(type, null, data, doc);
 
         } catch (Exception e) {
             e.printStackTrace();

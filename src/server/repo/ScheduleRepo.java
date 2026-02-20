@@ -36,12 +36,15 @@ public class ScheduleRepo {
                 );
     }
 
-    public void deleteByDoctorAndDate(String doctorId, String date) {
+    public void deleteByDoctorAndMonth(String doctorId, int year, int month) {
         List<Schedule> schedules = getSchedules();
+
         schedules.removeIf(s ->
                 s.getDoctorID().equals(doctorId) &&
-                        s.getDate().toString().equals(date)
+                        s.getDate().getYear() == year &&
+                        s.getDate().getMonthValue() == month
         );
+
         xmlManager.saveSchedules(schedules);
     }
 
