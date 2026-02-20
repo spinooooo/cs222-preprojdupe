@@ -27,14 +27,69 @@
             </properties>
             <border type="none"/>
             <children>
-              <component id="2fcfd" class="javax.swing.JLabel">
+              <grid id="1061e" layout-manager="BorderLayout" hgap="0" vgap="0">
                 <constraints border-constraint="North"/>
                 <properties>
-                  <font name="Franklin Gothic Heavy" size="26" style="0"/>
-                  <horizontalAlignment value="0"/>
-                  <text value="Doctor's Management System"/>
+                  <background color="-1"/>
                 </properties>
-              </component>
+                <border type="none"/>
+                <children>
+                  <component id="77efa" class="javax.swing.JLabel" binding="welcomeMsg">
+                    <constraints border-constraint="Center"/>
+                    <properties>
+                      <background color="-1"/>
+                      <font name="Franklin Gothic Book" size="16"/>
+                      <text value="Welcome Name"/>
+                    </properties>
+                  </component>
+                </children>
+              </grid>
+              <grid id="af7d7" layout-manager="BorderLayout" hgap="0" vgap="0">
+                <constraints border-constraint="Center"/>
+                <properties>
+                  <background color="-1"/>
+                </properties>
+                <border type="none"/>
+                <children>
+                  <component id="9af4f" class="javax.swing.JTextPane" binding="infoDoc">
+                    <constraints border-constraint="Center"/>
+                    <properties>
+                      <background color="-1"/>
+                      <font name="Franklin Gothic Book" size="20"/>
+                    </properties>
+                  </component>
+                  <component id="7edb4" class="javax.swing.JLabel" binding="docInfo">
+                    <constraints border-constraint="North"/>
+                    <properties>
+                      <font name="Franklin Gothic Book" size="20"/>
+                      <text value="Doctor Info:"/>
+                    </properties>
+                  </component>
+                  <grid id="b9682" layout-manager="BorderLayout" hgap="0" vgap="0">
+                    <constraints border-constraint="South"/>
+                    <properties/>
+                    <border type="none"/>
+                    <children>
+                      <component id="222e8" class="javax.swing.JButton" binding="editName">
+                        <constraints border-constraint="Center"/>
+                        <properties>
+                          <background color="-10197916"/>
+                          <font name="Franklin Gothic Book" size="16"/>
+                          <text value="Edit Name"/>
+                        </properties>
+                      </component>
+                      <component id="27a66" class="javax.swing.JButton" binding="editSpecialization">
+                        <constraints border-constraint="North"/>
+                        <properties>
+                          <background color="-10197916"/>
+                          <font name="Franklin Gothic Book" size="16"/>
+                          <text value="Edit Specialization"/>
+                        </properties>
+                      </component>
+                    </children>
+                  </grid>
+                </children>
+              </grid>
             </children>
           </grid>
           <grid id="637bf" binding="schedulePanel" layout-manager="BorderLayout" hgap="0" vgap="0">
@@ -497,6 +552,24 @@
           </grid>
         </children>
       </tabbedpane>
+      <grid id="5122b" layout-manager="BorderLayout" hgap="0" vgap="0">
+        <constraints border-constraint="North"/>
+        <properties>
+          <background color="-1"/>
+        </properties>
+        <border type="none"/>
+        <children>
+          <component id="2fcfd" class="javax.swing.JLabel">
+            <constraints border-constraint="Center"/>
+            <properties>
+              <background color="-1"/>
+              <font name="Franklin Gothic Heavy" size="26" style="0"/>
+              <horizontalAlignment value="0"/>
+              <text value="Doctor's Management System"/>
+            </properties>
+          </component>
+        </children>
+      </grid>
     </children>
   </grid>
 </form>

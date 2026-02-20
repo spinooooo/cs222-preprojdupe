@@ -7,6 +7,7 @@
     import client.view.MainFrameDoctor.MainFrameDoctor;
     import client.view.LoginForm;
     import org.w3c.dom.Document;
+    import org.w3c.dom.Element;
     import org.w3c.dom.NodeList;
     import org.xml.sax.InputSource;
     
@@ -48,6 +49,7 @@
             view.getCreateSchedCalendar().setDefaultRenderer(Object.class, new AvailabilityCellMarker(createDays));
             view.getEditSchedCalendar().setDefaultRenderer(Object.class, new AvailabilityCellMarker(editDays));
 
+            initHomeProfile();
             initListeners();
         }
     
@@ -152,6 +154,9 @@
             view.getEditSchedCalendar().setCellSelectionEnabled(true);
             view.getEditSchedCalendar().setRowSelectionAllowed(false);
             view.getEditSchedCalendar().setColumnSelectionAllowed(false);
+
+            view.getEditName().addActionListener(e -> editDoctorName());
+            view.getEditSpecialization().addActionListener(e -> editDoctorSpecialization());
 
         }
     
@@ -303,7 +308,187 @@
                 connection.disconnect();
             }
         }
-    
+
+        private void initHomeProfile() {
+            // placeholders first
+            setHomeUI("-", "-", "-", "-", "-");
+
+            try {
+                if (!connection.connect()) return;
+
+                String req = "<request type=\"GET_DOCTORS\"/>";
+                connection.send(req);
+
+                String res = connection.receive();
+
+                String data = extractTagValue(res, "data"); // <doctors>...</doctors>
+                if (data == null || data.isBlank()) return;
+
+                DoctorProfile p = parseDoctorFromDoctorsXml(data, drID);
+                if (p == null) return;
+
+                setHomeUI(p.id, p.name, p.specialization, p.status, drID);
+
+            } catch (Exception ex) {
+                ex.printStackTrace();
+            } finally {
+                connection.disconnect();
+            }
+        }
+
+        private void setHomeUI(String id, String name, String specialization, String status, String doctorId) {
+            // Welcome label (optional)
+            if (view.getWelcomeMsg() != null) {
+                view.getWelcomeMsg().setText("Welcome Dr. " + safe(name));
+            }
+
+            // ONLY ONE TEXTPANE: infoDoc
+            JTextPane pane = view.getInfoDoc();
+            if (pane != null) {
+                pane.setEditable(false);
+                pane.setContentType("text/plain");
+
+                String text =
+                        "DOCTOR INFORMATION\n\n" +
+                                "ID: " + safe(id) + "\n" +
+                                "Name: " + safe(name) + "\n" +
+                                "Specialization: " + safe(specialization) + "\n" +
+                                "Status: " + safe(status);
+
+                pane.setText(text);
+                pane.setCaretPosition(0);
+            }
+        }
+
+        private String safe(String s) {
+            return (s == null || s.isBlank()) ? "-" : s;
+        }
+
+        private DoctorProfile parseDoctorFromDoctorsXml(String doctorsXml, String targetDoctorId) {
+            try {
+                DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+                DocumentBuilder builder = factory.newDocumentBuilder();
+
+                Document doc = builder.parse(new InputSource(new StringReader(doctorsXml)));
+
+                NodeList list = doc.getElementsByTagName("doctor");
+                for (int i = 0; i < list.getLength(); i++) {
+                    Element d = (Element) list.item(i);
+
+                    String id = d.getAttribute("id");
+                    if (!targetDoctorId.equals(id)) continue;
+
+                    String first = getChildText(d, "firstname");
+                    String last  = getChildText(d, "lastname");
+                    String spec  = getChildText(d, "specialization");
+                    String status = getChildText(d, "status"); // ✅ included in GET_DOCTORS
+
+                    DoctorProfile p = new DoctorProfile();
+                    p.id = id;
+                    p.name = (first + " " + last).trim();
+                    p.specialization = spec;
+                    p.status = status;
+
+                    return p;
+                }
+                return null;
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                return null;
+            }
+        }
+
+        private String getChildText(Element parent, String tag) {
+            NodeList nodes = parent.getElementsByTagName(tag);
+            if (nodes.getLength() == 0 || nodes.item(0) == null) return "";
+            return nodes.item(0).getTextContent().trim();
+        }
+
+        private static class DoctorProfile {
+            String id;
+            String name;
+            String specialization;
+            String status;
+        }
+
+        private void editDoctorName() {
+            String newFirst = JOptionPane.showInputDialog(view, "Enter new First Name:");
+            if (newFirst == null) return; // cancelled
+            newFirst = newFirst.trim();
+            if (newFirst.isEmpty()) {
+                JOptionPane.showMessageDialog(view, "First name cannot be empty.");
+                return;
+            }
+
+            String newLast = JOptionPane.showInputDialog(view, "Enter new Last Name:");
+            if (newLast == null) return;
+            newLast = newLast.trim();
+
+            try {
+                if (!connection.connect()) {
+                    JOptionPane.showMessageDialog(view, "Unable to connect to server.", "Connection Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                String req = xmlHandler.buildUpdateDoctorNameRequest(drID, newFirst, newLast);
+                connection.send(req);
+
+                String res = connection.receive();
+                boolean ok = responseSuccess(res);
+
+                JOptionPane.showMessageDialog(view,
+                        ok ? "Name updated successfully!" : "Failed to update name.",
+                        ok ? "Success" : "Error",
+                        ok ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.ERROR_MESSAGE);
+
+                if (ok) initHomeProfile(); // refresh infoDoc
+
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                JOptionPane.showMessageDialog(view, "Error updating doctor name.", "Error", JOptionPane.ERROR_MESSAGE);
+            } finally {
+                connection.disconnect();
+            }
+        }
+
+        private void editDoctorSpecialization() {
+            String newSpec = JOptionPane.showInputDialog(view, "Enter new Specialization:");
+            if (newSpec == null) return;
+            newSpec = newSpec.trim();
+
+            if (newSpec.isEmpty()) {
+                JOptionPane.showMessageDialog(view, "Specialization cannot be empty.");
+                return;
+            }
+
+            try {
+                if (!connection.connect()) {
+                    JOptionPane.showMessageDialog(view, "Unable to connect to server.", "Connection Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                String req = xmlHandler.buildUpdateDoctorSpecializationRequest(drID, newSpec);
+                connection.send(req);
+
+                String res = connection.receive();
+                boolean ok = responseSuccess(res);
+
+                JOptionPane.showMessageDialog(view,
+                        ok ? "Specialization updated successfully!" : "Failed to update specialization.",
+                        ok ? "Success" : "Error",
+                        ok ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.ERROR_MESSAGE);
+
+                if (ok) initHomeProfile(); // refresh infoDoc
+
+            } catch (Exception ex) {
+                ex.printStackTrace();
+                JOptionPane.showMessageDialog(view, "Error updating specialization.", "Error", JOptionPane.ERROR_MESSAGE);
+            } finally {
+                connection.disconnect();
+            }
+        }
+
         //
         private String extractTagValue(String xml, String tag) {
             if (xml == null) return null;
@@ -481,6 +666,8 @@
             if (!createDays.add(day)) createDays.remove(day);
             table.repaint();
         }
+
+
 
         private void toggleEdit(JTable table, String day) {
             if (!editDays.add(day)) editDays.remove(day);

@@ -31,6 +31,13 @@ public class DoctorService {
         return doctor;
     }
 
+    public boolean updateDoctorName(String id, String firstname, String lastname) {
+        return repository.updateDoctorName(id, firstname, lastname);
+    }
+
+    public boolean updateDoctorSpecialization(String id, String specialization) {
+        return repository.updateDoctorSpecialization(id, specialization);
+    }
 
     // Additional helpful methods
     public List<Doctor> getAllDoctors() {

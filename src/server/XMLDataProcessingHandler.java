@@ -2,9 +2,7 @@ package server;
 
 import model.*;
 import org.w3c.dom.Element;
-import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
-import org.xml.sax.InputSource;
 import org.xml.sax.SAXException;
 import org.w3c.dom.Document;
 import javax.xml.parsers.DocumentBuilder;
@@ -15,7 +13,6 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import java.io.File;
 import java.io.IOException;
-import java.io.StringReader;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
@@ -29,7 +26,7 @@ public class XMLDataProcessingHandler {
     private String docXML = BASE + "docUsers.xml";
     private String resXML = BASE + "resUsers.xml";
     private String schedXML = BASE + "schedules.xml";
-    private String appointXML = BASE + "appointments.xml";
+    private String healthXML = BASE + "healthcenter.xml";
     private String adminXML = BASE + "admins.xml";
 
     public XMLDataProcessingHandler() {
@@ -87,6 +84,33 @@ public class XMLDataProcessingHandler {
             transformer.transform(new DOMSource(doc), new StreamResult(outFile));
 
         } catch (TransformerException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private Document loadHealthCenterDocument() {
+        try {
+            File file = new File(healthXML);
+            if (!file.exists()) createEmptyHealthCenterDoc();
+
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            return builder.parse(file);
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private void createEmptyHealthCenterDoc() {
+        try {
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("healthcenter");
+            doc.appendChild(root);
+
+            saveDoc(doc, healthXML);
+        } catch (Exception e) {
             throw new RuntimeException(e);
         }
     }
@@ -220,7 +244,7 @@ public class XMLDataProcessingHandler {
     public synchronized boolean processBooking(String residentId, String doctorName, String date, String time, String purpose, String scheduleId) {
         try {
             // 1. Update appointments.xml
-            Document apptDoc = loadDocument(appointXML);
+            Document apptDoc = loadDocument(healthXML);
             Element apptRoot = apptDoc.getDocumentElement();
 
             Element newAppt = apptDoc.createElement("appointment");
@@ -234,7 +258,7 @@ public class XMLDataProcessingHandler {
             addNode(apptDoc, newAppt, "status", "PENDING");
 
             apptRoot.appendChild(newAppt);
-            saveDoc(apptDoc, appointXML);
+            saveDoc(apptDoc, healthXML);
 
             // 2. Update schedules.xml to mark as TAKEN
             Document schedDoc = loadDocument(schedXML);
@@ -405,7 +429,6 @@ public class XMLDataProcessingHandler {
                 }
 
                 Schedule schedule = new Schedule(scheduleID, doctorID, date, appointments);
-                schedule.setDoctorName(doctorName); // Ensure schedule shows the name in the table
                 list.add(schedule);
             }
         } catch (Exception ex) {
@@ -482,7 +505,9 @@ public class XMLDataProcessingHandler {
 
     public synchronized List<Appointment> loadAppointments() {
         List<Appointment> list = new ArrayList<>();
-        Document doc = loadDocument(appointXML);
+
+        Document doc = loadDocument(healthXML);
+
         NodeList nodes = doc.getElementsByTagName("appointment");
 
         DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -528,43 +553,52 @@ public class XMLDataProcessingHandler {
     }
 
     public synchronized void saveAppointments(List<Appointment> appointments) {
-        Document doc = loadDocument(appointXML);
+
+        Document doc = loadHealthCenterDocument();
         Element root = doc.getDocumentElement();
-        root.setTextContent(""); // Clear file
+
+        // clear old entries
+        root.setTextContent("");
 
         for (Appointment a : appointments) {
-            Element appt = doc.createElement("appointment");
-            appt.setAttribute("id", a.getAppointmentID());
 
-            // We add the doctorName to the fields array
-            // NOTE: Ensure your Appointment class has a getDoctorName() method!
-            String[][] fields = {
-                    {"residentId", a.getResidentID()},
-                    {"doctorId", a.getDoctorID()},
-                    {"doctorName", a.getDoctorName()}, // Added this line
-                    {"date", String.valueOf(a.getDate())},
-                    {"starttime", String.valueOf(a.getStartTime())},
-                    {"endtime", String.valueOf(a.getEndTime())},
-                    {"status", a.getServiceType()},
-                    {"cancelled", String.valueOf(a.isCancelled())},
-                    {"isTaken", String.valueOf(a.isTaken())}
-            };
+            Element resident = doc.createElement("resident");
 
-            for (String[] f : fields) {
-                Element el = doc.createElement(f[0]);
-                // Safety: if the value is null, use an empty string to avoid crashes
-                el.setTextContent(f[1] != null ? f[1] : "");
-                appt.appendChild(el);
-            }
+            // resident id in Appointmen
+            Element id = doc.createElement("id");
+            id.setTextContent(a.getResidentID());
+            resident.appendChild(id);
 
-            root.appendChild(appt);
+
+            Element name = doc.createElement("name");
+            name.setTextContent("");
+            resident.appendChild(name);
+
+            Element contact = doc.createElement("contact");
+            contact.setTextContent("");
+            resident.appendChild(contact);
+
+            Element date = doc.createElement("date");
+            date.setTextContent(String.valueOf(a.getDate()));
+            resident.appendChild(date);
+
+            Element startTime = doc.createElement("startTime");
+            startTime.setTextContent(String.valueOf(a.getStartTime()));
+            resident.appendChild(startTime);
+
+            Element endTime = doc.createElement("endTime");
+            endTime.setTextContent(String.valueOf(a.getEndTime()));
+            resident.appendChild(endTime);
+
+            Element purpose = doc.createElement("purpose");
+            purpose.setTextContent(a.getServiceType());
+            resident.appendChild(purpose);
+
+            root.appendChild(resident);
         }
 
-        saveDoc(doc, appointXML);
+        saveDoc(doc, healthXML);
     }
-
-
-
 
 
 }

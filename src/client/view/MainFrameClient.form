@@ -20,21 +20,47 @@
         </properties>
         <border type="none"/>
         <children>
-          <grid id="4e97d" layout-manager="BorderLayout" hgap="0" vgap="0">
+          <grid id="4e97d" binding="homPanel" layout-manager="BorderLayout" hgap="0" vgap="0">
             <constraints>
               <tabbedpane title="Home"/>
             </constraints>
             <properties/>
             <border type="none"/>
             <children>
-              <component id="c1aeb" class="javax.swing.JLabel">
+              <grid id="f57d9" layout-manager="BorderLayout" hgap="0" vgap="0">
                 <constraints border-constraint="North"/>
-                <properties>
-                  <font name="Franklin Gothic Medium" size="20" style="0"/>
-                  <horizontalAlignment value="2"/>
-                  <text value="Welcome Name:"/>
-                </properties>
-              </component>
+                <properties/>
+                <border type="none"/>
+                <children>
+                  <component id="3a0f6" class="javax.swing.JLabel" binding="resInfo">
+                    <constraints border-constraint="Center"/>
+                    <properties>
+                      <font name="Franklin Gothic Book" size="20"/>
+                      <text value="Resident Info"/>
+                    </properties>
+                  </component>
+                  <component id="d1dc" class="javax.swing.JTextPane" binding="infoRes">
+                    <constraints border-constraint="South"/>
+                    <properties>
+                      <font name="Franklin Gothic Book" size="20"/>
+                    </properties>
+                  </component>
+                </children>
+              </grid>
+              <grid id="e2225" layout-manager="BorderLayout" hgap="0" vgap="0">
+                <constraints border-constraint="South"/>
+                <properties/>
+                <border type="none"/>
+                <children>
+                  <component id="160a" class="javax.swing.JButton" binding="editName">
+                    <constraints border-constraint="North"/>
+                    <properties>
+                      <font name="Franklin Gothic Book" size="16"/>
+                      <text value="Edit Name"/>
+                    </properties>
+                  </component>
+                </children>
+              </grid>
             </children>
           </grid>
           <grid id="2e496" default-binding="true" layout-manager="GridLayoutManager" row-count="3" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
@@ -294,7 +320,7 @@
           <component id="a9d3e" class="javax.swing.JLabel">
             <constraints border-constraint="Center"/>
             <properties>
-              <font name="Franklin Gothic Heavy" size="28"/>
+              <font name="Franklin Gothic Heavy" size="26"/>
               <horizontalAlignment value="0"/>
               <text value="Barangay Health Center Appointments App"/>
             </properties>

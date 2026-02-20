@@ -32,10 +32,39 @@ public class ResidentService {
 
         return resident;
     }
+    public boolean updateResidentName(String residentId, String fullName) {
+
+        List<Resident> residents = repository.getResidents();
+
+        String trimmed = (fullName == null) ? "" : fullName.trim();
+        if (trimmed.isEmpty()) return false;
+
+        String[] parts = trimmed.split("\\s+", 2);
+        String first = parts[0];
+        String last = (parts.length > 1) ? parts[1] : "";
+
+        boolean updated = false;
+
+        for (Resident r : residents) {
+            if (r.getID().equals(residentId)) {
+                r.setFirstName(first);
+                r.setLastName(last);
+                updated = true;
+                break;
+            }
+        }
+
+        if (updated) {
+            repository.saveEditedRes(residents); // overwrites resUsers.xml with updated values
+        }
+
+        return updated;
+    }
 
     public void saveAllResidents(List<Resident> residents) {
         repository.saveEditedRes(residents);
     }
+
 
     public List<Resident> getAllResidents() {
         return repository.getResidents();

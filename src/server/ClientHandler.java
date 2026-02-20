@@ -508,6 +508,42 @@ public class ClientHandler implements Runnable{
 
                     return new Response(false, "Doctor Not Found", null);
 
+                case "UPDATE_DOCTOR_NAME": {
+                    String doctorId = (String) request.getData().get("doctorId");
+                    String firstname = (String) request.getData().get("firstname");
+                    String lastname = (String) request.getData().get("lastname");
+
+                    boolean ok = doctorService.updateDoctorName(doctorId, firstname, lastname);
+
+                    logger.log(doctorId, "UPDATE_DOCTOR_NAME",
+                            "New Name: " + firstname + " " + lastname + " | Status: " + (ok ? "SUCCESS" : "FAILED"));
+
+                    return new Response(ok, ok ? "Doctor name updated" : "Doctor not found", null);
+                }
+
+                case "UPDATE_DOCTOR_SPECIALIZATION": {
+                    String doctorId = (String) request.getData().get("doctorId");
+                    String specialization = (String) request.getData().get("specialization");
+
+                    boolean ok = doctorService.updateDoctorSpecialization(doctorId, specialization);
+
+                    logger.log(doctorId, "UPDATE_DOCTOR_SPECIALIZATION",
+                            "New Specialization: " + specialization + " | Status: " + (ok ? "SUCCESS" : "FAILED"));
+
+                    return new Response(ok, ok ? "Doctor specialization updated" : "Doctor not found", null);
+
+                }
+                case "UPDATE_RESIDENT_NAME": {
+                    String resIdUpdate = (String) request.getData().get("residentId");
+                    String newName = (String) request.getData().get("name");
+
+                    boolean ok = residentService.updateResidentName(resIdUpdate, newName);
+
+                    logger.log(resIdUpdate, "UPDATE_RESIDENT_NAME",
+                            "New Name: " + newName + " | Status: " + (ok ? "SUCCESS" : "FAILED"));
+
+                    return new Response(ok, ok ? "Resident name updated" : "Resident not found", null);
+                }
                 default:
                     return new Response(false, "Unknown Request Action", null);
 
