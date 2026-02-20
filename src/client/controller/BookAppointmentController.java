@@ -55,22 +55,23 @@ public class BookAppointmentController {
         model.setRowCount(0);
 
         if (schedulesList == null || schedulesList.isEmpty()) {
-            System.out.println("No schedules found for the selected day.");
             return;
         }
 
         for (Schedule schedule : schedulesList) {
+            // ONLY ADD TO TABLE IF NOT TAKEN
+            if (!schedule.isTaken()) {
+                String docId = schedule.getDoctorID();
+                String doctorName = doctorManager.findDoctorById(docId)
+                        .map(d -> d.getFirstName() + " " + d.getLastName())
+                        .orElse("(Unknown Doctor: " + docId + ")");
 
-            String docId = schedule.getDoctorID();
-            String doctorName = doctorManager.findDoctorById(docId)
-                    .map(d -> d.getFirstName() + " " + d.getLastName())
-                    .orElse("(Unknown Doctor: " + docId + ")");
-
-            model.addRow(new Object[]{
-                    schedule.getScheduleID(),
-                    doctorName,
-                    schedule.getDate()
-            });
+                model.addRow(new Object[]{
+                        schedule.getScheduleID(),
+                        doctorName,
+                        schedule.getDate()
+                });
+            }
         }
 
         // Check if table has columns before hiding
@@ -164,20 +165,26 @@ public class BookAppointmentController {
         );
 
         connection.send(xmlRequest);
-        // Inside BookAppointmentController.java
-        // Inside submitBooking()
         String response = connection.receive();
 
-// Update this to match the server's XML output seen in the console
+        // 5. Handle Response and Refresh Data
         if (response != null && response.contains("<success>true</success>")) {
             JOptionPane.showMessageDialog(frame, "Booking Successful!");
-            populateTable();
+
+            // --- THE FIX: RELOAD DATA FROM XML SO 'TAKEN' STATUS UPDATES ---
+            this.schedulesList = scheduleManager.loadSchedulesFromXML();
+
+            // Re-apply the day filter so the table stays on the current day
+            String currentDay = frame.getDayDropdownText();
+            if (currentDay != null) {
+                this.schedulesList = scheduleManager.getSchedulesByDay(currentDay);
+            }
+            // --------------------------------------------------------------
+
+            populateTable(); // This now hides the slot because the XML was updated on server
         } else {
-            // This will display the actual error returned by the server
             JOptionPane.showMessageDialog(frame, "Booking Failed: " + response);
         }
-
-
     }
 
     private void removeSelectedAppointment() {

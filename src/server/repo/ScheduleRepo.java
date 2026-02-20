@@ -6,9 +6,11 @@ import java.util.List;
 
 public class ScheduleRepo {
     private XMLDataProcessingHandler xmlManager;
+    private XMLDataProcessingHandler xmlHandler;
 
     public ScheduleRepo() {
         this.xmlManager = new XMLDataProcessingHandler();
+        this.xmlHandler = new XMLDataProcessingHandler();
     }
 
     public List<Schedule> getSchedules() {
@@ -46,6 +48,19 @@ public class ScheduleRepo {
         );
 
         xmlManager.saveSchedules(schedules);
+    }
+
+    public void markSlotAsTaken(String scheduleId) {
+        // This calls the updateScheduleTaken method in your XML handler
+        xmlHandler.updateScheduleTaken(scheduleId, true);
+    }
+
+    public void removeAppointmentFromSchedule(String appointmentId) {
+        // This will now find the method in your XMLDataProcessingHandler
+        String scheduleId = xmlHandler.findScheduleIdByAppointmentId(appointmentId);
+        if (scheduleId != null) {
+            xmlHandler.removeAppointmentFromSchedule(scheduleId, appointmentId);
+        }
     }
 
 }

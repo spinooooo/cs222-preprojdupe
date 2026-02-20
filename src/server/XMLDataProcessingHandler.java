@@ -319,29 +319,35 @@ public class XMLDataProcessingHandler {
         parent.appendChild(appt);
     }
 
-    public synchronized void updateScheduleTaken(String scheduleId, boolean taken) {
+    public synchronized void updateScheduleTaken(String scheduleId, boolean isTaken) {
         try {
+            // Point this to your schedules.xml
             Document doc = loadDocument(schedXML);
             NodeList schedules = doc.getElementsByTagName("schedule");
 
             for (int i = 0; i < schedules.getLength(); i++) {
-                Element schedEl = (Element) schedules.item(i);
-                if (schedEl.getAttribute("id").equals(scheduleId)) {
-                    // Update or create the 'taken' element
-                    NodeList takenTags = schedEl.getElementsByTagName("taken");
+                Element s = (Element) schedules.item(i);
+                if (s.getAttribute("id").equals(scheduleId)) {
+                    NodeList takenTags = s.getElementsByTagName("taken");
                     if (takenTags.getLength() > 0) {
-                        takenTags.item(0).setTextContent(String.valueOf(taken));
+                        takenTags.item(0).setTextContent(String.valueOf(isTaken));
                     } else {
-                        Element takenEl = doc.createElement("taken");
-                        takenEl.setTextContent(String.valueOf(taken));
-                        schedEl.appendChild(takenEl);
+                        addNode(doc, s, "taken", String.valueOf(isTaken));
                     }
-                    saveDoc(doc, schedXML);
-                    return;
+
+                    // If cancelling, you might also want to clear the nested appointments
+                    if (!isTaken) {
+                        NodeList apptContainers = s.getElementsByTagName("appointments");
+                        if (apptContainers.getLength() > 0) {
+                            s.removeChild(apptContainers.item(0));
+                            s.appendChild(doc.createElement("appointments"));
+                        }
+                    }
+                    break;
                 }
             }
+            saveDoc(doc, schedXML);
         } catch (Exception e) {
-            System.err.println("Error updating schedule taken status: " + e.getMessage());
             e.printStackTrace();
         }
     }
@@ -453,6 +459,94 @@ public class XMLDataProcessingHandler {
                     element.removeChild(node);
                 }
             }
+        }
+    }
+
+    public synchronized void removeAppointmentFromSchedule(String scheduleId, String appointmentId) {
+        try {
+            Document doc = loadDocument(schedXML);
+            NodeList schedules = doc.getElementsByTagName("schedule");
+
+            for (int i = 0; i < schedules.getLength(); i++) {
+                Element schedEl = (Element) schedules.item(i);
+                if (schedEl.getAttribute("id").equals(scheduleId)) {
+                    // Find the appointments container
+                    NodeList apptsNodes = schedEl.getElementsByTagName("appointment");
+                    for (int j = 0; j < apptsNodes.getLength(); j++) {
+                        Element apptEl = (Element) apptsNodes.item(j);
+                        if (apptEl.getAttribute("id").equals(appointmentId)) {
+                            // REMOVE the specific appointment from the schedule
+                            apptEl.getParentNode().removeChild(apptEl);
+
+                            // Also mark the schedule as NOT taken anymore
+                            updateScheduleTaken(scheduleId, false);
+
+                            saveDoc(doc, schedXML);
+                            return;
+                        }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public synchronized String findScheduleIdByAppointmentId(String appointmentId) {
+        Document doc = loadDocument(schedXML);
+        NodeList appts = doc.getElementsByTagName("appointment");
+        for (int i = 0; i < appts.getLength(); i++) {
+            Element apptEl = (Element) appts.item(i);
+            if (apptEl.getAttribute("id").equals(appointmentId)) {
+                // Traverse up: appointment -> appointments -> schedule
+                Element scheduleEl = (Element) apptEl.getParentNode().getParentNode();
+                return scheduleEl.getAttribute("id");
+            }
+        }
+        return null;
+    }
+
+    public synchronized boolean cancelAndRestoreSlot(String appointmentId, String scheduleId) {
+        try {
+            // 1. Mark the Schedule as available again in schedules.xml
+            Document schedDoc = loadDocument(schedXML); // Point this to your schedules.xml
+            NodeList schedules = schedDoc.getElementsByTagName("schedule");
+
+            for (int i = 0; i < schedules.getLength(); i++) {
+                Element s = (Element) schedules.item(i);
+                if (s.getAttribute("id").equals(scheduleId)) {
+                    NodeList takenTags = s.getElementsByTagName("taken");
+                    if (takenTags.getLength() > 0) {
+                        // FLIP BACK TO FALSE so it shows up for residents
+                        takenTags.item(0).setTextContent("false");
+                    }
+                    break;
+                }
+            }
+            saveDoc(schedDoc, schedXML);
+
+            // 2. Mark the Appointment as cancelled in healthcenter.xml
+            Document healthDoc = loadDocument(healthCenterXML);
+            NodeList appointments = healthDoc.getElementsByTagName("appointment");
+
+            for (int i = 0; i < appointments.getLength(); i++) {
+                Element a = (Element) appointments.item(i);
+                if (a.getAttribute("id").equals(appointmentId)) {
+                    NodeList cancelTags = a.getElementsByTagName("cancelled");
+                    if (cancelTags.getLength() > 0) {
+                        cancelTags.item(0).setTextContent("true");
+                    } else {
+                        addNode(healthDoc, a, "cancelled", "true");
+                    }
+                    break;
+                }
+            }
+            saveDoc(healthDoc, healthCenterXML);
+
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
         }
     }
 }

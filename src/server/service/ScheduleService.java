@@ -37,6 +37,16 @@ public class ScheduleService {
         return schedule;
     }
 
+    public void markSlotAsTaken(String scheduleId) {
+        // This tells the repo to update the XML
+        repository.markSlotAsTaken(scheduleId);
+    }
+
+    public void removeAppointmentFromSchedule(String appointmentId) {
+        // Call the repository, NOT xmlHandler
+        repository.removeAppointmentFromSchedule(appointmentId);
+    }
+
     public void deleteByDoctorAndMonth(String doctorId, int year, int month) {
         repository.deleteByDoctorAndMonth(doctorId, year, month);
     }

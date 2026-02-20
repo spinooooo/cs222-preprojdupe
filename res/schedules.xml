@@ -1,277 +1,178 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <records>
-    
+
   <schedule id="s-1">
-            
-    
+
+
     <doctorId>d-1</doctorId>
-            
-    
+
+
     <doctorName/>
-            
-    
+
+
     <date>2026-01-01</date>
-            
-    
-    <appointments>
-                  
-      
-      <appointment id="A-1771618855376">
-                        
-        
-        <residentId>r-00001</residentId>
-                        
-        
-        <startTime>13:00</startTime>
-                        
-        
-        <endTime>14:00</endTime>
-                        
-        
-        <purpose>General Checkup</purpose>
-                        
-        
-        <cancelled>false</cancelled>
-                      
-      
-      </appointment>
-                
-    
-    </appointments>
-          
-  
+
   </schedule>
-      
-  
+
+
   <schedule id="s-2">
-            
-    
+
+
     <doctorId>d-1</doctorId>
-            
-    
+
+
     <doctorName/>
-            
-    
+
+
     <date>2026-01-02</date>
-            
-    
-    <appointments/>
-          
-  
+
   </schedule>
-      
-  
+
+
   <schedule id="s-3">
-            
-    
+
+
     <doctorId>d-1</doctorId>
-            
-    
+
+
     <doctorName/>
-            
-    
+
+
     <date>2026-02-16</date>
-            
-    
-    <appointments/>
-          
-  
+
   </schedule>
-      
-  
+
+
   <schedule id="s-4">
-            
-    
+
+
     <doctorId>d-1</doctorId>
-            
-    
+
+
     <doctorName/>
-            
-    
+
+
     <date>2026-02-17</date>
-            
-    
-    <appointments/>
-          
-  
+
   </schedule>
-      
-  
+
+
   <schedule id="s-5">
-            
-    
+
+
     <doctorId>d-1</doctorId>
-            
-    
+
+
     <doctorName/>
-            
-    
+
+
     <date>2026-02-18</date>
-            
-    
-    <appointments/>
-          
-  
+
   </schedule>
-      
-  
+
+
   <schedule id="s-6">
-            
-    
+
+
     <doctorId>d-1</doctorId>
-            
-    
+
+
     <doctorName/>
-            
-    
+
+
     <date>2026-02-19</date>
-            
-    
-    <appointments/>
-          
-  
+
   </schedule>
-      
-  
+
+
   <schedule id="s-7">
-            
-    
+
+
     <doctorId>d-1</doctorId>
-            
-    
+
+
     <doctorName/>
-            
-    
+
+
     <date>2026-02-20</date>
-            
-    
-    <appointments/>
-          
-  
+
   </schedule>
-      
-  
+
+
   <schedule id="s-8">
-            
-    
+
+
     <doctorId>d-1</doctorId>
-            
-    
+
+
     <doctorName/>
-            
-    
+
+
     <date>2026-03-02</date>
-            
-    
-    <appointments>
-      <appointment id="A-1771625625488">
-        <residentId>r-00001</residentId>
-        <doctorName>Charles M Leclerc</doctorName>
-        <date>2026-03-02</date>
-        <startTime>14:00</startTime>
-        <endTime>15:00</endTime>
-        <purpose>General Checkup</purpose>
-        <cancelled>false</cancelled>
-      </appointment>
-    </appointments>
-          
-  
+
+
     <taken>true</taken>
   </schedule>
-      
-  
+
+
   <schedule id="s-9">
-            
-    
+
+
     <doctorId>d-1</doctorId>
-            
-    
+
+
     <doctorName/>
-            
-    
+
+
     <date>2026-03-03</date>
-            
-    
-    <appointments/>
-          
-  
+
   </schedule>
-      
-  
+
+
   <schedule id="s-10">
-            
-    
+
+
     <doctorId>d-1</doctorId>
-            
-    
+
+
     <doctorName/>
-            
-    
+
+
     <date>2026-03-04</date>
-            
-    
-    <appointments/>
-          
-  
+
+
   </schedule>
-      
-  
+
+
   <schedule id="s-11">
-            
-    
+
+
     <doctorId>d-1</doctorId>
-            
-    
+
+
     <doctorName/>
-            
-    
+
+
     <date>2026-03-05</date>
-            
-    
-    <appointments>
-            
-      <appointment id="A-1771620871055">
-                
-        <residentId>r-00002</residentId>
-                
-        <doctorName>Charles M Leclerc</doctorName>
-                
-        <date>2026-03-05</date>
-                
-        <startTime>9:00</startTime>
-                
-        <endTime>10:00</endTime>
-                
-        <purpose>General Checkup</purpose>
-                
-        <cancelled>false</cancelled>
-              
-      </appointment>
-          
-    </appointments>
-          
-    
+
+
     <taken>true</taken>
-      
+
   </schedule>
-      
-  
+
+
   <schedule id="s-12">
-            
-    
+
+
     <doctorId>d-1</doctorId>
-            
-    
+
+
     <doctorName/>
-            
-    
+
+
     <date>2026-03-06</date>
-            
-    
-    <appointments/>
-          
-  
+
   </schedule>
-    
+
 
 </records>

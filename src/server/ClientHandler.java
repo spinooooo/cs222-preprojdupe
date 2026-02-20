@@ -86,51 +86,69 @@ public class ClientHandler implements Runnable{
                 case "BOOK_APPOINTMENT":
                     try {
                         String resId_book = (String) request.getData().get("residentId");
-                        String docName_book = (String) request.getData().get("doctorName"); // Get the name we added
+                        String docName_book = (String) request.getData().get("doctorName");
                         String date_book = (String) request.getData().get("date");
                         String start_time_book = (String) request.getData().get("startTime");
                         String end_time_book = (String) request.getData().get("endTime");
                         String purpose_book = (String) request.getData().get("purpose");
-                        String scheduleId = (String) request.getData().get("scheduleId"); // Get the schedule ID
+                        String scheduleId = (String) request.getData().get("scheduleId");
 
-                        // We pass the scheduleId to the service so it can mark it as taken
+                        // 1. Process the booking
                         boolean booked = appointmentService.bookAppointment(
-                                resId_book,
-                                docName_book, // Pass the name instead of ID if your service supports it
-                                date_book,
-                                start_time_book,
-                                end_time_book,
-                                purpose_book,
-                                scheduleId    // Pass this to mark as taken
+                                resId_book, docName_book, date_book,
+                                start_time_book, end_time_book, purpose_book, scheduleId
                         );
 
-                        String logTime = (start_time_book == null ? "" : start_time_book);
+                        // 2. THE FIX: If booking worked, update schedules.xml immediately
+                        if (booked && scheduleId != null) {
+                            scheduleService.markSlotAsTaken(scheduleId);
+                        }
+
                         logger.log(resId_book, "BOOK_APPOINTMENT",
                                 "Doctor: " + docName_book + ", Date: " + date_book +
                                         " | Status: " + (booked ? "SUCCESS" : "FAILED"));
 
                         return new Response(booked, booked ? "Booking Successful" : "Slot taken or Error", null);
-                    }catch (Exception ex) {
+                    } catch (Exception ex) {
                         ex.printStackTrace();
-                        return new Response(false, "Server Error in BOOK_APPOINTMENT: " + ex.getMessage(), null);
+                        return new Response(false, "Server Error: " + ex.getMessage(), null);
                     }
 
                 case "CANCEL_APPOINTMENT":
                     String appointId_cancel = (String) request.getData().get("appointmentId");
                     boolean cancelled = appointmentService.cancelAppointment(appointId_cancel);
+
+                    if (cancelled) {
+                        // THE FIX: Also clear it from the schedule file
+                        scheduleService.removeAppointmentFromSchedule(appointId_cancel);
+                    }
+
                     logger.log("SYSTEM", "CANCEL_APPOINTMENT",
                             "Appointment ID: " + appointId_cancel + " | Status: " + (cancelled ? "SUCCESS" : "FAILED"));
                     return new Response(cancelled, cancelled ? "Appointment Cancelled" : "Cancellation Failed", null);
 
                 case "REMOVE_APPOINTMENT":
-                    String residentId_remove = (String) request.getData().get("residentId");
-                    String appointId_remove = (String) request.getData().get("appointmentId");
-                    boolean deleted = appointmentService.deleteAppointment(residentId_remove, appointId_remove);
+                    // 1. Pull BOTH IDs from the request data map
+                    String idToRemove = (String) request.getData().get("appointmentId");
+                    String resIdToRemove = (String) request.getData().get("residentId");
+
+                    // 2. Safety check: ensure neither is null
+                    if (idToRemove == null || resIdToRemove == null) {
+                        return new Response(false, "Error: Missing appointmentId or residentId", null);
+                    }
+
+                    // 3. Delete using BOTH arguments to match your Service's requirements
+                    boolean isRemoved = appointmentService.deleteAppointment(resIdToRemove, idToRemove);
+
+                    if (isRemoved) {
+                        // 4. Clean up the schedule file
+                        scheduleService.removeAppointmentFromSchedule(idToRemove);
+                    }
 
                     logger.log("SYSTEM", "REMOVE_APPOINTMENT",
-                            "Appointment ID: " + appointId_remove + " | Status: " + (deleted ? "SUCCESS" : "FAILED"));
+                            "Appt ID: " + idToRemove + " | Res ID: " + resIdToRemove + " | Status: " + (isRemoved ? "SUCCESS" : "FAILED"));
 
-                    return new Response(deleted, deleted ? "Appointment Removed" : "Remove Failed", null);
+                    return new Response(isRemoved, isRemoved ? "Appointment Removed" : "Remove Failed", null);
 
 
                 case "GET_RES_APPOINTMENTS":
