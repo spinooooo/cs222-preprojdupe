@@ -38,7 +38,7 @@
         <endtime>12:00</endtime>
         <status>Eye Examination</status>
         <cancelled>false</cancelled>
-        <isTaken>true</isTaken>
+        <isTaken>false</isTaken>
     </appointment>
 </records>
 

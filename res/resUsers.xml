@@ -6,12 +6,6 @@
         <password>res-12HYO</password>
         <status>ACTIVE</status>
     </resident>
-    <doctor id="d-2">
-        <firstname>Emman</firstname>
-        <lastname>S Abenoja</lastname>
-        <password>res-23OUH</password>
-        <status>ACTIVE</status>
-    </doctor>
     <resident id="r-00003">
         <firstname>Em</firstname>
         <lastname>Kenzhi C Elayda</lastname>

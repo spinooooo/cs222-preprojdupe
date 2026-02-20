@@ -37,18 +37,19 @@ public class XMLResponseHandler {
 
                 String id = apptElement.getAttribute("id");
                 String doctorId = getTagValue(apptElement, "doctorId");
-                String residentId = getTagValue(apptElement, "residentId"); // optional if server includes it
+                String residentId = getTagValue(apptElement, "residentId");
                 String dateStr = getTagValue(apptElement, "date");
                 String startStr = getTagValue(apptElement, "startTime");
                 String endStr = getTagValue(apptElement, "endTime");
                 String purpose = getTagValue(apptElement, "purpose");
                 boolean cancelled = Boolean.parseBoolean(getTagValue(apptElement, "cancelled"));
+                boolean isTaken = Boolean.parseBoolean(getTagValue(apptElement, "isTaken"));
 
                 // Convert strings to LocalDate / LocalTime
-                LocalDate date = LocalDate.parse(dateStr); // format: YYYY-MM-DD
+                LocalDate date = LocalDate.parse(dateStr);
                 DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("H:mm");
-                LocalTime startTime = LocalTime.parse(startStr, timeFormatter); // format: H:MM
-                LocalTime endTime = LocalTime.parse(endStr, timeFormatter);     // format: H:MM
+                LocalTime startTime = LocalTime.parse(startStr, timeFormatter);
+                LocalTime endTime = LocalTime.parse(endStr, timeFormatter);
 
                 Appointment appointment = new Appointment(
                         id,
@@ -60,9 +61,12 @@ public class XMLResponseHandler {
                         endTime
                 );
 
-                // Override isCancelled since constructor defaults false
                 if (cancelled) {
                     appointment.setCancelled(true);
+                }
+
+                if (isTaken) {
+                    appointment.setIsTaken(true);
                 }
 
                 appointments.add(appointment);
