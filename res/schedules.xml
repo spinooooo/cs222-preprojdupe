@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<records>
+    <schedule id="s-1">
+        <doctorId>d-2</doctorId>
+        <date>2026-01-22</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-2">
+        <doctorId>d-2</doctorId>
+        <date>2026-01-26</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-3">
+        <doctorId>d-2</doctorId>
+        <date>2026-01-03</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-4">
+        <doctorId>d-2</doctorId>
+        <date>2026-01-05</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-5">
+        <doctorId>d-2</doctorId>
+        <date>2026-01-16</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-6">
+        <doctorId>d-2</doctorId>
+        <date>2026-01-19</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-7">
+        <doctorId>d-2</doctorId>
+        <date>2026-01-31</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-8">
+        <doctorId>d-2</doctorId>
+        <date>2026-01-06</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-9">
+        <doctorId>d-2</doctorId>
+        <date>2026-01-14</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-10">
+        <doctorId>d-2</doctorId>
+        <date>2026-01-28</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-11">
+        <doctorId>d-2</doctorId>
+        <date>2026-01-13</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-12">
+        <doctorId>d-2</doctorId>
+        <date>2026-01-15</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-13">
+        <doctorId>d-2</doctorId>
+        <date>2026-01-08</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-14">
+        <doctorId>d-2</doctorId>
+        <date>2026-01-12</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-15">
+        <doctorId>d-2</doctorId>
+        <date>2026-01-21</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-16">
+        <doctorId>d-2</doctorId>
+        <date>2026-01-09</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-17">
+        <doctorId>d-2</doctorId>
+        <date>2026-03-10</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-18">
+        <doctorId>d-2</doctorId>
+        <date>2026-03-11</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-19">
+        <doctorId>d-2</doctorId>
+        <date>2026-03-19</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-20">
+        <doctorId>d-2</doctorId>
+        <date>2026-03-22</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-21">
+        <doctorId>d-2</doctorId>
+        <date>2026-03-09</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-22">
+        <doctorId>d-2</doctorId>
+        <date>2026-02-12</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+    <schedule id="s-23">
+        <doctorId>d-2</doctorId>
+        <date>2026-02-17</date>
+        <taken>false</taken>
+        <appointments/>
+    </schedule>
+</records>
