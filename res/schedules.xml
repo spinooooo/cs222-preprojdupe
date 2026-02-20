@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<records>
+    <schedule id="s-1">
+        <doctorId>d-1</doctorId>
+        <date>2026-02-23</date>
+        <appointments/>
+    </schedule>
+    <schedule id="s-2">
+        <doctorId>d-1</doctorId>
+        <date>2026-02-24</date>
+        <appointments/>
+    </schedule>
+    <schedule id="s-3">
+        <doctorId>d-1</doctorId>
+        <date>2026-02-25</date>
+        <appointments/>
+    </schedule>
+    <schedule id="s-4">
+        <doctorId>d-1</doctorId>
+        <date>2026-02-26</date>
+        <appointments/>
+    </schedule>
+    <schedule id="s-5">
+        <doctorId>d-1</doctorId>
+        <date>2026-02-27</date>
+        <appointments/>
+    </schedule>
+</records>
