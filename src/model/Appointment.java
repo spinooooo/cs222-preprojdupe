@@ -14,19 +14,17 @@ public class Appointment {
     private LocalTime endTime;
     private boolean isCancelled;
     private boolean isTaken;
+    private String doctorName;
 
-    public Appointment (String appointmentID, LocalDate date,
-                         String residentID, String doctorID, String serviceType,
-                         LocalTime startTime, LocalTime endTime) {
-        this.appointmentID = appointmentID;
+    public Appointment(String id, LocalDate date, String residentID, String doctorID, String doctorName, String serviceType, LocalTime startTime, LocalTime endTime) {
+        this.appointmentID = id;
         this.date = date;
-        this.doctorID = doctorID;
         this.residentID = residentID;
+        this.doctorName = doctorName;
+        this.doctorID = doctorID;
         this.serviceType = serviceType;
         this.startTime = startTime;
         this.endTime = endTime;
-        this.isCancelled = false;
-        this.isTaken = false;
     }
 
     public String getStatus() {
@@ -46,6 +44,10 @@ public class Appointment {
 
     public void setDoctorID(String doctorID) {
         this.doctorID = doctorID;
+    }
+
+    public String getDoctorName() {
+        return doctorName;
     }
 
     public void setDate(LocalDate date) {
@@ -111,4 +113,5 @@ public class Appointment {
     public void setIsTaken(boolean taken) {
         isTaken = taken;
     }
+
 }

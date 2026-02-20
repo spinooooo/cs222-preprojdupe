@@ -16,46 +16,46 @@ import java.util.List;
 public class XMLResponseHandler {
 
     public List<Appointment> getResidentAppointments(String xmlResponse) {
-
         List<Appointment> appointments = new ArrayList<>();
 
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = factory.newDocumentBuilder();
-
             InputSource is = new InputSource(new StringReader(xmlResponse));
             Document doc = builder.parse(is);
-
             doc.getDocumentElement().normalize();
 
-            // Get all <appointment> elements
             NodeList appointmentNodes = doc.getElementsByTagName("appointment");
 
             for (int i = 0; i < appointmentNodes.getLength(); i++) {
-
                 Element apptElement = (Element) appointmentNodes.item(i);
 
                 String id = apptElement.getAttribute("id");
                 String doctorId = getTagValue(apptElement, "doctorId");
+
+                // 1. EXTRACT DOCTOR NAME (New tag)
+                String doctorName = getTagValue(apptElement, "doctorName");
+                if (doctorName.isEmpty()) doctorName = "Unknown Doctor";
+
                 String residentId = getTagValue(apptElement, "residentId");
                 String dateStr = getTagValue(apptElement, "date");
                 String startStr = getTagValue(apptElement, "startTime");
                 String endStr = getTagValue(apptElement, "endTime");
                 String purpose = getTagValue(apptElement, "purpose");
                 boolean cancelled = Boolean.parseBoolean(getTagValue(apptElement, "cancelled"));
-                boolean isTaken = Boolean.parseBoolean(getTagValue(apptElement, "isTaken"));
 
-                // Convert strings to LocalDate / LocalTime
                 LocalDate date = LocalDate.parse(dateStr);
                 DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("H:mm");
                 LocalTime startTime = LocalTime.parse(startStr, timeFormatter);
                 LocalTime endTime = LocalTime.parse(endStr, timeFormatter);
 
+                // 2. CALL THE UPDATED 8-PARAMETER CONSTRUCTOR
                 Appointment appointment = new Appointment(
                         id,
                         date,
                         residentId,
                         doctorId,
+                        doctorName, // Pass the name here
                         purpose,
                         startTime,
                         endTime
@@ -64,18 +64,11 @@ public class XMLResponseHandler {
                 if (cancelled) {
                     appointment.setCancelled(true);
                 }
-
-                if (isTaken) {
-                    appointment.setIsTaken(true);
-                }
-
                 appointments.add(appointment);
             }
-
         } catch (Exception e) {
             e.printStackTrace();
         }
-
         return appointments;
     }
 
@@ -121,15 +114,16 @@ public class XMLResponseHandler {
                 Element e = (Element) nodes.item(i);
 
                 String id = e.getAttribute("id");
-                String first = e.getElementsByTagName("firstname").item(0).getTextContent();
-                String last = e.getElementsByTagName("lastname").item(0).getTextContent();
-                String specialization = e.getElementsByTagName("specialization").item(0).getTextContent();
-                String status = e.getElementsByTagName("status").item(0).getTextContent();
 
-                // Combine first and last name
-                String fullName = first + " " + last;
+                // Using a safe approach for inner tags
+                String first = getTagValue(e, "firstname");
+                String last = getTagValue(e, "lastname");
+                String specialization = getTagValue(e, "specialization");
+                String status = getTagValue(e, "status");
 
-                // Return as: [ID, Name, Specialization, Status]
+                String fullName = (first + " " + last).trim();
+                if (fullName.isEmpty()) fullName = "Unknown Doctor";
+
                 list.add(new String[]{id, fullName, specialization, status});
             }
 

@@ -1,10 +1,11 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <records>
     <appointment id="a1f8c9e2-4b7d-11ed-bdc3-0242ac120002">
         <residentId>R-001</residentId>
         <doctorId>D-001</doctorId>
+        <doctorName/>
         <date>2025-02-25</date>
-        <starttime>9:00</starttime>
+        <starttime>09:00</starttime>
         <endtime>10:00</endtime>
         <status>General Checkup</status>
         <cancelled>false</cancelled>
@@ -13,6 +14,7 @@
     <appointment id="a2g9d0f3-5c8e-12fe-cee4-1353bd231113">
         <residentId>R-001</residentId>
         <doctorId>D-002</doctorId>
+        <doctorName/>
         <date>2025-03-01</date>
         <starttime>14:00</starttime>
         <endtime>15:00</endtime>
@@ -23,6 +25,7 @@
     <appointment id="a3h0e1g4-6d9f-13gf-dff5-2464ce342224">
         <residentId>R-002</residentId>
         <doctorId>D-001</doctorId>
+        <doctorName/>
         <date>2025-02-28</date>
         <starttime>10:00</starttime>
         <endtime>11:00</endtime>
@@ -33,6 +36,7 @@
     <appointment id="a4i1f2h5-7e0g-14hg-egg6-3575df453335">
         <residentId>R-002</residentId>
         <doctorId>D-003</doctorId>
+        <doctorName/>
         <date>2025-03-05</date>
         <starttime>11:00</starttime>
         <endtime>12:00</endtime>
@@ -40,6 +44,92 @@
         <cancelled>false</cancelled>
         <isTaken>false</isTaken>
     </appointment>
+    <appointment id="746830d2-4711-4e1d-934d-c2e6fe8eb280">
+        <residentId>r-00003</residentId>
+        <doctorId>N/A</doctorId>
+        <doctorName>Dr. Smith</doctorName>
+        <date>2026-03-09</date>
+        <starttime>09:00</starttime>
+        <endtime>10:00</endtime>
+        <status>General Checkup</status>
+        <cancelled>false</cancelled>
+        <isTaken>true</isTaken>
+    </appointment>
+    <appointment id="405e67ff-02b8-4789-99eb-e0ea235e3ebf">
+        <residentId>r-00003</residentId>
+        <doctorId>N/A</doctorId>
+        <doctorName>Dr. Smith</doctorName>
+        <date>2026-03-09</date>
+        <starttime>09:00</starttime>
+        <endtime>10:00</endtime>
+        <status>General Checkup</status>
+        <cancelled>false</cancelled>
+        <isTaken>true</isTaken>
+    </appointment>
+    <appointment id="f72a81db-e3de-4efe-aa1d-e39df2f1618c">
+        <residentId>r-00003</residentId>
+        <doctorId>N/A</doctorId>
+        <doctorName>Dr. Smith</doctorName>
+        <date>2026-03-09</date>
+        <starttime>09:00</starttime>
+        <endtime>10:00</endtime>
+        <status>General Checkup</status>
+        <cancelled>false</cancelled>
+        <isTaken>true</isTaken>
+    </appointment>
+    <appointment id="998d1db4-af07-42c5-89b5-bed788daa08a">
+        <residentId>r-00003</residentId>
+        <doctorId>N/A</doctorId>
+        <doctorName>Dr. Smith</doctorName>
+        <date>2026-03-09</date>
+        <starttime>09:00</starttime>
+        <endtime>10:00</endtime>
+        <status>General Checkup</status>
+        <cancelled>false</cancelled>
+        <isTaken>true</isTaken>
+    </appointment>
+    <appointment id="cfd55493-a66b-4ee0-91a1-1dfd2ad7aee7">
+        <residentId>r-00003</residentId>
+        <doctorId>N/A</doctorId>
+        <doctorName>Dr. Smith</doctorName>
+        <date>2026-03-09</date>
+        <starttime>09:00</starttime>
+        <endtime>10:00</endtime>
+        <status>General Checkup</status>
+        <cancelled>false</cancelled>
+        <isTaken>true</isTaken>
+    </appointment>
+    <appointment id="258b005f-3e7b-4cbf-a6fd-6cf3962c3443">
+        <residentId>r-00003</residentId>
+        <doctorId>N/A</doctorId>
+        <doctorName>Dr. Smith</doctorName>
+        <date>2026-03-09</date>
+        <starttime>09:00</starttime>
+        <endtime>10:00</endtime>
+        <status>General Checkup</status>
+        <cancelled>false</cancelled>
+        <isTaken>true</isTaken>
+    </appointment>
+    <appointment id="19a5c3f9-2f43-41b6-99b8-fcbbd514304a">
+        <residentId>r-00003</residentId>
+        <doctorId>N/A</doctorId>
+        <doctorName>Dr. Smith</doctorName>
+        <date>2026-03-09</date>
+        <starttime>09:00</starttime>
+        <endtime>10:00</endtime>
+        <status>General Checkup</status>
+        <cancelled>false</cancelled>
+        <isTaken>true</isTaken>
+    </appointment>
+    <appointment id="00fdc053-4ebe-4edd-b310-15603ea70dc7">
+        <residentId>r-00003</residentId>
+        <doctorId>N/A</doctorId>
+        <doctorName>Dr. Smith</doctorName>
+        <date>2026-03-09</date>
+        <starttime>09:00</starttime>
+        <endtime>10:00</endtime>
+        <status>General Checkup</status>
+        <cancelled>false</cancelled>
+        <isTaken>true</isTaken>
+    </appointment>
 </records>
-
-

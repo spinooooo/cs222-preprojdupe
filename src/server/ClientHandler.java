@@ -66,12 +66,13 @@ public class ClientHandler implements Runnable{
                 System.out.println("SERVER SENT: " + resXML);
 
                 out.println(resXML);
+
             }
 
 
 
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            System.out.println("[ClientHandler] Client disconnected: " + e.getMessage());
         }
     }
 
@@ -83,31 +84,36 @@ public class ClientHandler implements Runnable{
             switch (request.getOperation()) {
                 // APPOINTMENT OPERATIONS
                 case "BOOK_APPOINTMENT":
-                    String resId_book = (String) request.getData().get("residentId");
-                    String docName_book = (String) request.getData().get("doctorName"); // Get the name we added
-                    String date_book = (String) request.getData().get("date");
-                    String start_time_book = (String) request.getData().get("startTime");
-                    String end_time_book = (String) request.getData().get("endTime");
-                    String purpose_book = (String) request.getData().get("purpose");
-                    String scheduleId = (String) request.getData().get("scheduleId"); // Get the schedule ID
+                    try {
+                        String resId_book = (String) request.getData().get("residentId");
+                        String docName_book = (String) request.getData().get("doctorName"); // Get the name we added
+                        String date_book = (String) request.getData().get("date");
+                        String start_time_book = (String) request.getData().get("startTime");
+                        String end_time_book = (String) request.getData().get("endTime");
+                        String purpose_book = (String) request.getData().get("purpose");
+                        String scheduleId = (String) request.getData().get("scheduleId"); // Get the schedule ID
 
-                    // We pass the scheduleId to the service so it can mark it as taken
-                    boolean booked = appointmentService.bookAppointment(
-                            resId_book,
-                            docName_book, // Pass the name instead of ID if your service supports it
-                            date_book,
-                            start_time_book,
-                            end_time_book,
-                            purpose_book,
-                            scheduleId    // Pass this to mark as taken
-                    );
+                        // We pass the scheduleId to the service so it can mark it as taken
+                        boolean booked = appointmentService.bookAppointment(
+                                resId_book,
+                                docName_book, // Pass the name instead of ID if your service supports it
+                                date_book,
+                                start_time_book,
+                                end_time_book,
+                                purpose_book,
+                                scheduleId    // Pass this to mark as taken
+                        );
 
-                    String logTime = (start_time_book == null ? "" : start_time_book);
-                    logger.log(resId_book, "BOOK_APPOINTMENT",
-                            "Doctor: " + docName_book + ", Date: " + date_book +
-                                    " | Status: " + (booked ? "SUCCESS" : "FAILED"));
+                        String logTime = (start_time_book == null ? "" : start_time_book);
+                        logger.log(resId_book, "BOOK_APPOINTMENT",
+                                "Doctor: " + docName_book + ", Date: " + date_book +
+                                        " | Status: " + (booked ? "SUCCESS" : "FAILED"));
 
-                    return new Response(booked, booked ? "Booking Successful" : "Slot taken or Error", null);
+                        return new Response(booked, booked ? "Booking Successful" : "Slot taken or Error", null);
+                    }catch (Exception ex) {
+                        ex.printStackTrace();
+                        return new Response(false, "Server Error in BOOK_APPOINTMENT: " + ex.getMessage(), null);
+                    }
 
                 case "CANCEL_APPOINTMENT":
                     String appointId_cancel = (String) request.getData().get("appointmentId");
@@ -355,7 +361,7 @@ public class ClientHandler implements Runnable{
                 // RETRIEVAL OPERATIONS
                 case "GET_DOCTORS":
                     List<Doctor> drs = doctorService.getAllDoctors();
-
+                    System.out.println("SERVER GET_DOCTORS size=" + drs.size());
                     StringBuilder docXml = new StringBuilder();
                     docXml.append("<doctors>");
 
@@ -508,6 +514,42 @@ public class ClientHandler implements Runnable{
 
                     return new Response(false, "Doctor Not Found", null);
 
+                case "UPDATE_DOCTOR_NAME": {
+                    String doctorId = (String) request.getData().get("doctorId");
+                    String firstname = (String) request.getData().get("firstname");
+                    String lastname = (String) request.getData().get("lastname");
+
+                    boolean ok = doctorService.updateDoctorName(doctorId, firstname, lastname);
+
+                    logger.log(doctorId, "UPDATE_DOCTOR_NAME",
+                            "New Name: " + firstname + " " + lastname + " | Status: " + (ok ? "SUCCESS" : "FAILED"));
+
+                    return new Response(ok, ok ? "Doctor name updated" : "Doctor not found", null);
+                }
+
+                case "UPDATE_DOCTOR_SPECIALIZATION": {
+                    String doctorId = (String) request.getData().get("doctorId");
+                    String specialization = (String) request.getData().get("specialization");
+
+                    boolean ok = doctorService.updateDoctorSpecialization(doctorId, specialization);
+
+                    logger.log(doctorId, "UPDATE_DOCTOR_SPECIALIZATION",
+                            "New Specialization: " + specialization + " | Status: " + (ok ? "SUCCESS" : "FAILED"));
+
+                    return new Response(ok, ok ? "Doctor specialization updated" : "Doctor not found", null);
+
+                }
+                case "UPDATE_RESIDENT_NAME": {
+                    String resIdUpdate = (String) request.getData().get("residentId");
+                    String newName = (String) request.getData().get("name");
+
+                    boolean ok = residentService.updateResidentName(resIdUpdate, newName);
+
+                    logger.log(resIdUpdate, "UPDATE_RESIDENT_NAME",
+                            "New Name: " + newName + " | Status: " + (ok ? "SUCCESS" : "FAILED"));
+
+                    return new Response(ok, ok ? "Resident name updated" : "Resident not found", null);
+                }
                 default:
                     return new Response(false, "Unknown Request Action", null);
 

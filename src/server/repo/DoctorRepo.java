@@ -36,4 +36,31 @@ public class DoctorRepo {
         doctors.removeIf(d -> d.getID().equals(id));
         xmlManager.saveDoctors(doctors);
     }
+
+    public boolean updateDoctorName(String id, String firstname, String lastname) {
+        List<Doctor> doctors = getDoctors();
+
+        for (Doctor d : doctors) {
+            if (d.getID().equals(id)) {
+                d.setFirstName(firstname);
+                d.setLastName(lastname);
+                xmlManager.saveDoctors(doctors);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public boolean updateDoctorSpecialization(String id, String specialization) {
+        List<Doctor> doctors = getDoctors();
+
+        for (Doctor d : doctors) {
+            if (d.getID().equals(id)) {
+                d.setSpecialization(specialization);
+                xmlManager.saveDoctors(doctors);
+                return true;
+            }
+        }
+        return false;
+    }
 }

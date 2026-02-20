@@ -26,13 +26,17 @@ public class AdminRepo {
 
     public void save(Admin admin) {
         List<Admin> admins = getAdmins();
+        // This is good: it prevents duplicate entries for the same ID
+        admins.removeIf(a -> a.getAdminID().equals(admin.getAdminID()));
         admins.add(admin);
         xmlManager.saveAdmin(admins);
     }
 
     public void delete(String id) {
         List<Admin> admins = getAdmins();
-        admins.removeIf(a -> a.getAdminID().equals(id));
-        xmlManager.saveAdmin(admins);
+        boolean removed = admins.removeIf(a -> a.getAdminID().equals(id));
+        if (removed) {
+            xmlManager.saveAdmin(admins);
+        }
     }
 }

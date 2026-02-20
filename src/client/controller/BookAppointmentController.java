@@ -28,51 +28,58 @@ public class BookAppointmentController {
         this.frame = frame;
         this.connection = connection;
 
-        appointmentManager = new AppointmentManager();
-        scheduleManager = new ScheduleManager();
-        doctorManager = new DoctorManager(); // 2. INITIALIZE IT HERE
-        xmlRequestHandler = new XMLRequestHandler();
-        xmlResponseHandler = new XMLResponseHandler();
+        this.appointmentManager = new AppointmentManager();
+        this.scheduleManager = new ScheduleManager();
+        this.doctorManager = new DoctorManager();
+        this.doctorManager.loadDoctorsFromXML();
+        this.xmlRequestHandler = new XMLRequestHandler();
+        this.xmlResponseHandler = new XMLResponseHandler();
 
-        // 3. LOAD FROM XML: Make sure we actually have data to show!
-        schedulesList = scheduleManager.loadSchedulesFromXML();
+        // 1. Initial Load of everything
+        this.schedulesList = scheduleManager.loadSchedulesFromXML();
 
-        populateTable();
+        // 2. Initial Filter to match the dropdown (default is usually index 0)
+        String currentDay = frame.getDayDropdownText();
+        if (currentDay != null) {
+            this.schedulesList = scheduleManager.getSchedulesByDay(currentDay);
+        }
+
         initListeners();
+        populateTable();
     }
 
-    // Inside BookAppointmentController.java
+
 
     private void populateTable() {
-        // 1. Get the table model from the view
         DefaultTableModel model = frame.getSchedulesTableModel();
-
-        // 2. Clear existing rows so we don't duplicate data on refresh
         model.setRowCount(0);
 
-        // 3. Load the schedules from the XML (This uses your updated XML loader)
-        // This now includes the Doctor Name we manually added to the XML
-        schedulesList = scheduleManager.loadSchedulesFromXML();
+        if (schedulesList == null || schedulesList.isEmpty()) {
+            System.out.println("No schedules found for the selected day.");
+            return;
+        }
 
-        // 4. Loop through the list and add them to the table
         for (Schedule schedule : schedulesList) {
+
+            String docId = schedule.getDoctorID();
+            String doctorName = doctorManager.findDoctorById(docId)
+                    .map(d -> d.getFirstName() + " " + d.getLastName())
+                    .orElse("(Unknown Doctor: " + docId + ")");
+
             model.addRow(new Object[]{
-                    schedule.getScheduleID(),  // Column 0: Hidden ID
-                    schedule.getDoctorName(),  // Column 1: Doctor's Full Name
-                    schedule.getDate()         // Column 2: The Date
+                    schedule.getScheduleID(),
+                    doctorName,
+                    schedule.getDate()
             });
         }
 
-        // 5. Hide the ID column (Column 0) so the Resident doesn't see "s-19"
-        if (frame.getSchedulesTable().getColumnCount() > 0) {
-            frame.getSchedulesTable().getColumnModel().getColumn(0).setMinWidth(0);
-            frame.getSchedulesTable().getColumnModel().getColumn(0).setMaxWidth(0);
-            frame.getSchedulesTable().getColumnModel().getColumn(0).setWidth(0);
+        // Check if table has columns before hiding
+        JTable table = frame.getSchedulesTable();
+        if (table.getColumnCount() > 0) {
+            table.getColumnModel().getColumn(0).setMinWidth(0);
+            table.getColumnModel().getColumn(0).setMaxWidth(0);
+            table.getColumnModel().getColumn(0).setWidth(0);
         }
-
-        // Optional: Refresh the UI to ensure the table draws correctly
-        frame.getSchedulesTable().revalidate();
-        frame.getSchedulesTable().repaint();
     }
 
     private int computeAvailableSlots(Schedule schedule, LocalTime start) {
@@ -212,53 +219,4 @@ public class BookAppointmentController {
         }
     }
 
-    private void submitBooking() {
-        // 1. Get the selected row from the table
-        int selectedRow = frame.getSchedulesTable().getSelectedRow();
-
-        if (selectedRow == -1) {
-            JOptionPane.showMessageDialog(frame, "Please select a doctor's schedule from the table.");
-            return;
-        }
-
-        // 2. Extraction (using 'frame' instead of 'view')
-        // We pull from the TableModel to ensure we get the data correctly
-        String scheduleId = frame.getSchedulesTableModel().getValueAt(selectedRow, 0).toString();
-        String doctorName = frame.getSchedulesTableModel().getValueAt(selectedRow, 1).toString();
-        String date = frame.getSchedulesTableModel().getValueAt(selectedRow, 2).toString();
-
-        // Matching your frame's dropdown getters
-        String purpose = frame.getPurposeDropdownText();
-        String timeSlot = frame.getTimeslotDropdownText();
-
-        if (purpose.isEmpty() || timeSlot.isEmpty()) {
-            JOptionPane.showMessageDialog(frame, "Please select a purpose and a time slot.");
-            return;
-        }
-
-        // 3. Build the Request using the new method in xmlRequestHandler
-        // We use frame.getResidentID() to identify who is booking
-        String xmlRequest = xmlRequestHandler.buildBookAppointmentRequest(
-                frame.getResidentID(),
-                doctorName,
-                date,
-                timeSlot,
-                purpose,
-                scheduleId
-        );
-
-        // 4. Send to Server via the existing connection
-        // Inside submitBooking()
-        connection.send(xmlRequest);
-        String response = connection.receive();
-
-        // CHANGE THIS LINE: Look for the message sent by ClientHandler
-        if (response != null && response.contains("Booking Successful")) {
-            JOptionPane.showMessageDialog(frame, "Booking Successful!");
-            populateTable();
-        } else {
-            // This will now show the actual reason (e.g., "Slot taken")
-            JOptionPane.showMessageDialog(frame, "Failed: " + response);
-        }
-    }
 }

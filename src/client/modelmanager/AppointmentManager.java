@@ -35,13 +35,14 @@ public class AppointmentManager {
     }
 
     public Appointment createAppointment(LocalDate date, String residentID,
-                                         String doctorID, String serviceType, LocalTime start, LocalTime end) {
+                                         String doctorID, String doctorName, String serviceType, LocalTime start, LocalTime end) {
         String appointmentID = generateAppointmentID();
         return new Appointment(
                 appointmentID,
                 date,
                 residentID,
                 doctorID,
+                doctorName, // Pass doctorName here
                 serviceType,
                 start,
                 end
@@ -113,7 +114,7 @@ public class AppointmentManager {
             String serviceType = purposeObj == null ? "" : String.valueOf(purposeObj);
 
             // Build the appointment using the correct constructor parameter order
-            Appointment appt = new Appointment(id, date, residentID, doctorID, serviceType, startTime, endTime);
+            Appointment appt = new Appointment(id, date, residentID, doctorID, doctorID, serviceType, startTime, endTime);
 
             // Add appointment (existing addAppointment handles duplicate id check)
             this.addAppointment(appt);

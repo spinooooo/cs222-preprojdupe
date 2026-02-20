@@ -2,6 +2,7 @@ package client.modelmanager;
 
 import model.Doctor;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -35,31 +36,42 @@ public class DoctorManager {
 
     public void loadDoctorsFromXML() {
         try {
-            java.io.File file = new java.io.File("res/resUsers.xml");
+            java.io.File file = new java.io.File("res/docUsers.xml");
+
             javax.xml.parsers.DocumentBuilderFactory dbf = javax.xml.parsers.DocumentBuilderFactory.newInstance();
             org.w3c.dom.Document doc = dbf.newDocumentBuilder().parse(file);
+            doc.getDocumentElement().normalize();
 
-            // Ensure you are targeting the correct tag in your XML
             org.w3c.dom.NodeList nodes = doc.getElementsByTagName("doctor");
-
             this.doctors.clear();
 
             for (int i = 0; i < nodes.getLength(); i++) {
                 org.w3c.dom.Element el = (org.w3c.dom.Element) nodes.item(i);
 
-                // Extract values based on your XML structure
-                String id = el.getElementsByTagName("id").item(0).getTextContent();
-                String firstName = el.getElementsByTagName("firstName").item(0).getTextContent();
-                String lastName = el.getElementsByTagName("lastName").item(0).getTextContent();
-                String specialization = el.getElementsByTagName("specialization").item(0).getTextContent();
-                String status = el.getElementsByTagName("status").item(0).getTextContent();
+                String id = el.getAttribute("id"); // attribute
+                String firstName = getSafeText(el, "firstname", "");
+                String lastName  = getSafeText(el, "lastname", "");
+                String specialization = getSafeText(el, "specialization", "");
+                String status = getSafeText(el, "status", "ACTIVE");
+                String password = getSafeText(el, "password", "");
 
-                // MATCH THE CONSTRUCTOR: (fN, lN, ID, spe, status)
-                this.doctors.add(new Doctor(firstName, lastName, id, specialization, status));
+                Doctor d = new Doctor(firstName, lastName, id, specialization, status);
+                d.setPassword(password);
+
+                doctors.add(d);
             }
+
         } catch (Exception e) {
             System.out.println("Error loading doctors: " + e.getMessage());
+            e.printStackTrace();
         }
+    }
+
+    private String getSafeText(org.w3c.dom.Element el, String tag, String def) {
+        org.w3c.dom.NodeList nl = el.getElementsByTagName(tag);
+        if (nl.getLength() == 0) return def;
+        String t = nl.item(0).getTextContent();
+        return (t == null || t.trim().isEmpty()) ? def : t.trim();
     }
 
 

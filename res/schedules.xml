@@ -1,10 +1,75 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <records>
+        
     <schedule id="s-1">
-        <date>2026-03-09</date>
-        <doctorId>d-2</doctorId>
-        <day>Monday</day>
-        <taken>false</taken>
+                
+        <doctorId>d-1</doctorId>
+                
+        <doctorName/>
+                
+        <date>2026-01-01</date>
+                
         <appointments/>
+            
     </schedule>
+        
+    <schedule id="s-2">
+                
+        <doctorId>d-1</doctorId>
+                
+        <doctorName/>
+                
+        <date>2026-01-02</date>
+                
+        <appointments/>
+            
+    </schedule>
+        
+    <schedule id="s-3">
+                
+        <doctorId>d-1</doctorId>
+                
+        <doctorName/>
+                
+        <date>2026-01-05</date>
+                
+        <appointments>
+            <appointment id="A-1771615819217">
+                <residentId>r-00001</residentId>
+                <doctorName>Charles M Leclerc</doctorName>
+                <date>2026-01-05</date>
+                <startTime>9:00</startTime>
+                <endTime>10:00</endTime>
+                <purpose>General Checkup</purpose>
+                <cancelled>false</cancelled>
+            </appointment>
+        </appointments>
+            
+        <taken>true</taken>
+    </schedule>
+        
+    <schedule id="s-4">
+                
+        <doctorId>d-1</doctorId>
+                
+        <doctorName/>
+                
+        <date>2026-01-06</date>
+                
+        <appointments/>
+            
+    </schedule>
+        
+    <schedule id="s-5">
+                
+        <doctorId>d-1</doctorId>
+                
+        <doctorName/>
+                
+        <date>2026-01-07</date>
+                
+        <appointments/>
+            
+    </schedule>
+    
 </records>

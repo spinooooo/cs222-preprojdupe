@@ -56,6 +56,12 @@ public class MainFrameDoctor extends JFrame {
     private JPanel appointmentDateContainer;
     private JPanel appointmentListContainer;
     private JPanel listsContainers;
+    private JLabel welcomeMsg;
+    private JTextPane infoDoc;
+    private JLabel docInfo;
+    private JButton editName;
+    private JButton editSpecialization;
+    private JTextPane details;
 
     public MainFrameDoctor() {
         super();
@@ -192,7 +198,24 @@ public class MainFrameDoctor extends JFrame {
     public JTabbedPane getScheduleTabs() {
         return tabbedPane2; // create/edit tabs
     }
+    public JLabel getWelcomeMsg() {
+        return welcomeMsg;
+    }
 
+    public JTextPane getDetails() {
+        return details;
+    }
+
+    public JTextPane getInfoDoc() {
+        return infoDoc;
+    }
+    public JButton getEditName() {
+        return editName;
+    }
+
+    public JButton getEditSpecialization() {
+        return editSpecialization;
+    }
 }
 
 

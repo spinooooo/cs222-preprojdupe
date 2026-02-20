@@ -26,6 +26,10 @@ public class MainFrameClient extends JFrame {
     private JTable schedulesTable;
     private JButton submitBookingButton;
     private JButton logoutButton;
+    private JPanel homPanel;
+    private JLabel resInfo;
+    private JTextPane infoRes;
+    private JButton editName;
 
     public MainFrameClient(String residentID) {
         super();
@@ -96,15 +100,19 @@ public class MainFrameClient extends JFrame {
         };
 
         // 2. Headers for the "Book Appointment" tab (removing the 5)
-        String[] columnsSchedulesTable = {"ID", "Doctor Name", "Date"};
-
-        // Initialize the Show Appointments Model
         appointmentsTableModel = new DefaultTableModel(columnsAppointmentsTable, 0) {
             @Override
-            public boolean isCellEditable(int row, int column) { return false; }
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
         };
+        appointmentsTable.setModel(appointmentsTableModel);
 
-        // Initialize the Booking Schedules Model
+        // This array defines your headers.
+        // We added "Seats" back so people can see the available spots.
+        // Match the controller: exactly 3 headers
+        String[] columnsSchedulesTable = {"ID", "Doctor Name", "Date"};
+
         schedulesTableModel = new DefaultTableModel(columnsSchedulesTable, 0) {
             @Override
             public boolean isCellEditable(int row, int column) { return false; }
@@ -262,5 +270,12 @@ public class MainFrameClient extends JFrame {
 
     public JButton getLogoutButton() {
         return logoutButton;
+    }
+    public JTextPane getInfoRes() {
+        return infoRes;
+    }
+
+    public JButton getEditName() {
+        return editName;
     }
 }

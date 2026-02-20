@@ -128,7 +128,7 @@ public class XMLRequestHandler {
             StringWriter writer = new StringWriter();
             transformer.transform(new DOMSource(doc), new StreamResult(writer));
 
-            return writer.toString();
+            return writer.toString().replaceAll("[\\r\\n]+", "");
         } catch (Exception e) {
             e.printStackTrace();
             return null;
@@ -206,7 +206,7 @@ public class XMLRequestHandler {
             StringWriter writer = new StringWriter();
             transformer.transform(new DOMSource(doc), new StreamResult(writer));
 
-            return writer.toString();
+            return writer.toString().replaceAll("[\\r\\n]+", "");
         } catch (Exception e) {
             e.printStackTrace();
             return null;
@@ -241,7 +241,7 @@ public class XMLRequestHandler {
             StringWriter writer = new StringWriter();
             transformer.transform(new DOMSource(doc), new StreamResult(writer));
 
-            return writer.toString();
+            return writer.toString().replaceAll("[\\r\\n]+", "");
         } catch (Exception e) {
             e.printStackTrace();
             return null;
@@ -397,6 +397,31 @@ public class XMLRequestHandler {
         }
     }
 
+    public String buildUpdateResidentNameRequest(String residentId, String fullName) {
+        try {
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "UPDATE_RESIDENT_NAME");
+            doc.appendChild(root);
+
+            addNode(doc, root, "residentId", residentId);
+            addNode(doc, root, "name", fullName);
+
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString().replaceAll("[\\r\\n]+", "");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
     /*
     Sample Output:
     <request type="GET_RESIDENTS"/>
@@ -456,6 +481,57 @@ public class XMLRequestHandler {
             transformer.transform(new DOMSource(doc), new StreamResult(writer));
             return writer.toString();
 
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public String buildUpdateDoctorNameRequest(String doctorId, String firstname, String lastname) {
+        try {
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "UPDATE_DOCTOR_NAME");
+            doc.appendChild(root);
+
+            addNode(doc, root, "doctorId", doctorId);
+            addNode(doc, root, "firstname", firstname);
+            addNode(doc, root, "lastname", lastname);
+
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString().replaceAll("[\\r\\n]+", "");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
+    public String buildUpdateDoctorSpecializationRequest(String doctorId, String specialization) {
+        try {
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "UPDATE_DOCTOR_SPECIALIZATION");
+            doc.appendChild(root);
+
+            addNode(doc, root, "doctorId", doctorId);
+            addNode(doc, root, "specialization", specialization);
+
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString().replaceAll("[\\r\\n]+", "");
         } catch (Exception e) {
             e.printStackTrace();
             return null;
