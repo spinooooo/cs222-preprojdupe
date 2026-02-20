@@ -477,23 +477,45 @@ public class XMLDataProcessingHandler {
 
         NodeList nodes = doc.getElementsByTagName("appointment");
 
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("H:mm");
+
         for(int i=0;i<nodes.getLength();i++){
 
             Element e = (Element) nodes.item(i);
-            /**
-            list.add(new Appointment(
-                    e.getAttribute("id"),
-                    e.getElementsByTagName("residentID")
-                            .item(0).getTextContent(),
-                    e.getElementsByTagName("doctorID")
-                            .item(0).getTextContent(),
-                    e.getElementsByTagName("date")
-                            .item(0).getTextContent(),
-                    e.getElementsByTagName("time")
-                            .item(0).getTextContent(),
-                    e.getElementsByTagName("status")
-                            .item(0).getTextContent()
-            ));**/
+            try {
+                String id = e.getAttribute("id");
+                String residentID = getText(e, "residentId");
+                String doctorID = getText(e, "doctorId");
+                String dateStr = getText(e, "date");
+                String startTimeStr = getText(e, "starttime");
+                String endTimeStr = getText(e, "endtime");
+                String serviceType = getText(e, "status");
+
+                LocalDate date = LocalDate.parse(dateStr, dateFormatter);
+                LocalTime startTime = LocalTime.parse(startTimeStr, timeFormatter);
+                LocalTime endTime = LocalTime.parse(endTimeStr, timeFormatter);
+
+                // Correct constructor: id, date, residentID, doctorID, serviceType, startTime, endTime
+                Appointment appt = new Appointment(id, date, residentID, doctorID, serviceType, startTime, endTime);
+
+                // Load cancelled status if present
+                String cancelledStr = getText(e, "cancelled");
+                if ("true".equalsIgnoreCase(cancelledStr)) {
+                    appt.setCancelled(true);
+                }
+
+                // Load isTaken status if present
+                String isTakenStr = getText(e, "isTaken");
+                if ("true".equalsIgnoreCase(isTakenStr)) {
+                    appt.setIsTaken(true);
+                }
+
+                list.add(appt);
+            } catch (Exception ex) {
+                System.err.println("[XML] Error loading appointment: " + ex.getMessage());
+                ex.printStackTrace();
+            }
         }
 
         return list;
@@ -516,7 +538,9 @@ public class XMLDataProcessingHandler {
                     {"date", String.valueOf(a.getDate())},
                     {"starttime", String.valueOf(a.getStartTime())},
                     {"endtime", String.valueOf(a.getEndTime())},
-                    {"status", a.getStatus()}
+                    {"status", a.getServiceType()},
+                    {"cancelled", String.valueOf(a.isCancelled())},
+                    {"isTaken", String.valueOf(a.isTaken())}
             };
 
             for(String[] f : fields){

@@ -102,7 +102,7 @@ public class XMLRequestHandler {
 
     /*
     <request type="GET_RES_APPOINTMENTS">
-        <residentID>R1234</residentID>
+        <residentId>R1234</residentId>
     </request>
      */
     public String buildGetResidentAppointmentsRequest(String residentID) {
@@ -115,7 +115,7 @@ public class XMLRequestHandler {
             root.setAttribute("type", "GET_RES_APPOINTMENTS");
             doc.appendChild(root);
 
-            addNode(doc, root, "residentID", residentID);
+            addNode(doc, root, "residentId", residentID);
 
             TransformerFactory transformerFactory = TransformerFactory.newInstance();
             Transformer transformer = transformerFactory.newTransformer();
@@ -180,7 +180,7 @@ public class XMLRequestHandler {
 
     /*
     <request type="CANCEL_APPOINTMENT">
-        <appointmentID>A-1234</appointmentID>
+        <appointmentId>A-1234</appointmentId>
     </request>
      */
     public String buildCancelAppointmentRequest(String appointmentID) {
@@ -193,7 +193,7 @@ public class XMLRequestHandler {
             root.setAttribute("type", "CANCEL_APPOINTMENT");
             doc.appendChild(root);
 
-            addNode(doc, root, "appointmentID", appointmentID);
+            addNode(doc, root, "appointmentId", appointmentID);
 
             TransformerFactory transformerFactory = TransformerFactory.newInstance();
             Transformer transformer = transformerFactory.newTransformer();
@@ -215,7 +215,7 @@ public class XMLRequestHandler {
 
     /*
     <request type="REMOVE_APPOINTMENT">
-        <appointmentID>A-1234</appointmentID>
+        <appointmentId>A-1234</appointmentId>
     </request>
      */
     public String buildRemoveAppointmentRequest(String appointmentID) {
@@ -228,7 +228,7 @@ public class XMLRequestHandler {
             root.setAttribute("type", "REMOVE_APPOINTMENT");
             doc.appendChild(root);
 
-            addNode(doc, root, "appointmentID", appointmentID);
+            addNode(doc, root, "appointmentId", appointmentID);
 
             TransformerFactory transformerFactory = TransformerFactory.newInstance();
             Transformer transformer = transformerFactory.newTransformer();

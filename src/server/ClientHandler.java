@@ -142,6 +142,7 @@ public class ClientHandler implements Runnable{
                                 .append(a.getAppointmentID())
                                 .append("\">");
 
+                        xmlData.append("<residentId>").append(a.getResidentID()).append("</residentId>");
                         xmlData.append("<doctorId>").append(a.getDoctorID()).append("</doctorId>");
                         xmlData.append("<date>").append(a.getDate()).append("</date>");
                         xmlData.append("<startTime>").append(a.getStartTime()).append("</startTime>");
