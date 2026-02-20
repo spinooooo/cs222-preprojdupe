@@ -7,6 +7,7 @@ public class Doctor {
     private String specialization;
     private Schedule schedule;
     private String status;
+    private String password;
 
     public Doctor () {
         this.firstName = "";
@@ -14,6 +15,7 @@ public class Doctor {
         this.ID = "";
         this.specialization = "";
         this.status = "";
+        this.password = "";
     }
 
     public Doctor (String fN, String lN, String ID, String spe,String status) {
@@ -22,6 +24,7 @@ public class Doctor {
         this.ID = ID;
         this.specialization = spe;
         this.status = "";
+        this.password = "";
     }
 
     public String getID() {
@@ -44,6 +47,10 @@ public class Doctor {
         return status;
     }
 
+    public String getPassword() {
+        return password;
+    }
+
     public void setFirstName(String firstName) {
         this.firstName = firstName;
     }
@@ -62,6 +69,10 @@ public class Doctor {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public String toString() {

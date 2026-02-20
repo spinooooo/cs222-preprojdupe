@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<records>
+    <admin id="a-1">
+        <firstname>Admin</firstname>
+        <lastname>User</lastname>
+        <password>admin123</password>
+    </admin>
+</records>

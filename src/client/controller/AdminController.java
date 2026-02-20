@@ -7,6 +7,10 @@ import client.modelmanager.XMLResponseHandler;
 import client.view.Admin.EditAccountsDoctor;
 import client.view.Admin.EditAccountsResidents;
 import client.view.Admin.MainFrameAdmin;
+import client.modelmanager.XMLRequestHandler;
+import client.view.LoginForm;
+import client.controller.LoginController;
+
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
@@ -19,49 +23,35 @@ public class AdminController {
     private XMLRequestHandler xmlHandler;
     private XMLResponseHandler xmlResponseHandler;
 
-    public AdminController(MainFrameAdmin view,
-                           ClientConnection connection, AdminManager adminManager) {
-
+    public AdminController(MainFrameAdmin view, ClientConnection connection, AdminManager adminManager) {
         this.view = view;
         this.connection = connection;
         this.adminManager = adminManager;
         this.xmlHandler = new XMLRequestHandler();
         this.xmlResponseHandler = new XMLResponseHandler();
 
-        view.deleteDr.addActionListener(e -> {
-            int row = view.getDoctorsList().getSelectedRow();
-            if (row != -1) {
-                String id = view.getDoctorsList().getValueAt(row, 0).toString();
-                handleDeleteRequest("Doctor", id);
-            }
-        });
-
-        view.deleteRes.addActionListener(e -> {
-            int row = view.getResList().getSelectedRow();
-            if (row != -1) {
-                String id = view.getResList().getValueAt(row, 0).toString();
-                handleDeleteRequest("Resident", id);
-            }
-        });
-
-        view.editDoctor.addActionListener(e -> {
-
-            EditAccountsDoctor editView = new EditAccountsDoctor();
-
-            setupEditDoctorWindow(editView);
-        });
-
-
-        view.editRes.addActionListener(e -> {
-
-            EditAccountsResidents resView = new EditAccountsResidents();
-
-            setupEditResidentWindow(resView);
-        });
+        // connect once
+        if (!connection.connect()) {
+            JOptionPane.showMessageDialog(view, "Unable to connect to server.");
+            return;
+        }
 
         loadDoctors();
         loadResidents();
         updateTotalUsers();
+
+        // disconnect when window closes
+        view.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosing(java.awt.event.WindowEvent e) {
+                connection.disconnect();
+            }
+        });
+
+        view.getEditDoctor().addActionListener(e -> openEditDoctorsWindow());
+        view.getEditRes().addActionListener(e -> openEditResidentsWindow());
+        view.getLogoutbtn().addActionListener(e -> logout());
+
     }
 
     private void loadDoctors() {
@@ -113,47 +103,45 @@ public class AdminController {
     // helper to centralize connection lifecycle
     private String sendRequest(String request) {
         try {
-            if (!connection.connect()) return null;
             connection.send(request);
             return connection.receive();
         } catch (Exception e) {
             e.printStackTrace();
             return null;
-        } finally {
-            connection.disconnect();
         }
     }
 
-    // Doctor operations
-    public boolean createDoctor(String[] doctorData) {
-        try {
-            String request = xmlHandler.buildDoctorCreateRequest(doctorData);
-            String response = sendRequest(request);
-            if (response != null && xmlResponseHandler.isSuccess(response)) {
-                loadDoctors();
-                updateTotalUsers();
-                return true;
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return false;
+    private ClientConnection newPopupConnection() {
+        return new ClientConnection(connection.getHostIP(), connection.getPort());
     }
 
-    public boolean updateDoctor(String[] doctorData) {
-        try {
-            String request = xmlHandler.buildDoctorUpdateRequest(doctorData);
-            String response = sendRequest(request);
-            if (response != null && xmlResponseHandler.isSuccess(response)) {
-                loadDoctors();
-                updateTotalUsers();
-                return true;
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return false;
+    private void openEditDoctorsWindow() {
+        EditAccountsDoctor editView = new EditAccountsDoctor();
+
+        // Use a separate connection so popup disconnect won't affect main admin window
+        ClientConnection popupConn = newPopupConnection();
+
+        new EditAccountsDoctorController(
+                editView,
+                popupConn,
+                xmlHandler,
+                xmlResponseHandler
+        );
     }
+
+    private void openEditResidentsWindow() {
+        EditAccountsResidents editView = new EditAccountsResidents();
+
+        ClientConnection popupConn = newPopupConnection();
+
+        new EditAccountsResidentController(
+                editView,
+                popupConn,
+                xmlHandler,
+                xmlResponseHandler
+        );
+    }
+
 
     public boolean deleteDoctor(String doctorId) {
         try {
@@ -400,4 +388,40 @@ public class AdminController {
             e.printStackTrace();
         }
     }
+
+    private void logout() {
+        int confirm = JOptionPane.showConfirmDialog(
+                view,
+                "Are you sure you want to logout?",
+                "Logout",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirm != JOptionPane.YES_OPTION) return;
+
+        // 1) disconnect current connection
+        try {
+            connection.disconnect();
+        } catch (Exception ignored) {}
+
+        // 2) close admin window
+        view.dispose();
+
+        // 3) open login again (with fresh connection/controller)
+        SwingUtilities.invokeLater(() -> {
+            LoginForm loginView = new LoginForm();
+
+            ClientConnection loginConn =
+                    new ClientConnection(connection.getHostIP(), connection.getPort());
+
+            XMLRequestHandler loginXmlHandler = new XMLRequestHandler();
+
+            new LoginController(loginView, loginConn, loginXmlHandler);
+
+            loginView.pack();
+            loginView.setLocationRelativeTo(null);
+            loginView.setVisible(true);
+        });
+    }
+
 }

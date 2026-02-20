@@ -2,6 +2,7 @@ package client.view.MainFrameDoctor;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import java.awt.*;
 import java.time.YearMonth;
 
 public class MainFrameDoctor extends JFrame {
@@ -12,6 +13,7 @@ public class MainFrameDoctor extends JFrame {
 
     //Home Panel
     private JPanel homePanel;
+    private JButton logoutButton;
 
     //Schedule Components
     private JPanel schedulePanel;
@@ -61,9 +63,10 @@ public class MainFrameDoctor extends JFrame {
         setTitle("Doctor Management System");
         setContentPane(mainPanel);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setMinimumSize(new Dimension(800, 600));
         setSize(800,600);
         setLocationRelativeTo(null);
-
+        pack();
         tabbedPane1.setSelectedIndex(1);
         tabbedPane2.setSelectedIndex(0);
 
@@ -74,6 +77,12 @@ public class MainFrameDoctor extends JFrame {
                 Object.class,
                 new AvailabilityCellMarker()
         );
+
+        // Initialize logout button if not created by the form designer
+        if (logoutButton == null) {
+            logoutButton = new JButton("Logout");
+            homePanel.add(logoutButton, BorderLayout.SOUTH);
+        }
 
         setVisible(true);
     }
@@ -175,6 +184,9 @@ public class MainFrameDoctor extends JFrame {
         return editCancelBtn;
     }
 
+    public JButton getLogoutButton() {
+        return logoutButton;
+    }
 
     public static void main(String[] args) {
         SwingUtilities.invokeLater(MainFrameDoctor::new);

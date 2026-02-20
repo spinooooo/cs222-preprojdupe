@@ -4,17 +4,20 @@ public class Admin {
     private String adminID;
     private String firstName;
     private String lastName;
+    private String password;
 
     public Admin () {
         this.adminID = "";
         this.lastName = "";
         this.firstName = "";
+        this.password = "";
     }
 
-    public Admin (String adminID, String firstName, String lastName) {
+    public Admin (String adminID, String firstName, String lastName, String password) {
         this.adminID = adminID;
         this.firstName = firstName;
         this.lastName = lastName;
+        this.password = password;
     }
 
     public String getFirstName() {
@@ -29,6 +32,10 @@ public class Admin {
         return lastName;
     }
 
+    public String getPassword() {
+        return password;
+    }
+
     public void setLastName(String lastName) {
         this.lastName = lastName;
     }
@@ -39,5 +46,9 @@ public class Admin {
 
     public void setAdminID(String adminID) {
         this.adminID = adminID;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 }

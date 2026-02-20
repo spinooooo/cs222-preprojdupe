@@ -9,6 +9,7 @@ import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.StringReader;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,8 +46,9 @@ public class XMLResponseHandler {
 
                 // Convert strings to LocalDate / LocalTime
                 LocalDate date = LocalDate.parse(dateStr); // format: YYYY-MM-DD
-                LocalTime startTime = LocalTime.parse(startStr); // format: HH:MM
-                LocalTime endTime = LocalTime.parse(endStr);     // format: HH:MM
+                DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("H:mm");
+                LocalTime startTime = LocalTime.parse(startStr, timeFormatter); // format: H:MM
+                LocalTime endTime = LocalTime.parse(endStr, timeFormatter);     // format: H:MM
 
                 Appointment appointment = new Appointment(
                         id,
@@ -110,13 +112,78 @@ public class XMLResponseHandler {
         }
     }
 
-    // New: parse list of <resident> elements into List<String[]>
-    public List<String[]> getResidents(String xmlResponse) {
+    // parse list of <resident> elements into List<String[]>
+    public List<String[]> getResidents(String xml) {
+        List<String[]> list = new ArrayList<>();
+
         try {
-            return parseElementList(xmlResponse, "resident");
+            Document doc = DocumentBuilderFactory.newInstance()
+                    .newDocumentBuilder()
+                    .parse(new InputSource(new StringReader(xml)));
+
+            NodeList nodes = doc.getElementsByTagName("resident");
+
+            for (int i = 0; i < nodes.getLength(); i++) {
+                Element e = (Element) nodes.item(i);
+
+                String id = e.getAttribute("id");
+                String first = e.getElementsByTagName("firstname").item(0).getTextContent();
+                String last = e.getElementsByTagName("lastname").item(0).getTextContent();
+                String status = e.getElementsByTagName("status").item(0).getTextContent();
+
+                list.add(new String[]{
+                        id,
+                        first + " " + last,
+                        status
+                });
+            }
+
         } catch (Exception e) {
             e.printStackTrace();
-            return new ArrayList<>();
+        }
+
+        return list;
+    }
+
+    //parse <residentId>R-0001</residentId> if server returns it
+    public String getResidentId(String xmlResponse) {
+        try {
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Document doc = builder.parse(new InputSource(new StringReader(xmlResponse)));
+            doc.getDocumentElement().normalize();
+            NodeList nl = doc.getElementsByTagName("residentId");
+            if (nl.getLength() == 0) return null;
+            return nl.item(0).getTextContent();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    //parse <message>...</message> if present
+    public String getMessage(String xmlResponse) {
+        try {
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Document doc = builder.parse(new InputSource(new StringReader(xmlResponse)));
+            doc.getDocumentElement().normalize();
+            NodeList nl = doc.getElementsByTagName("message");
+            if (nl.getLength() == 0) return null;
+            return nl.item(0).getTextContent();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    //
+    public String getGeneratedPassword(String xmlResponse) {
+        try {
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Document doc = builder.parse(new InputSource(new StringReader(xmlResponse)));
+            doc.getDocumentElement().normalize();
+            NodeList nl = doc.getElementsByTagName("generatedPassword");
+            if (nl.getLength() == 0) return null;
+            return nl.item(0).getTextContent().trim();
+        } catch (Exception e) {
+            return null;
         }
     }
 

@@ -26,7 +26,20 @@ public class RegisterForm extends JFrame {
         setTitle("Resident Registration");
         setContentPane(panel1);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+
+        pack();
+        setLocationRelativeTo(null);
+        setVisible(true);
+
+        // OPTIONAL but very useful for debugging .form property issues:
+        textField1.setEnabled(true); textField1.setEditable(true); textField1.setFocusable(true);
+        textField2.setEnabled(true); textField2.setEditable(true); textField2.setFocusable(true);
+        textField3.setEnabled(true); textField3.setEditable(true); textField3.setFocusable(true);
+        textField4.setEnabled(true); textField4.setEditable(true); textField4.setFocusable(true);
+        textField5.setEnabled(true); textField5.setEditable(true); textField5.setFocusable(true);
+        textField6.setEnabled(true); textField6.setEditable(true); textField6.setFocusable(true);
     }
+
 
     public JButton getSubmitRegistrationButton() { return submitRegistrationButton; }
     public JButton getLoginButton() { return loginButton; }

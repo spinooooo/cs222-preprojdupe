@@ -8,9 +8,10 @@ import java.util.Optional;
 public class AdminRepo {
     private XMLDataProcessingHandler xmlManager;
 
-    public void AdminRepo() {
+    public AdminRepo() {
         this.xmlManager = new XMLDataProcessingHandler();
     }
+
 
     public List<Admin> getAdmins() {
         return xmlManager.loadAdmins();

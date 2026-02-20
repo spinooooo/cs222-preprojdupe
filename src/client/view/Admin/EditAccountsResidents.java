@@ -14,6 +14,8 @@ public class EditAccountsResidents extends JFrame {
     private JButton makeActiveBtn;
     private JButton makeInactiveBtn;
     private JButton goBackBtn;
+    private JButton makeDr;
+    private JButton makeAdmin;
 
     public EditAccountsResidents() {
         super();
@@ -33,9 +35,11 @@ public class EditAccountsResidents extends JFrame {
         residentsListTable.setModel(new DefaultTableModel(
                 new Object[]{"Resident ID", "Name", "Status"}, 0
         ));
+
         residentsListTable.getTableHeader().setReorderingAllowed(false);
         residentsListTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
     }
+
 
     // ===== Getters (for controller) =====
     public JTable getResidentsTable() {

@@ -14,7 +14,7 @@ public class AdminService {
     /**
      * Adds a new admin by splitting the name and generating a server ID.
      */
-    public Admin addAdmin(String fullName) {
+    public Admin addAdmin(String fullName,String password) {
 
         String adminId = "a-" + (repository.getAdmins().size() + 1);
 
@@ -24,7 +24,7 @@ public class AdminService {
         String lastName = (nameParts.length > 1) ? nameParts[1] : "";
 
 
-        Admin admin = new Admin(adminId, firstName, lastName);
+        Admin admin = new Admin(adminId, firstName, lastName, password);
 
 
         repository.save(admin);

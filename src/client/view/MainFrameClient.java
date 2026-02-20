@@ -25,6 +25,7 @@ public class MainFrameClient extends JFrame {
     private JComboBox timeslotDropdown;
     private JTable schedulesTable;
     private JButton submitBookingButton;
+    private JButton logoutButton;
 
     public MainFrameClient(String residentID) {
         super();
@@ -40,6 +41,16 @@ public class MainFrameClient extends JFrame {
         setupMutuallyExclusiveStatusCheckBoxes();
 
         setContentPane(mainPanel);
+
+        // Initialize logout button if not created by form designer
+        if (logoutButton == null) {
+            logoutButton = new JButton("Logout");
+            // Add to a panel if mainPanel has a layout that supports it
+            if (mainPanel.getLayout() instanceof java.awt.BorderLayout) {
+                mainPanel.add(logoutButton, java.awt.BorderLayout.SOUTH);
+            }
+        }
+
         setVisible(true);
     }
 
@@ -246,5 +257,7 @@ public class MainFrameClient extends JFrame {
         return cancelledAppointmentsCheckBox.isSelected();
     }
 
-
+    public JButton getLogoutButton() {
+        return logoutButton;
+    }
 }

@@ -1,0 +1,6 @@
+[2026-Feb-19 22:42:16] USER: SYSTEM | OPERATION REGISTER_ACCOUNT | DATA New resident registered: Jireh A Santos
+[2026-Feb-19 22:43:38] USER: d-0001 | OPERATION LOGIN_DOCTOR | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-19 22:44:33] USER: r-1 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-19 23:04:07] USER: a-1 | OPERATION LOGIN_ADMIN | DATA Status: SUCCESS
+[2026-Feb-19 23:04:20] USER: a-1 | OPERATION LOGIN_ADMIN | DATA Status: SUCCESS
+[2026-Feb-19 23:21:11] USER: a-1 | OPERATION LOGIN_ADMIN | DATA Status: SUCCESS

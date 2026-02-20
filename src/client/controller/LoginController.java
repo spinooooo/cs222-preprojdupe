@@ -1,12 +1,16 @@
 package client.controller;
 
 import client.connection.ClientConnection;
+import client.modelmanager.AdminManager;
+import client.modelmanager.DoctorManager;
+import client.modelmanager.ScheduleManager;
 import client.modelmanager.XMLRequestHandler;
 import client.view.LoginForm;
 import client.view.MainFrameClient;
 import client.view.Admin.MainFrameAdmin;
 import client.view.MainFrameDoctor.MainFrameDoctor;
 import client.view.RegisterForm;
+import model.Admin;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 
@@ -93,24 +97,61 @@ public class LoginController {
             boolean success = parseSuccess(responseXml);
             String message = parseMessage(responseXml);
 
-            if (success) {
-                JOptionPane.showMessageDialog(null,
-                        message != null ? message : "Login Successful",
-                        "Success",
-                        JOptionPane.INFORMATION_MESSAGE);
-
-                // OPEN CORRECT MAIN FRAME
-                switch (requestType) {
-                    case "LOGIN_DOCTOR" -> new MainFrameDoctor();
-                    case "LOGIN_ADMIN" -> new MainFrameAdmin();
-                    case "LOGIN_RESIDENT" -> new MainFrameClient(id); // <-- residentID required
-                }
-
-                view.dispose(); // close login window
-
-            } else {
+            if (!success) {
                 JOptionPane.showMessageDialog(null,
                         message != null ? message : "Login Failed",
+                        "Error",
+                        JOptionPane.INFORMATION_MESSAGE);
+                connection.disconnect();
+                return;
+            }
+
+            // Success - show message and proceed
+            JOptionPane.showMessageDialog(null,
+                    message != null ? message : "Login Successful",
+                    "Success",
+                    JOptionPane.INFORMATION_MESSAGE);
+
+            view.dispose(); // close login window
+
+            // OPEN CORRECT MAIN FRAME
+            try {
+                switch (requestType) {
+                    case "LOGIN_DOCTOR" -> {
+                        MainFrameDoctor doctorView = new MainFrameDoctor();
+                        doctorView.pack();
+                        doctorView.setLocationRelativeTo(null);
+                        doctorView.setVisible(true);
+
+                        new DoctorsScheduleController(
+                                doctorView,
+                                new ScheduleManager(),
+                                connection,
+                                xmlHandler,
+                                id
+                        );
+                    }
+                    case "LOGIN_ADMIN" -> {
+                        MainFrameAdmin adminView = new MainFrameAdmin();
+                        adminView.pack();
+                        adminView.setLocationRelativeTo(null);
+                        adminView.setVisible(true);
+
+                        new AdminController(adminView, connection, new AdminManager());
+                    }
+                    case "LOGIN_RESIDENT" -> {
+                        MainFrameClient resView = new MainFrameClient(id);
+                        resView.pack();
+                        resView.setLocationRelativeTo(null);
+                        resView.setVisible(true);
+
+                        new ResidentController(resView);
+                    }
+                }
+            } catch (Exception e) {
+                e.printStackTrace();
+                JOptionPane.showMessageDialog(null,
+                        "Error opening main window.",
                         "Error",
                         JOptionPane.ERROR_MESSAGE);
             }
@@ -118,11 +159,12 @@ public class LoginController {
         } catch (Exception ex) {
             ex.printStackTrace();
             JOptionPane.showMessageDialog(null,
-                    "Error during login.",
+                    "Error during login: " + ex.getMessage(),
                     "Error",
                     JOptionPane.ERROR_MESSAGE);
-        } finally {
-            connection.disconnect();
+            try {
+                connection.disconnect();
+            } catch (Exception ignored) {}
         }
     }
 

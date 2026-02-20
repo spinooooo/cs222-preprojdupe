@@ -48,23 +48,49 @@ public class RegisterController {
         String xmlRequest = xmlHandler.buildRegisterResidentRequest(fullName, contact);
 
         try {
-            if (connection.connect()) {
-                connection.send(xmlRequest);
-                String response = connection.receive();
-
-                if (xmlResponseHandler.isSuccess(response)) {
-                    JOptionPane.showMessageDialog(view, "Registration Successful! Data saved to healthcenter.xml");
-                    view.dispose();
-                } else {
-                    JOptionPane.showMessageDialog(view, "Server rejected registration.");
-                }
-            } else {
+            if (!connection.connect()) {
                 JOptionPane.showMessageDialog(view, "Could not connect to server.");
+                return;
             }
+
+            connection.send(xmlRequest);
+            String response = connection.receive();
+
+            System.out.println("[REGISTER] Response = " + response);
+            System.out.println("[REGISTER] Request = " + xmlRequest);
+
+            if (xmlResponseHandler.isSuccess(response)) {
+                String generatedPassword = xmlResponseHandler.getGeneratedPassword(response);
+                String residentId = xmlResponseHandler.getResidentId(response); // optional
+                String msg = "Registration Successful!\n\n"
+                        + "Your ID: " + residentId + "\n"
+                        + "Your Permanent Password: " + generatedPassword + "\n\n";
+
+                JOptionPane.showMessageDialog(
+                        view,
+                        msg,
+                        "Registration Success",
+                        JOptionPane.INFORMATION_MESSAGE
+                );
+
+                view.dispose();
+                loginForm.setVisible(true);
+
+            } else {
+                String serverMsg = xmlResponseHandler.getMessage(response);
+
+                JOptionPane.showMessageDialog(
+                        view,
+                        serverMsg != null && !serverMsg.isBlank() ? serverMsg : "Server rejected registration.",
+                        "Registration Failed",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+
         } catch (Exception ex) {
             ex.printStackTrace();
             JOptionPane.showMessageDialog(view, "Error: " + ex.getMessage());
-        }finally {
+        } finally {
             connection.disconnect();
         }
     }
