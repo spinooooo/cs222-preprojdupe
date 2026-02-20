@@ -230,6 +230,9 @@ public class XMLDataProcessingHandler {
             root.removeChild(existing.item(0));
         }
 
+        // Remove empty text nodes to prevent whitespace accumulation
+        removeEmptyTextNodes(root);
+
         for (Resident r : residents) {
             Element user = doc.createElement("resident");
             user.setAttribute("id", r.getID());
@@ -249,6 +252,9 @@ public class XMLDataProcessingHandler {
         Element root = doc.getDocumentElement();
 
         clearDirectChildren(root, "doctor");
+
+        // Remove empty text nodes to prevent whitespace accumulation
+        removeEmptyTextNodes(root);
 
         for (Doctor d : doctors) {
             Element docEl = doc.createElement("doctor");
@@ -274,6 +280,9 @@ public class XMLDataProcessingHandler {
         while (existing.getLength() > 0) {
             root.removeChild(existing.item(0));
         }
+
+        // Remove empty text nodes to prevent whitespace accumulation
+        removeEmptyTextNodes(root);
 
         for (Schedule s : schedules) {
             Element sched = doc.createElement("schedule");
@@ -308,6 +317,33 @@ public class XMLDataProcessingHandler {
         addNode(doc, appt, "purpose", a.getServiceType());
         addNode(doc, appt, "cancelled", String.valueOf(a.isCancelled()));
         parent.appendChild(appt);
+    }
+
+    public synchronized void updateScheduleTaken(String scheduleId, boolean taken) {
+        try {
+            Document doc = loadDocument(schedXML);
+            NodeList schedules = doc.getElementsByTagName("schedule");
+
+            for (int i = 0; i < schedules.getLength(); i++) {
+                Element schedEl = (Element) schedules.item(i);
+                if (schedEl.getAttribute("id").equals(scheduleId)) {
+                    // Update or create the 'taken' element
+                    NodeList takenTags = schedEl.getElementsByTagName("taken");
+                    if (takenTags.getLength() > 0) {
+                        takenTags.item(0).setTextContent(String.valueOf(taken));
+                    } else {
+                        Element takenEl = doc.createElement("taken");
+                        takenEl.setTextContent(String.valueOf(taken));
+                        schedEl.appendChild(takenEl);
+                    }
+                    saveDoc(doc, schedXML);
+                    return;
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error updating schedule taken status: " + e.getMessage());
+            e.printStackTrace();
+        }
     }
 
     private void clearDirectChildren(Element root, String tagName) {
@@ -388,6 +424,9 @@ public class XMLDataProcessingHandler {
         while (existing.getLength() > 0) {
             root.removeChild(existing.item(0));
         }
+
+        // Remove empty text nodes to prevent whitespace accumulation
+        removeEmptyTextNodes(root);
 
         // 3. Re-populate with the updated list
         for (Admin a : admins) {

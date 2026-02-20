@@ -13,6 +13,7 @@ import java.util.UUID;
 public class AppointmentService {
     private AppointmentRepo repository;
     private ServerLogger logger;
+    private ScheduleService scheduleService;
 
     // SINGLE LOCK for booking
     private Object bookingLock = new Object();
@@ -20,6 +21,7 @@ public class AppointmentService {
     public AppointmentService() {
         this.repository = new AppointmentRepo();
         this.logger = ServerLogger.getInstance();
+        this.scheduleService = new ScheduleService();
     }
 
     // CREATE with concurrency protection
@@ -87,6 +89,9 @@ public class AppointmentService {
 
             repository.update(appt);
 
+            // Free up the schedule slot
+            freeScheduleSlot(appt);
+
             logger.log(
                     appt.getResidentID(),
                     "CANCEL_APPOINTMENT",
@@ -116,6 +121,9 @@ public class AppointmentService {
 
             repository.delete(appointmentId);
 
+            // Free up the schedule slot
+            freeScheduleSlot(appt);
+
             logger.log(
                     residentId,
                     "DELETE_APPOINTMENT",
@@ -123,6 +131,32 @@ public class AppointmentService {
             );
 
             return true;
+        }
+    }
+
+    // Helper method to free up a schedule slot when an appointment is cancelled or deleted
+    private void freeScheduleSlot(Appointment appt) {
+        try {
+            // Find the schedule that matches this appointment's doctor and date
+            var matchingSchedules = scheduleService.getAllSchedules().stream()
+                    .filter(s -> s.getDoctorID().equals(appt.getDoctorID()) &&
+                            s.getDate().equals(appt.getDate()) &&
+                            s.getAppointments().contains(appt))
+                    .toList();
+
+            if (!matchingSchedules.isEmpty()) {
+                var schedule = matchingSchedules.get(0);
+                // Remove appointment from schedule and mark as not taken if no more appointments
+                schedule.getAppointments().remove(appt);
+                if (schedule.getAppointments().isEmpty()) {
+                    // If no more appointments, mark the schedule as free
+                    new XMLDataProcessingHandler().updateScheduleTaken(schedule.getScheduleID(), false);
+                    System.out.println("Freed schedule slot: " + schedule.getScheduleID());
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error freeing schedule slot: " + e.getMessage());
+            // Don't fail the appointment deletion if schedule update fails
         }
     }
 

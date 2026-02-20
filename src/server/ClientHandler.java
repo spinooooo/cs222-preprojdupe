@@ -123,8 +123,9 @@ public class ClientHandler implements Runnable{
                     return new Response(cancelled, cancelled ? "Appointment Cancelled" : "Cancellation Failed", null);
 
                 case "REMOVE_APPOINTMENT":
+                    String residentId_remove = (String) request.getData().get("residentId");
                     String appointId_remove = (String) request.getData().get("appointmentId");
-                    boolean deleted = appointmentService.deleteAppointment(appointId_remove, appointId_remove);
+                    boolean deleted = appointmentService.deleteAppointment(residentId_remove, appointId_remove);
 
                     logger.log("SYSTEM", "REMOVE_APPOINTMENT",
                             "Appointment ID: " + appointId_remove + " | Status: " + (deleted ? "SUCCESS" : "FAILED"));

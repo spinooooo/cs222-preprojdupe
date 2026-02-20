@@ -4,6 +4,7 @@ import client.connection.ClientConnection;
 import model.Appointment;
 import client.modelmanager.XMLRequestHandler;
 import client.modelmanager.XMLResponseHandler;
+import client.modelmanager.ScheduleManager;
 import client.view.MainFrameClient;
 
 import javax.swing.*;
@@ -19,6 +20,7 @@ public class ShowAppointmentsController {
     private ClientConnection connection;
     private XMLRequestHandler xmlHandler;
     private XMLResponseHandler xmlResponseHandler;
+    private ScheduleManager scheduleManager;
 
     private List<Appointment> allAppointments = new ArrayList<>();
     private Timer refreshTimer;
@@ -28,6 +30,7 @@ public class ShowAppointmentsController {
         this.connection = connection;
         this.xmlHandler = new XMLRequestHandler();
         this.xmlResponseHandler = new XMLResponseHandler();
+        this.scheduleManager = new ScheduleManager();
 
         // Move these to the bottom
         initListeners();
@@ -106,17 +109,37 @@ public class ShowAppointmentsController {
     }
 
     public void refreshAppointments() {
-        // Store currently selected row to restore after refresh
+        // Store currently selected row to restore after refresh (if not deleted)
         JTable table = frame.getAppointmentsTable();
         int selectedRow = table.getSelectedRow();
+        final String selectedAppointmentId;
+
+        // Get the ID of the currently selected appointment
+        if (selectedRow >= 0 && selectedRow < table.getRowCount()) {
+            selectedAppointmentId = table.getValueAt(selectedRow, 0).toString();
+        } else {
+            selectedAppointmentId = null;
+        }
 
         fetchAppointmentsFromServer();
         populateAppointments(allAppointments);
         applyFilters();
 
-        // Restore selection if it still exists and is valid
-        if (selectedRow >= 0 && selectedRow < table.getRowCount()) {
-            table.setRowSelectionInterval(selectedRow, selectedRow);
+        // Restore selection only if the appointment still exists
+        if (selectedAppointmentId != null) {
+            boolean appointmentStillExists = allAppointments.stream()
+                    .anyMatch(a -> a.getAppointmentID().equals(selectedAppointmentId));
+
+            if (appointmentStillExists && table.getRowCount() > 0) {
+                // Try to restore selection to the same row or nearby
+                for (int i = 0; i < table.getRowCount(); i++) {
+                    if (table.getValueAt(i, 0).toString().equals(selectedAppointmentId)) {
+                        table.setRowSelectionInterval(i, i);
+                        break;
+                    }
+                }
+            }
+            // If appointment was deleted, don't restore selection (leave it clear)
         }
     }
 
@@ -227,7 +250,19 @@ public class ShowAppointmentsController {
             String response = connection.receive();
 
             if (response != null && xmlResponseHandler.isSuccess(response)) {
-                frame.showMessage("Appointment cancelled.");
+                // Free up the schedule slot for this appointment
+                var matchingSchedules = scheduleManager.getAllSchedules().stream()
+                        .filter(s -> s.getDoctorID().equals(selected.getDoctorID()) &&
+                                s.getDate().equals(selected.getDate()))
+                        .toList();
+
+                if (!matchingSchedules.isEmpty()) {
+                    String scheduleId = matchingSchedules.get(0).getScheduleID();
+                    scheduleManager.markScheduleAsTaken(scheduleId, false);
+                    System.out.println("Freed schedule slot: " + scheduleId);
+                }
+
+                frame.showMessage("Appointment cancelled. The slot is now available for other residents.");
                 selected.setCancelled(true);
                 applyFilters();
             } else {
@@ -254,8 +289,8 @@ public class ShowAppointmentsController {
             );
             if (!confirm) return;
 
-            // Build request
-            String xmlRequest = xmlHandler.buildRemoveAppointmentRequest(selected.getAppointmentID());
+            // Build request - include both resident ID and appointment ID
+            String xmlRequest = xmlHandler.buildRemoveAppointmentRequest(frame.getResidentID(), selected.getAppointmentID());
             if (xmlRequest == null) {
                 frame.showMessage("Failed to create remove request.");
                 return;
@@ -269,8 +304,22 @@ public class ShowAppointmentsController {
             if (response != null && xmlResponseHandler.isSuccess(response)) {
                 // Remove from local list and table
                 allAppointments.remove(selected);
+
+                // Free up the schedule slot for this appointment
+                // Find the schedule that matches this appointment's doctor and date
+                var matchingSchedules = scheduleManager.getAllSchedules().stream()
+                        .filter(s -> s.getDoctorID().equals(selected.getDoctorID()) &&
+                                s.getDate().equals(selected.getDate()))
+                        .toList();
+
+                if (!matchingSchedules.isEmpty()) {
+                    String scheduleId = matchingSchedules.get(0).getScheduleID();
+                    scheduleManager.markScheduleAsTaken(scheduleId, false);
+                    System.out.println("Freed schedule slot: " + scheduleId);
+                }
+
                 applyFilters();
-                frame.showMessage("Appointment removed successfully.");
+                frame.showMessage("Appointment removed successfully. The slot is now available for other residents.");
             } else {
                 frame.showMessage("Failed to remove appointment from server.");
             }
