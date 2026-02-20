@@ -259,8 +259,11 @@ public class XMLRequestHandler {
             doc.appendChild(root);
 
             addNode(doc, root, "doctorId", doctorId);
-            addNode(doc, root, "date", date);   // "2026-02-15"
-            addNode(doc, root, "time", time);   // "08:00-17:00" (or "AVAILABLE")
+            addNode(doc, root, "date", date);
+            addNode(doc, root, "time", time);
+
+            // ADD THIS LINE: This auto-sets the status so the Resident can see it
+            addNode(doc, root, "taken", "false");
 
             Transformer transformer = TransformerFactory.newInstance().newTransformer();
             transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
@@ -700,6 +703,8 @@ public class XMLRequestHandler {
             return null;
         }
     }
+
+
 
     public String buildPromoteToDoctorRequest(String residentId) {
         try {

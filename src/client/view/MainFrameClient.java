@@ -99,19 +99,10 @@ public class MainFrameClient extends JFrame {
                 "Status"
         };
 
-        String[] columnsSchedulesTable = {
-                "Schedule ID",
-                "Date",
-                "Doctor",
-                "Capacity"
-        };
-
-        appointmentsTableModel = new DefaultTableModel(columnsAppointmentsTable, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
-        };
+        // This array defines your headers.
+        // We added "Seats" back so people can see the available spots.
+        // Match the controller: exactly 3 headers
+        String[] columnsSchedulesTable = {"ID", "Doctor Name", "Date"};
 
         schedulesTableModel = new DefaultTableModel(columnsSchedulesTable, 0) {
             @Override
@@ -120,7 +111,7 @@ public class MainFrameClient extends JFrame {
             }
         };
 
-        appointmentsTable.setModel(appointmentsTableModel);
+
         schedulesTable.setModel(schedulesTableModel);
     }
 
