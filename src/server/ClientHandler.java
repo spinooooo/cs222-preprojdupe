@@ -340,6 +340,18 @@ public class ClientHandler implements Runnable{
                     logger.log("ADMIN", "DELETE_ACCOUNT", "Resident ID: " + resIdToDelete + " deleted");
                     return new Response(true, "Account Deleted", null);
 
+                case "DELETE_DOCTOR":
+                    String docIdToDelete = (String) request.getData().get("doctorId");
+                    doctorService.deleteDoctor(docIdToDelete);
+                    logger.log("ADMIN", "DELETE_DOCTOR", "Doctor ID: " + docIdToDelete + " deleted");
+                    return new Response(true, "Doctor Deleted", null);
+
+                case "DELETE_RESIDENT":
+                    String resIdToDeleteRes = (String) request.getData().get("residentId");
+                    residentService.deleteResident(resIdToDeleteRes);
+                    logger.log("ADMIN", "DELETE_RESIDENT", "Resident ID: " + resIdToDeleteRes + " deleted");
+                    return new Response(true, "Resident Deleted", null);
+
                 // RETRIEVAL OPERATIONS
                 case "GET_DOCTORS":
                     List<Doctor> drs = doctorService.getAllDoctors();

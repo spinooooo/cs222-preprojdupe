@@ -50,6 +50,8 @@ public class AdminController {
 
         view.getEditDoctor().addActionListener(e -> openEditDoctorsWindow());
         view.getEditRes().addActionListener(e -> openEditResidentsWindow());
+        view.getDeleteDr().addActionListener(e -> deleteDoctorAction());
+        view.getDeleteRes().addActionListener(e -> deleteResidentAction());
         view.getLogoutbtn().addActionListener(e -> logout());
 
     }
@@ -286,6 +288,58 @@ public class AdminController {
 
             deleteResident(id);
 
+        }
+    }
+
+    private void deleteDoctorAction() {
+        int row = view.getDoctorsList().getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(view, "Please select a doctor to delete.", "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String doctorId = view.getDoctorsList().getValueAt(row, 0).toString();
+
+        int confirm = JOptionPane.showConfirmDialog(
+                view,
+                "Are you sure you want to delete doctor " + doctorId + "?",
+                "Confirm Delete",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            if (deleteDoctor(doctorId)) {
+                JOptionPane.showMessageDialog(view, "Doctor deleted successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(view, "Failed to delete doctor.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
+        }
+    }
+
+    private void deleteResidentAction() {
+        int row = view.getResList().getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(view, "Please select a resident to delete.", "No Selection", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+
+        String residentId = view.getResList().getValueAt(row, 0).toString();
+
+        int confirm = JOptionPane.showConfirmDialog(
+                view,
+                "Are you sure you want to delete resident " + residentId + "?",
+                "Confirm Delete",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.WARNING_MESSAGE
+        );
+
+        if (confirm == JOptionPane.YES_OPTION) {
+            if (deleteResident(residentId)) {
+                JOptionPane.showMessageDialog(view, "Resident deleted successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+            } else {
+                JOptionPane.showMessageDialog(view, "Failed to delete resident.", "Error", JOptionPane.ERROR_MESSAGE);
+            }
         }
     }
 

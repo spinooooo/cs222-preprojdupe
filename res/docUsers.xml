@@ -21,11 +21,4 @@
         <status>ACTIVE</status>
         <password>doc-ORCV2</password>
     </doctor>
-    <doctor id="d-4">
-        <firstname>Gerhard</firstname>
-        <lastname>B Berger</lastname>
-        <specialization>General</specialization>
-        <status>ACTIVE</status>
-        <password>doc-RWNQR</password>
-    </doctor>
 </records>
