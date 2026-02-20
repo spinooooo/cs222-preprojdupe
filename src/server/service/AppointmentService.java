@@ -22,7 +22,6 @@ public class AppointmentService {
     }
 
     // CREATE with concurrency protection
-    // Updated with 7 parameters to match ClientHandler
     public boolean bookAppointment(String residentId, String doctorName, String date,
                                    String startTime, String endTime, String purpose, String scheduleId) {
         synchronized (bookingLock) {
