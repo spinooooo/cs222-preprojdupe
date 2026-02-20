@@ -90,28 +90,30 @@ public class MainFrameClient extends JFrame {
     }
 
     private void initTables() {
+        // 1. Headers for the "Show Appointments" tab
         String[] columnsAppointmentsTable = {
-                "ID",
-                "Date",
-                "Time",
-                "Doctor",
-                "Purpose of Visit",
-                "Status"
+                "ID", "Date", "Time", "Doctor", "Purpose", "Status"
         };
 
-        // This array defines your headers.
-        // We added "Seats" back so people can see the available spots.
-        // Match the controller: exactly 3 headers
-        String[] columnsSchedulesTable = {"ID", "Doctor Name", "Date"};
+        // 2. Headers for the "Book Appointment" tab (removing the 5)
+        String[] columnsSchedulesTable = {
+                "ID", "Doctor Name", "Date"
+        };
 
+        // Initialize the Show Appointments Model
+        appointmentsTableModel = new DefaultTableModel(columnsAppointmentsTable, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) { return false; }
+        };
+
+        // Initialize the Booking Schedules Model
         schedulesTableModel = new DefaultTableModel(columnsSchedulesTable, 0) {
             @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
+            public boolean isCellEditable(int row, int column) { return false; }
         };
 
-
+        // CRITICAL: Attach the models to the actual JTables
+        appointmentsTable.setModel(appointmentsTableModel);
         schedulesTable.setModel(schedulesTableModel);
     }
 
