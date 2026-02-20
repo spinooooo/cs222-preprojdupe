@@ -74,21 +74,28 @@ public class BookAppointmentController {
     }
 
     private void initListeners() {
+        // 1. Day Selection Listener
         frame.getDayDropdown().addActionListener(e -> {
             String selectedDay = frame.getDayDropdownText();
             schedulesList = scheduleManager.getSchedulesByDay(selectedDay);
             populateTable();
         });
 
-        frame.getTimeslotDropdown().addActionListener(e -> {
-            populateTable();
+        // 2. Timeslot Selection Listener
+        frame.getTimeslotDropdown().addActionListener(e -> populateTable());
+
+        // 3. Submit Button
+        frame.getSubmitBookingButton().addActionListener(e -> bookAppointment());
+
+        // 4. Cancel Button (Clears the form)
+        frame.getCancelAnAppointmentButton().addActionListener(e -> {
+            if (frame.showConfirmPrompt("Clear all selections?")) {
+                frame.resetBookingFields();
+            }
         });
 
-        frame.getSubmitBookingButton().addActionListener(e -> {
-            bookAppointment();
-
-
-        });
+        // 5. Remove Button
+        frame.getRemoveAnAppointmentButton().addActionListener(e -> removeSelectedAppointment());
     }
 
     private Schedule getScheduleFromTable() {
@@ -101,10 +108,17 @@ public class BookAppointmentController {
     }
 
     private void bookAppointment() {
-        // sched check
-        Schedule schedule = getScheduleFromTable();
+        String selectedDay = frame.getDayDropdownText();
+
+        // 2. Find schedule by Date automatically (Fixed logic)
+        Schedule schedule = schedulesList.stream()
+                .filter(s -> s.getDate().getDayOfWeek().name().equalsIgnoreCase(selectedDay))
+                .findFirst()
+                .orElse(null);
+
+        // This stops the "Please select a schedule" error from image_b90f01.png
         if (schedule == null) {
-            frame.showMessage("Please select a schedule");
+            frame.showMessage("No schedule found for " + selectedDay);
             return;
         }
 
@@ -175,5 +189,24 @@ public class BookAppointmentController {
         }
 
 
+    }
+
+    private void removeSelectedAppointment() {
+        // 1. Get the Appointment ID from the user
+        String appointmentId = JOptionPane.showInputDialog(frame, "Enter Appointment ID to remove:");
+
+        if (appointmentId != null && !appointmentId.isEmpty()) {
+            if (frame.showConfirmPrompt("Are you sure you want to remove this appointment?")) {
+
+                // 2. Create the Map data required by your AppointmentManager
+                java.util.Map<String, Object> data = new java.util.HashMap<>();
+                data.put("status", "removed");
+
+                // 3. Call the manager with both arguments
+                appointmentManager.removeAppointment(appointmentId, data);
+
+                frame.showMessage("Removal request sent.");
+            }
+        }
     }
 }

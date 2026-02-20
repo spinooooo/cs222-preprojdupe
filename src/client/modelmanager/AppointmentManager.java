@@ -129,6 +129,19 @@ public class AppointmentManager {
         }
     }
 
+    // Add this method to handle the (String id, Map data) call from the Controller
+    public boolean removeAppointment(String id, java.util.Map<String, Object> data) {
+        // We can use the 'id' directly to remove the appointment
+        boolean removed = appointments.removeIf(a -> a.getAppointmentID().equals(id));
+
+        // You can also use the 'data' map if you need to log a reason or status
+        if (removed) {
+            System.out.println("Appointment " + id + " removed. Reason: " + data.getOrDefault("status", "No reason provided"));
+        }
+
+        return removed;
+    }
+
 
     public Optional<Appointment> findAppointmentById(String id) {
         return appointments.stream().filter(a -> a.getAppointmentID().equals(id)).findFirst();

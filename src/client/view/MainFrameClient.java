@@ -7,7 +7,7 @@ public class MainFrameClient extends JFrame {
     private JPanel mainPanel;
     private String residentID;
     private DefaultTableModel appointmentsTableModel;
-    private DefaultTableModel schedulesTableMode;
+    private DefaultTableModel schedulesTableModel;
 
     // show appointments components
     private JTextField searchAppointmentField;
@@ -113,7 +113,7 @@ public class MainFrameClient extends JFrame {
             }
         };
 
-        schedulesTableMode = new DefaultTableModel(columnsSchedulesTable, 0) {
+        schedulesTableModel = new DefaultTableModel(columnsSchedulesTable, 0) {
             @Override
             public boolean isCellEditable(int row, int column) {
                 return false;
@@ -121,7 +121,7 @@ public class MainFrameClient extends JFrame {
         };
 
         appointmentsTable.setModel(appointmentsTableModel);
-        schedulesTable.setModel(schedulesTableMode);
+        schedulesTable.setModel(schedulesTableModel);
     }
 
     public void setupMutuallyExclusiveStatusCheckBoxes() {
@@ -169,6 +169,18 @@ public class MainFrameClient extends JFrame {
         }
     }
 
+    public void resetBookingFields() {
+        // This sets all your dropdowns back to the first item (usually blank or "Select...")
+        purposeDropdown.setSelectedIndex(0);
+        dayDropdown.setSelectedIndex(0);
+        timeslotDropdown.setSelectedIndex(0);
+
+        // If you have a table, you might want to clear that too
+        if (schedulesTableModel != null) {
+            schedulesTableModel.setRowCount(0);
+        }
+    }
+
     public String getResidentID() {
         return residentID;
     }
@@ -186,7 +198,7 @@ public class MainFrameClient extends JFrame {
     }
 
     public DefaultTableModel getSchedulesTableModel() {
-        return schedulesTableMode;
+        return schedulesTableModel;
     }
 
     public JButton getCancelAnAppointmentButton() {

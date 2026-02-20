@@ -202,3 +202,32 @@
 [2026-Feb-20 13:05:04] USER: ADMIN | OPERATION CREATE_SCHEDULE | DATA Doctor: d-1, Date: 2026-02-27, Time: 08:00-17:00
 [2026-Feb-20 13:05:15] USER: d-1 | OPERATION GET_DOCTOR_SCHEDULE | DATA Retrieved schedule for Doctor: d-1
 [2026-Feb-20 13:07:11] USER: d-1 | OPERATION LOGIN_DOCTOR | DATA Status: SUCCESS
+[2026-Feb-20 14:22:41] USER: SYSTEM | OPERATION REGISTER_ACCOUNT | DATA New resident registered: Em Kenzhi C Elayda
+[2026-Feb-20 14:22:59] USER: r-00003 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:23:08] USER: r-00003 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:23:16] USER: r-00003 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:23:20] USER: r-00003 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:23:22] USER: r-00003 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:24:09] USER: r-00003 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:24:11] USER: r-00003 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:24:20] USER: r-0003 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:24:30] USER: r-0003 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:24:34] USER: r-0003 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:24:43] USER: r-0003 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:24:49] USER: r-00003 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:24:57] USER: r-00003 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:25:05] USER: r-00003 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:25:18] USER: r-00002 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:25:19] USER: r-00002 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:25:49] USER: d-2 | OPERATION LOGIN_DOCTOR | DATA Status: SUCCESS
+[2026-Feb-20 14:26:39] USER: a-1 | OPERATION LOGIN_ADMIN | DATA Status: SUCCESS
+[2026-Feb-20 14:26:39] USER: SYSTEM | OPERATION GET_DOCTORS | DATA Retrieved all doctors
+[2026-Feb-20 14:26:47] USER: ADMIN | OPERATION ACTIVATE_ACCOUNT | DATA Resident ID: r-00003 activated
+[2026-Feb-20 14:27:12] USER: r-00003 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:27:18] USER: r-00003 | OPERATION LOGIN_RESIDENT | DATA Status: SUCCESS
+[2026-Feb-20 14:28:07] USER: d-2 | OPERATION LOGIN_DOCTOR | DATA Status: SUCCESS
+[2026-Feb-20 14:29:04] USER: r-00003 | OPERATION LOGIN_RESIDENT | DATA Status: FAILED - Invalid credentials or inactive account
+[2026-Feb-20 14:29:12] USER: r-00003 | OPERATION LOGIN_RESIDENT | DATA Status: SUCCESS
+[2026-Feb-20 15:07:53] USER: r-00003 | OPERATION LOGIN_RESIDENT | DATA Status: SUCCESS
+[2026-Feb-20 15:09:15] USER: r-00003 | OPERATION LOGIN_RESIDENT | DATA Status: SUCCESS
+[2026-Feb-20 15:10:14] USER: d-1 | OPERATION LOGIN_DOCTOR | DATA Status: SUCCESS
