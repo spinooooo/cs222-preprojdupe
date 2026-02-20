@@ -96,10 +96,6 @@ public class MainFrameAdmin extends JFrame{
         return editRes;
     }
 
-    public JButton getDeleteRes() {
-        return deleteRes;
-    }
-
     public JButton getLogoutbtn() {
         return logoutbtn;
     }

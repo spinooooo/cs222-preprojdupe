@@ -9,6 +9,26 @@ import javax.swing.*;
 
 public class ClientMain {
     public static void main(String[] args) {
+        // Parse command-line arguments for server IP and port
+        String serverIP = "127.0.0.1"; // default for local testing
+        int serverPort = 6767;
+        boolean startServer = false;
+
+        for (int i = 0; i < args.length; i++) {
+            if ("--server-ip".equals(args[i]) && i + 1 < args.length) {
+                serverIP = args[i + 1];
+                i++;
+            } else if ("--server-port".equals(args[i]) && i + 1 < args.length) {
+                serverPort = Integer.parseInt(args[i + 1]);
+                i++;
+            } else if ("--start-server".equals(args[i])) {
+                startServer = true;
+            }
+        }
+
+        final String finalServerIP = serverIP;
+        final int finalServerPort = serverPort;
+
         SwingUtilities.invokeLater(() -> {
             try {
                 UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
@@ -19,20 +39,14 @@ public class ClientMain {
             LoginForm loginView = new LoginForm();
 
             // 2) create connection + xml handler
-            ClientConnection connection = new ClientConnection("127.0.0.1", 6767); // change port if needed
+            ClientConnection connection = new ClientConnection(finalServerIP, finalServerPort);
             XMLRequestHandler xmlHandler = new XMLRequestHandler();
 
             // 3) attach controller (THIS is what makes buttons work)
             new LoginController(loginView, connection, xmlHandler);
         });
 
-        boolean startServer = false;
-        for (String a : args) {
-            if ("--start-server".equals(a)) {
-                startServer = true;
-                break;
-            }
-        }
+        // ...existing code...
 
         if (startServer) {
             Thread serverThread = new Thread(() -> {
