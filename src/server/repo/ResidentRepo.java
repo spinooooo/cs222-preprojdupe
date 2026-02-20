@@ -28,7 +28,9 @@ public class ResidentRepo {
         residents.add(resident);
         xmlManager.saveResidents(residents);
     }
+
     public void saveEditedRes(List<Resident> residents) {
+        // This MUST point to the handler method that uses resXML
         xmlManager.saveResidents(residents);
     }
 

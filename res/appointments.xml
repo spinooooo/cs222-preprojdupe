@@ -121,4 +121,15 @@
         <cancelled>false</cancelled>
         <isTaken>true</isTaken>
     </appointment>
+    <appointment id="00fdc053-4ebe-4edd-b310-15603ea70dc7">
+        <residentId>r-00003</residentId>
+        <doctorId>N/A</doctorId>
+        <doctorName>Dr. Smith</doctorName>
+        <date>2026-03-09</date>
+        <starttime>09:00</starttime>
+        <endtime>10:00</endtime>
+        <status>General Checkup</status>
+        <cancelled>false</cancelled>
+        <isTaken>true</isTaken>
+    </appointment>
 </records>

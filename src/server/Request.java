@@ -43,6 +43,20 @@ public class Request implements Serializable {
         return values;
     }
 
+    // Add these to server.Request
+    public String getString(String key) {
+        Object val = data.get(key);
+        return (val != null) ? val.toString().trim() : "";
+    }
+
+    public int getInt(String key, int defaultValue) {
+        try {
+            return Integer.parseInt(getString(key));
+        } catch (NumberFormatException e) {
+            return defaultValue;
+        }
+    }
+
     public void setOperation(String operation) {
         this.operation = operation;
     }
@@ -74,4 +88,7 @@ public class Request implements Serializable {
     public String getReqID() {
         return reqID;
     }
+
+
+
 }

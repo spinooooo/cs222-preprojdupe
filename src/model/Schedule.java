@@ -9,6 +9,7 @@ public class Schedule {
     private LocalDate date;
     private List<Appointment> appointments;
     private String doctorName;
+    private boolean isTaken;
 
     public Schedule () {
         this.scheduleID = "";
@@ -24,6 +25,9 @@ public class Schedule {
         this.date = date;
         this.appointments = appointments;
     }
+
+    public boolean isTaken() { return isTaken; }
+    public void setTaken(boolean taken) { isTaken = taken; }
 
     public String getDoctorName() { return doctorName; }
     public void setDoctorName(String doctorName) { this.doctorName = doctorName; }

@@ -2,6 +2,7 @@ package server.service;
 
 import model.Appointment;
 import server.ServerLogger;
+import server.XMLDataProcessingHandler;
 import server.repo.AppointmentRepo;
 
 import java.time.LocalDate;
@@ -26,21 +27,27 @@ public class AppointmentService {
                                    String startTime, String endTime, String purpose, String scheduleId) {
         synchronized (bookingLock) {
             try {
-                // Flexible 'H:mm' handles '9:00' and '09:00'
-                java.time.format.DateTimeFormatter timeFormatter = java.time.format.DateTimeFormatter.ofPattern("H:mm");
+                // 1. First, try to mark the schedule as taken in the XML
+                // This prevents two people from grabbing the same scheduleId at once
+                XMLDataProcessingHandler xmlHandler = new XMLDataProcessingHandler();
+                boolean slotSecured = xmlHandler.processBooking(residentId, doctorName, date, startTime, purpose, scheduleId);
 
+                if (!slotSecured) {
+                    return false; // Slot was already taken or scheduleId was invalid
+                }
+
+                // 2. Now that the slot is secured, create the formal Appointment object for the repo
+                java.time.format.DateTimeFormatter timeFormatter = java.time.format.DateTimeFormatter.ofPattern("H:mm");
                 LocalDate parsedDate = LocalDate.parse(date);
                 LocalTime parsedStart = LocalTime.parse(startTime, timeFormatter);
                 LocalTime parsedEnd = LocalTime.parse(endTime, timeFormatter);
 
-                // We update the constructor to include both ID and Name.
-                // Since this method receives 'doctorName', we use it for the name field.
                 model.Appointment appt = new model.Appointment(
-                        java.util.UUID.randomUUID().toString(),
+                        "A-" + System.currentTimeMillis(), // Matches the ID style in your XML handler
                         parsedDate,
                         residentId,
-                        "N/A",        // doctorID placeholder (Update if you have the ID available)
-                        doctorName,   // doctorName correctly passed here
+                        "N/A",
+                        doctorName,
                         purpose,
                         parsedStart,
                         parsedEnd
@@ -51,7 +58,9 @@ public class AppointmentService {
 
                 logger.log(residentId, "BOOK_APPOINTMENT_SUCCESS", appt.getAppointmentID());
                 return true;
+
             } catch (Exception e) {
+                System.err.println("[AppointmentService] Booking Error: " + e.getMessage());
                 e.printStackTrace();
                 return false;
             }
