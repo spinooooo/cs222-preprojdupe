@@ -12,10 +12,4 @@
         <password>res-23OUH</password>
         <status>ACTIVE</status>
     </resident>
-    <resident id="r-00003">
-        <firstname>Em</firstname>
-        <lastname>Kenzhi C Elayda</lastname>
-        <password>res-POKGW</password>
-        <status>ACTIVE</status>
-    </resident>
 </records>
