@@ -8,6 +8,7 @@ public class Schedule {
     private String doctorID;
     private LocalDate date;
     private List<Appointment> appointments;
+    private String doctorName;
 
     public Schedule () {
         this.scheduleID = "";
@@ -23,6 +24,9 @@ public class Schedule {
         this.date = date;
         this.appointments = appointments;
     }
+
+    public String getDoctorName() { return doctorName; }
+    public void setDoctorName(String doctorName) { this.doctorName = doctorName; }
 
     public void setDoctorID(String doctorID) {
         this.doctorID = doctorID;

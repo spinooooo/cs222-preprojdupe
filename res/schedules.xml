@@ -1,61 +1,10 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <records>
     <schedule id="s-1">
-        <appointments/>
-    </schedule>
-    <schedule id="s-2">
-        <appointments/>
-    </schedule>
-    <schedule id="s-3">
-        <appointments/>
-    </schedule>
-    <schedule id="s-4">
-        <appointments/>
-    </schedule>
-    <schedule id="s-5">
-        <appointments/>
-    </schedule>
-    <schedule id="s-6">
-        <appointments/>
-    </schedule>
-    <schedule id="s-7">
-        <appointments/>
-    </schedule>
-    <schedule id="s-8">
-        <appointments/>
-    </schedule>
-    <schedule id="s-9">
-        <appointments/>
-    </schedule>
-    <schedule id="s-10">
-        <appointments/>
-    </schedule>
-    <schedule id="s-11">
-        <appointments/>
-    </schedule>
-    <schedule id="s-12">
-        <appointments/>
-    </schedule>
-    <schedule id="s-13">
-        <appointments/>
-    </schedule>
-    <schedule id="s-14">
-        <appointments/>
-    </schedule>
-    <schedule id="s-15">
-        <appointments/>
-    </schedule>
-    <schedule id="s-16">
-        <appointments/>
-    </schedule>
-    <schedule id="s-17">
-        <appointments/>
-    </schedule>
-    <schedule id="s-18">
-        <appointments/>
-    </schedule>
-    <schedule id="s-19">
         <date>2026-03-09</date>
+        <doctorId>d-2</doctorId>
+        <day>Monday</day>
+        <taken>false</taken>
         <appointments/>
     </schedule>
 </records>

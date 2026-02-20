@@ -1,2 +1,45 @@
-<?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<records/>
+<?xml version="1.0" encoding="UTF-8"?>
+<records>
+    <appointment id="a1f8c9e2-4b7d-11ed-bdc3-0242ac120002">
+        <residentId>R-001</residentId>
+        <doctorId>D-001</doctorId>
+        <date>2025-02-25</date>
+        <starttime>9:00</starttime>
+        <endtime>10:00</endtime>
+        <status>General Checkup</status>
+        <cancelled>false</cancelled>
+        <isTaken>true</isTaken>
+    </appointment>
+    <appointment id="a2g9d0f3-5c8e-12fe-cee4-1353bd231113">
+        <residentId>R-001</residentId>
+        <doctorId>D-002</doctorId>
+        <date>2025-03-01</date>
+        <starttime>14:00</starttime>
+        <endtime>15:00</endtime>
+        <status>Follow-up Consultation</status>
+        <cancelled>false</cancelled>
+        <isTaken>true</isTaken>
+    </appointment>
+    <appointment id="a3h0e1g4-6d9f-13gf-dff5-2464ce342224">
+        <residentId>R-002</residentId>
+        <doctorId>D-001</doctorId>
+        <date>2025-02-28</date>
+        <starttime>10:00</starttime>
+        <endtime>11:00</endtime>
+        <status>Dental Cleaning</status>
+        <cancelled>false</cancelled>
+        <isTaken>true</isTaken>
+    </appointment>
+    <appointment id="a4i1f2h5-7e0g-14hg-egg6-3575df453335">
+        <residentId>R-002</residentId>
+        <doctorId>D-003</doctorId>
+        <date>2025-03-05</date>
+        <starttime>11:00</starttime>
+        <endtime>12:00</endtime>
+        <status>Eye Examination</status>
+        <cancelled>false</cancelled>
+        <isTaken>true</isTaken>
+    </appointment>
+</records>
+
+

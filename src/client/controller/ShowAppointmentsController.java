@@ -28,9 +28,10 @@ public class ShowAppointmentsController {
         this.xmlHandler = new XMLRequestHandler();
         this.xmlResponseHandler = new XMLResponseHandler();
 
-        fetchAppointmentsFromServer(); // gets all appointments in server
-        populateAppointments(allAppointments);
+        // Move these to the bottom
         initListeners();
+        fetchAppointmentsFromServer();
+        populateAppointments(allAppointments);
     }
 
     // method na kukunin na kabuoan ng appointments list sa server

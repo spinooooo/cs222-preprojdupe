@@ -48,11 +48,12 @@ public class AppointmentRepo {
         xmlManager.saveAppointments(appointments);
     }
 
-    public boolean slotTaken(String doctorId, String date, String time){
-
+    public boolean slotTaken(String doctorName, String date, String time) {
+        // We use getAppointments() to get the fresh list from XML
         return getAppointments().stream()
                 .anyMatch(a ->
-                        a.getDoctorID().equals(doctorId) &&
+                        // Change doctorId to doctorName logic
+                        a.getDoctorID().equalsIgnoreCase(doctorName) &&
                                 a.getDate().toString().equals(date) &&
                                 a.getStartTime().toString().equals(time) &&
                                 !a.isCancelled()

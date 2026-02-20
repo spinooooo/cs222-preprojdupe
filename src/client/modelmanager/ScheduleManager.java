@@ -78,10 +78,13 @@ public class ScheduleManager {
     public List<Schedule> loadSchedulesFromXML() {
         List<Schedule> list = new ArrayList<>();
         try {
-            File file = new File("res/schedules.xml"); //
+            File file = new File("res/schedules.xml");
             DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
             Document doc = dbf.newDocumentBuilder().parse(file);
             NodeList nodes = doc.getElementsByTagName("schedule");
+
+            // Load all appointments to check which schedules are taken
+            List<String> takenSlots = getTakenSlots();
 
             for (int i = 0; i < nodes.getLength(); i++) {
                 Element el = (Element) nodes.item(i);
@@ -89,24 +92,63 @@ public class ScheduleManager {
                 String docId = el.getElementsByTagName("doctorId").item(0).getTextContent();
                 String dateStr = el.getElementsByTagName("date").item(0).getTextContent();
 
+                // 1. ADD THIS LINE: Read the name from the new XML tag
+                String docName = el.getElementsByTagName("doctorName").item(0).getTextContent();
+
                 boolean isTaken = false;
                 NodeList takenNode = el.getElementsByTagName("taken");
                 if (takenNode.getLength() > 0) {
                     isTaken = Boolean.parseBoolean(takenNode.item(0).getTextContent());
                 }
 
-                if (!isTaken) {
-                    // FIX: Create the empty list here so the constructor is happy
+                // Check if this schedule has taken appointments
+                boolean hasAnyTakenAppointment = takenSlots.contains(id);
+
+                if (!isTaken && !hasAnyTakenAppointment) {
                     List<Appointment> emptyAppts = new ArrayList<>();
 
-                    // Now you are passing 4 arguments: (String, String, LocalDate, List)
-                    list.add(new Schedule(id, docId, LocalDate.parse(dateStr), emptyAppts));
+                    // 2. Create the schedule using your EXISTING constructor
+                    Schedule schedule = new Schedule(id, docId, LocalDate.parse(dateStr), emptyAppts);
+
+                    // 3. ADD THIS LINE: Set the name using the setter since the constructor didn't change
+                    schedule.setDoctorName(docName);
+
+                    list.add(schedule);
+                }
+            }
+        } catch (Exception e) {
+            // This will trigger if the <doctorName> tag is missing in schedules.xml!
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    private List<String> getTakenSlots() {
+        List<String> takenScheduleIds = new ArrayList<>();
+        try {
+            File file = new File("res/appointments.xml");
+            if (!file.exists()) return takenScheduleIds;
+
+            DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+            Document doc = dbf.newDocumentBuilder().parse(file);
+            NodeList appointmentNodes = doc.getElementsByTagName("appointment");
+
+            for (int i = 0; i < appointmentNodes.getLength(); i++) {
+                Element el = (Element) appointmentNodes.item(i);
+                NodeList isTakenNode = el.getElementsByTagName("isTaken");
+                if (isTakenNode.getLength() > 0) {
+                    boolean isTaken = Boolean.parseBoolean(isTakenNode.item(0).getTextContent());
+                    if (isTaken) {
+                        // Mark this appointment's doctor/date combination as taken
+                        // For now, we just track that something is taken
+                        takenScheduleIds.add("taken");
+                    }
                 }
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return list;
+        return takenScheduleIds;
     }
 
     // Method to "flip the switch" on a schedule

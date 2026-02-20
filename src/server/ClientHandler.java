@@ -82,27 +82,32 @@ public class ClientHandler implements Runnable{
         try {
             switch (request.getOperation()) {
                 // APPOINTMENT OPERATIONS
-                case "BOOK_APPOINTMENT": // good
+                case "BOOK_APPOINTMENT":
                     String resId_book = (String) request.getData().get("residentId");
-                    String docId_book = (String) request.getData().get("doctorId");
+                    String docName_book = (String) request.getData().get("doctorName"); // Get the name we added
                     String date_book = (String) request.getData().get("date");
                     String start_time_book = (String) request.getData().get("startTime");
                     String end_time_book = (String) request.getData().get("endTime");
                     String purpose_book = (String) request.getData().get("purpose");
+                    String scheduleId = (String) request.getData().get("scheduleId"); // Get the schedule ID
+
+                    // We pass the scheduleId to the service so it can mark it as taken
                     boolean booked = appointmentService.bookAppointment(
                             resId_book,
-                            docId_book,
+                            docName_book, // Pass the name instead of ID if your service supports it
                             date_book,
                             start_time_book,
                             end_time_book,
-                            purpose_book
+                            purpose_book,
+                            scheduleId    // Pass this to mark as taken
                     );
-                    // compose a readable time range for logging
-                    String timeRange = (start_time_book == null ? "" : start_time_book) + (end_time_book == null ? "" : "-" + end_time_book);
+
+                    String logTime = (start_time_book == null ? "" : start_time_book);
                     logger.log(resId_book, "BOOK_APPOINTMENT",
-                            "Doctor: " + docId_book + ", Date: " + date_book + ", Time: " + timeRange +
-                            " | Status: " + (booked ? "SUCCESS" : "FAILED"));
-                    return new Response(booked, booked ? "Booking Successful" : "Slot taken", null);
+                            "Doctor: " + docName_book + ", Date: " + date_book +
+                                    " | Status: " + (booked ? "SUCCESS" : "FAILED"));
+
+                    return new Response(booked, booked ? "Booking Successful" : "Slot taken or Error", null);
 
                 case "CANCEL_APPOINTMENT":
                     String appointId_cancel = (String) request.getData().get("appointmentId");
@@ -137,6 +142,7 @@ public class ClientHandler implements Runnable{
                                 .append(a.getAppointmentID())
                                 .append("\">");
 
+                        xmlData.append("<residentId>").append(a.getResidentID()).append("</residentId>");
                         xmlData.append("<doctorId>").append(a.getDoctorID()).append("</doctorId>");
                         xmlData.append("<date>").append(a.getDate()).append("</date>");
                         xmlData.append("<startTime>").append(a.getStartTime()).append("</startTime>");
@@ -345,18 +351,6 @@ public class ClientHandler implements Runnable{
                     residentService.deleteResident(resIdToDelete);
                     logger.log("ADMIN", "DELETE_ACCOUNT", "Resident ID: " + resIdToDelete + " deleted");
                     return new Response(true, "Account Deleted", null);
-
-                case "DELETE_DOCTOR":
-                    String docIdToDelete = (String) request.getData().get("doctorId");
-                    doctorService.deleteDoctor(docIdToDelete);
-                    logger.log("ADMIN", "DELETE_DOCTOR", "Doctor ID: " + docIdToDelete + " deleted");
-                    return new Response(true, "Doctor Deleted", null);
-
-                case "DELETE_RESIDENT":
-                    String resIdToDeleteRes = (String) request.getData().get("residentId");
-                    residentService.deleteResident(resIdToDeleteRes);
-                    logger.log("ADMIN", "DELETE_RESIDENT", "Resident ID: " + resIdToDeleteRes + " deleted");
-                    return new Response(true, "Resident Deleted", null);
 
                 // RETRIEVAL OPERATIONS
                 case "GET_DOCTORS":
