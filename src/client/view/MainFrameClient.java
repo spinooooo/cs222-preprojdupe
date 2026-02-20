@@ -101,11 +101,8 @@ public class MainFrameClient extends JFrame {
 
         // This array defines your headers.
         // We added "Seats" back so people can see the available spots.
-        String[] columnsSchedulesTable = {
-                "Schedule ID",
-                "Doctor Name",
-                "Appointment Date"
-        };
+        // Match the controller: exactly 3 headers
+        String[] columnsSchedulesTable = {"ID", "Doctor Name", "Date"};
 
         schedulesTableModel = new DefaultTableModel(columnsSchedulesTable, 0) {
             @Override
@@ -113,6 +110,7 @@ public class MainFrameClient extends JFrame {
                 return false;
             }
         };
+
 
         schedulesTable.setModel(schedulesTableModel);
     }

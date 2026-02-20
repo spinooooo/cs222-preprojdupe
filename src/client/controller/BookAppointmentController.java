@@ -52,25 +52,23 @@ public class BookAppointmentController {
         for (Schedule schedule : schedulesList) {
             String docId = schedule.getDoctorID();
 
-            // 1. Combine First and Last Name
-            // 2. This will only work if the ID in schedules.xml matches resUsers.xml!
+            // Fetches First + Last name from the Doctor object found via ID
             String docName = this.doctorManager.findDoctorById(docId)
                     .map(d -> d.getFirstName() + " " + d.getLastName())
                     .orElse("Unknown Doctor");
 
+            // ONLY 3 COLUMNS: ID, Full Name, and Date
             model.addRow(new Object[]{
-                    schedule.getScheduleID(), // Hidden ID
-                    docName,                  // Combined First and Last Name
-                    schedule.getDate()        // Date (Removed the "5" here)
+                    schedule.getScheduleID(),
+                    docName,
+                    schedule.getDate()
             });
         }
 
-        // Hide Column 0
-        if (frame.getSchedulesTable().getColumnCount() > 0) {
-            frame.getSchedulesTable().getColumnModel().getColumn(0).setMinWidth(0);
-            frame.getSchedulesTable().getColumnModel().getColumn(0).setMaxWidth(0);
-            frame.getSchedulesTable().getColumnModel().getColumn(0).setWidth(0);
-        }
+        // Hide the ID column
+        frame.getSchedulesTable().getColumnModel().getColumn(0).setMinWidth(0);
+        frame.getSchedulesTable().getColumnModel().getColumn(0).setMaxWidth(0);
+        frame.getSchedulesTable().getColumnModel().getColumn(0).setWidth(0);
     }
 
     private int computeAvailableSlots(Schedule schedule, LocalTime start) {
