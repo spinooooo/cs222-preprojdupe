@@ -64,6 +64,41 @@ public class XMLRequestHandler {
         }
     }
 
+    public String buildBookAppointmentRequest(String residentId, String doctorName, String date, String time, String purpose, String scheduleId) {
+        try {
+            DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = factory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "BOOK_APPOINTMENT");
+            doc.appendChild(root);
+
+            // Splitting "9:00-10:00" into "9:00" and "10:00"
+            String[] times = time.split("-");
+            String start = times[0].trim();
+            String end = times[1].trim();
+
+            // THESE MUST MATCH THE SERVER'S KEYS EXACTLY
+            addNode(doc, root, "residentId", residentId);
+            addNode(doc, root, "doctorName", doctorName);
+            addNode(doc, root, "date", date);
+            addNode(doc, root, "startTime", start);
+            addNode(doc, root, "endTime", end);
+            addNode(doc, root, "purpose", purpose);
+            addNode(doc, root, "scheduleId", scheduleId);
+
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString().replaceAll("\n|\r", "");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
 
     /*
     <request type="GET_RES_APPOINTMENTS">

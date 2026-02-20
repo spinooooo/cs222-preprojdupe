@@ -36,8 +36,8 @@ public class MainFrameClient extends JFrame {
 
         this.residentID = residentID;
 
-        initDropdowns();
         initTables();
+        initDropdowns();
         setupMutuallyExclusiveStatusCheckBoxes();
 
         setContentPane(mainPanel);
@@ -96,9 +96,7 @@ public class MainFrameClient extends JFrame {
         };
 
         // 2. Headers for the "Book Appointment" tab (removing the 5)
-        String[] columnsSchedulesTable = {
-                "ID", "Doctor Name", "Date"
-        };
+        String[] columnsSchedulesTable = {"ID", "Doctor Name", "Date"};
 
         // Initialize the Show Appointments Model
         appointmentsTableModel = new DefaultTableModel(columnsAppointmentsTable, 0) {

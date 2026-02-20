@@ -217,6 +217,60 @@ public class XMLDataProcessingHandler {
         saveDoc(doc, resXML);
     }
 
+    public synchronized boolean processBooking(String residentId, String doctorName, String date, String time, String purpose, String scheduleId) {
+        try {
+            // 1. Update appointments.xml
+            Document apptDoc = loadDocument(appointXML);
+            Element apptRoot = apptDoc.getDocumentElement();
+
+            Element newAppt = apptDoc.createElement("appointment");
+            newAppt.setAttribute("id", "A-" + System.currentTimeMillis()); // Generate unique ID
+
+            addNode(apptDoc, newAppt, "residentId", residentId);
+            addNode(apptDoc, newAppt, "doctorName", doctorName);
+            addNode(apptDoc, newAppt, "date", date);
+            addNode(apptDoc, newAppt, "time", time);
+            addNode(apptDoc, newAppt, "purpose", purpose);
+            addNode(apptDoc, newAppt, "status", "PENDING");
+
+            apptRoot.appendChild(newAppt);
+            saveDoc(apptDoc, appointXML);
+
+            // 2. Update schedules.xml to mark as TAKEN
+            Document schedDoc = loadDocument(schedXML);
+            NodeList schedules = schedDoc.getElementsByTagName("schedule");
+
+            for (int i = 0; i < schedules.getLength(); i++) {
+                Element schedEl = (Element) schedules.item(i);
+                if (schedEl.getAttribute("id").equals(scheduleId)) {
+                    // Find or create the <taken> tag
+                    NodeList takenTags = schedEl.getElementsByTagName("taken");
+                    if (takenTags.getLength() > 0) {
+                        takenTags.item(0).setTextContent("true");
+                    } else {
+                        Element taken = schedDoc.createElement("taken");
+                        taken.setTextContent("true");
+                        schedEl.appendChild(taken);
+                    }
+                    break;
+                }
+            }
+            saveDoc(schedDoc, schedXML);
+
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    // Helper needed for the code above
+    private void addNode(Document doc, Element parent, String tag, String value) {
+        Element node = doc.createElement(tag);
+        node.setTextContent(value);
+        parent.appendChild(node);
+    }
+
     public synchronized void saveDoctors(List<Doctor> doctors){
 
         Document doc = loadDocument(docXML);
@@ -476,6 +530,7 @@ public class XMLDataProcessingHandler {
 
         saveDoc(doc, appointXML);
     }
+
 
 
 }

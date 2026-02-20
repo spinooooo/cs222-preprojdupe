@@ -22,49 +22,29 @@ public class AppointmentService {
     }
 
     // CREATE with concurrency protection
-    public boolean bookAppointment(String residentId,
-                                   String doctorId,
-                                   String date,
-                                   String startTime,
-                                   String endTime,
-                                   String purpose) {
-
+    // Updated with 7 parameters to match ClientHandler
+    public boolean bookAppointment(String residentId, String doctorName, String date,
+                                   String startTime, String endTime, String purpose, String scheduleId) {
         synchronized (bookingLock) {
+            try {
+                // Flexible 'H:mm' handles '9:00' and '09:00'
+                java.time.format.DateTimeFormatter timeFormatter = java.time.format.DateTimeFormatter.ofPattern("H:mm");
 
-            if (repository.slotTaken(doctorId, date, startTime)) {
+                LocalDate parsedDate = LocalDate.parse(date);
+                LocalTime parsedStart = LocalTime.parse(startTime, timeFormatter);
+                LocalTime parsedEnd = LocalTime.parse(endTime, timeFormatter);
 
-                logger.log(
-                        residentId,
-                        "BOOK_APPOINTMENT_FAILED",
-                        doctorId + " " + date + " " + startTime
+                model.Appointment appt = new model.Appointment(
+                        java.util.UUID.randomUUID().toString(), parsedDate, residentId, doctorName, purpose, parsedStart, parsedEnd
                 );
+                repository.save(appt);
 
+                logger.log(residentId, "BOOK_APPOINTMENT_SUCCESS", appt.getAppointmentID());
+                return true;
+            } catch (Exception e) {
+                e.printStackTrace();
                 return false;
             }
-
-            LocalDate parsedDate = LocalDate.parse(date);
-            LocalTime parsedStart = LocalTime.parse(startTime);
-            LocalTime parsedEnd = LocalTime.parse(endTime);
-
-            Appointment appointment = new Appointment(
-                    UUID.randomUUID().toString(),
-                    parsedDate,
-                    doctorId,
-                    residentId,
-                    purpose,
-                    parsedStart,
-                    parsedEnd
-            );
-
-            repository.save(appointment);
-
-            logger.log(
-                    residentId,
-                    "BOOK_APPOINTMENT_SUCCESS",
-                    appointment.getAppointmentID()
-            );
-
-            return true;
         }
     }
 
