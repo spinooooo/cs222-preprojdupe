@@ -1,8 +1,19 @@
 package client.modelmanager;
 
+import model.Appointment;
 import model.Schedule;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.NodeList;
 
+import javax.xml.parsers.DocumentBuilderFactory;
+import javax.xml.transform.Transformer;
+import javax.xml.transform.TransformerFactory;
+import javax.xml.transform.dom.DOMSource;
+import javax.xml.transform.stream.StreamResult;
+import java.io.File;
 import java.time.DayOfWeek;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -60,4 +71,69 @@ public class ScheduleManager {
     public List<Schedule> getAllSchedules() {
         return new ArrayList<>(schedules);
     }
+
+    // Method to load only available schedules
+    // Inside ScheduleManager.java
+
+    public List<Schedule> loadSchedulesFromXML() {
+        List<Schedule> list = new ArrayList<>();
+        try {
+            File file = new File("res/schedules.xml"); //
+            DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+            Document doc = dbf.newDocumentBuilder().parse(file);
+            NodeList nodes = doc.getElementsByTagName("schedule");
+
+            for (int i = 0; i < nodes.getLength(); i++) {
+                Element el = (Element) nodes.item(i);
+                String id = el.getAttribute("id");
+                String docId = el.getElementsByTagName("doctorId").item(0).getTextContent();
+                String dateStr = el.getElementsByTagName("date").item(0).getTextContent();
+
+                boolean isTaken = false;
+                NodeList takenNode = el.getElementsByTagName("taken");
+                if (takenNode.getLength() > 0) {
+                    isTaken = Boolean.parseBoolean(takenNode.item(0).getTextContent());
+                }
+
+                if (!isTaken) {
+                    // FIX: Create the empty list here so the constructor is happy
+                    List<Appointment> emptyAppts = new ArrayList<>();
+
+                    // Now you are passing 4 arguments: (String, String, LocalDate, List)
+                    list.add(new Schedule(id, docId, LocalDate.parse(dateStr), emptyAppts));
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return list;
+    }
+
+    // Method to "flip the switch" on a schedule
+    public void markScheduleAsTaken(String scheduleId, boolean status) {
+        try {
+            File file = new File("res/schedules.xml");
+            Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file);
+            NodeList nodes = doc.getElementsByTagName("schedule");
+
+            for (int i = 0; i < nodes.getLength(); i++) {
+                Element el = (Element) nodes.item(i);
+                if (el.getAttribute("id").equals(scheduleId)) {
+                    NodeList takenTags = el.getElementsByTagName("taken");
+                    if (takenTags.getLength() > 0) {
+                        takenTags.item(0).setTextContent(String.valueOf(status));
+                    } else {
+                        Element taken = doc.createElement("taken");
+                        taken.setTextContent(String.valueOf(status));
+                        el.appendChild(taken);
+                    }
+                }
+            }
+            // Save XML
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
+            transformer.transform(new DOMSource(doc), new StreamResult(file));
+        } catch (Exception e) { e.printStackTrace(); }
+    }
+
+
 }

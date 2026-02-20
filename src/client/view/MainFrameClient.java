@@ -99,18 +99,12 @@ public class MainFrameClient extends JFrame {
                 "Status"
         };
 
+        // This array defines your headers.
+        // We added "Seats" back so people can see the available spots.
         String[] columnsSchedulesTable = {
                 "Schedule ID",
-                "Date",
-                "Doctor",
-                "Capacity"
-        };
-
-        appointmentsTableModel = new DefaultTableModel(columnsAppointmentsTable, 0) {
-            @Override
-            public boolean isCellEditable(int row, int column) {
-                return false;
-            }
+                "Doctor Name",
+                "Appointment Date"
         };
 
         schedulesTableModel = new DefaultTableModel(columnsSchedulesTable, 0) {
@@ -120,7 +114,6 @@ public class MainFrameClient extends JFrame {
             }
         };
 
-        appointmentsTable.setModel(appointmentsTableModel);
         schedulesTable.setModel(schedulesTableModel);
     }
 
