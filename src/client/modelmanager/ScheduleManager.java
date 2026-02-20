@@ -88,10 +88,13 @@ public class ScheduleManager {
                 Element el = (Element) nodes.item(i);
                 String id = el.getAttribute("id");
 
+                // Inside your loading loop
+                NodeList nameList = el.getElementsByTagName("doctorName");
+                String docName = (nameList.getLength() > 0) ? nameList.item(0).getTextContent() : "Unknown Doctor";
+
                 // SAFE EXTRACTION: Check if tags exist before calling getTextContent()
                 String docId = getSafeText(el, "doctorId", "Unknown ID");
                 String dateStr = getSafeText(el, "date", LocalDate.now().toString());
-                String docName = getSafeText(el, "doctorName", "Unknown Doctor");
 
                 // ... (Your existing logic for isTaken and takenSlots) ...
 
