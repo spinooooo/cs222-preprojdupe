@@ -215,10 +215,11 @@ public class XMLRequestHandler {
 
     /*
     <request type="REMOVE_APPOINTMENT">
+        <residentId>R-1234</residentId>
         <appointmentId>A-1234</appointmentId>
     </request>
      */
-    public String buildRemoveAppointmentRequest(String appointmentID) {
+    public String buildRemoveAppointmentRequest(String residentID, String appointmentID) {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
@@ -228,6 +229,7 @@ public class XMLRequestHandler {
             root.setAttribute("type", "REMOVE_APPOINTMENT");
             doc.appendChild(root);
 
+            addNode(doc, root, "residentId", residentID);
             addNode(doc, root, "appointmentId", appointmentID);
 
             TransformerFactory transformerFactory = TransformerFactory.newInstance();
