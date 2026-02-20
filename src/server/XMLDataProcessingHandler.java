@@ -168,6 +168,8 @@ public class XMLDataProcessingHandler {
         try {
             Transformer transformer = TransformerFactory.newInstance().newTransformer();
             transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "no");
+            transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "2");
             transformer.transform(new DOMSource(doc), new StreamResult(new File(filename)));
         } catch (Exception e) { throw new RuntimeException(e); }
     }
@@ -352,13 +354,14 @@ public class XMLDataProcessingHandler {
         Document doc = loadDocument(healthCenterXML);
         Element root = doc.getDocumentElement();
 
-        // Clear ONLY standalone appointment tags (if you have them)
+        // Clear ONLY standalone appointment tags and their whitespace
         NodeList existing = root.getElementsByTagName("appointment");
-        // Note: If appointments are nested inside schedules,
-        // you usually save them via saveSchedules instead.
         while (existing.getLength() > 0) {
             root.removeChild(existing.item(0));
         }
+
+        // Remove empty text nodes (whitespace) to prevent blank lines
+        removeEmptyTextNodes(root);
 
         for (Appointment a : appointments) {
             Element appt = doc.createElement("appointment");
@@ -398,5 +401,19 @@ public class XMLDataProcessingHandler {
 
         // 4. Save back to the dedicated admin file
         saveDoc(doc, adminXML);
+    }
+
+    private void removeEmptyTextNodes(Element element) {
+        NodeList children = element.getChildNodes();
+        for (int i = children.getLength() - 1; i >= 0; i--) {
+            Node node = children.item(i);
+            if (node.getNodeType() == Node.TEXT_NODE) {
+                String textContent = node.getTextContent();
+                // Remove if whitespace-only
+                if (textContent == null || textContent.trim().isEmpty()) {
+                    element.removeChild(node);
+                }
+            }
+        }
     }
 }

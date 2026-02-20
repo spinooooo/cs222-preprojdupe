@@ -130,6 +130,11 @@ public class LoginController {
                                 xmlHandler,
                                 id
                         );
+
+                        new DoctorAppointmentsController(
+                                doctorView,
+                                "Charles M Leclerc"
+                        );
                     }
                     case "LOGIN_ADMIN" -> {
                         MainFrameAdmin adminView = new MainFrameAdmin();

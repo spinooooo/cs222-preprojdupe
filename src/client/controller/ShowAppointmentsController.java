@@ -21,6 +21,7 @@ public class ShowAppointmentsController {
     private XMLResponseHandler xmlResponseHandler;
 
     private List<Appointment> allAppointments = new ArrayList<>();
+    private Timer refreshTimer;
 
     public ShowAppointmentsController(MainFrameClient frame, ClientConnection connection) {
         this.frame = frame;
@@ -32,6 +33,20 @@ public class ShowAppointmentsController {
         initListeners();
         fetchAppointmentsFromServer();
         populateAppointments(allAppointments);
+
+        // Start automatic refresh every 2 seconds
+        startAutoRefresh();
+    }
+
+    private void startAutoRefresh() {
+        refreshTimer = new Timer(2000, e -> refreshAppointments());
+        refreshTimer.start();
+    }
+
+    public void stopAutoRefresh() {
+        if (refreshTimer != null) {
+            refreshTimer.stop();
+        }
     }
 
     // method na kukunin na kabuoan ng appointments list sa server
@@ -91,8 +106,18 @@ public class ShowAppointmentsController {
     }
 
     public void refreshAppointments() {
+        // Store currently selected row to restore after refresh
+        JTable table = frame.getAppointmentsTable();
+        int selectedRow = table.getSelectedRow();
+
         fetchAppointmentsFromServer();
         populateAppointments(allAppointments);
+        applyFilters();
+
+        // Restore selection if it still exists and is valid
+        if (selectedRow >= 0 && selectedRow < table.getRowCount()) {
+            table.setRowSelectionInterval(selectedRow, selectedRow);
+        }
     }
 
     private void initListeners() {
@@ -223,31 +248,36 @@ public class ShowAppointmentsController {
                 return;
             }
 
+            // Single confirmation dialog
             boolean confirm = frame.showConfirmPrompt(
-                    "Are you sure you want to permanently remove this appointment?"
+                    "Are you sure you want to permanently remove this appointment? This action cannot be undone."
             );
             if (!confirm) return;
 
+            // Build request
             String xmlRequest = xmlHandler.buildRemoveAppointmentRequest(selected.getAppointmentID());
             if (xmlRequest == null) {
                 frame.showMessage("Failed to create remove request.");
                 return;
             }
 
+            // Send to server
             connection.send(xmlRequest);
             String response = connection.receive();
 
+            // Check response
             if (response != null && xmlResponseHandler.isSuccess(response)) {
-                frame.showMessage("Appointment removed successfully.");
+                // Remove from local list and table
                 allAppointments.remove(selected);
                 applyFilters();
+                frame.showMessage("Appointment removed successfully.");
             } else {
-                frame.showMessage("Failed to remove appointment.");
+                frame.showMessage("Failed to remove appointment from server.");
             }
         } catch (Exception e) {
             System.err.println("Error removing appointment: " + e.getMessage());
             e.printStackTrace();
-            frame.showMessage("Error: " + e.getMessage());
+            frame.showMessage("Error removing appointment: " + e.getMessage());
         }
     }
 

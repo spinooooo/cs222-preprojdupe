@@ -62,6 +62,7 @@ public class MainFrameDoctor extends JFrame {
     private JButton editName;
     private JButton editSpecialization;
     private JTextPane details;
+    private JLabel appointmentListLabel;
 
     public MainFrameDoctor() {
         super();
@@ -215,6 +216,22 @@ public class MainFrameDoctor extends JFrame {
 
     public JButton getEditSpecialization() {
         return editSpecialization;
+    }
+
+    public JComboBox getAppointmentDate() {
+        return appointmentDate;
+    }
+
+    public JList getNamesList() {
+        return namesList;
+    }
+
+    public JList getDateList() {
+        return dateList;
+    }
+
+    public JLabel getAppointmentListLabel() {
+        return appointmentListLabel;
     }
 }
 
