@@ -3,7 +3,7 @@
     <doctor id="d-1">
         <firstname>Charles</firstname>
         <lastname>M Leclerc</lastname>
-        <specialization>General</specialization>
+        <specialization>Dentist</specialization>
         <status>ACTIVE</status>
         <password>doc-2MTA2</password>
     </doctor>
