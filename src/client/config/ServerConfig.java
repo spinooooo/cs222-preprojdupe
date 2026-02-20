@@ -104,8 +104,9 @@ public class ServerConfig {
      */
     private void createDefaultProfiles() {
         profiles.put("localhost", new ServerProfile("localhost", "127.0.0.1", 6767, "Local testing on same machine"));
-        profiles.put("default", new ServerProfile("default", "192.168.1.102", 6767, "Network connection to server (WiFi)"));
-        profiles.put("ethernet", new ServerProfile("ethernet", "192.168.1.102", 6767, "Network connection to server (Ethernet)"));
+        profiles.put("default", new ServerProfile("default", "192.168.1.101", 6767, "Network connection to server (WiFi)"));
+        profiles.put("ethernet", new ServerProfile("ethernet", "192.168.1.101", 6767, "Network connection to server (Ethernet)"));
+        profiles.put("auto", new ServerProfile("auto", "AUTO", 6767, "Auto-detect local IP address"));
 
         saveProfiles();
     }
@@ -192,6 +193,7 @@ public class ServerConfig {
         private String ip;
         private int port;
         private String description;
+        private String resolvedIp; // Cache for resolved IP
 
         public ServerProfile(String name) {
             this.name = name;
@@ -206,8 +208,27 @@ public class ServerConfig {
 
         // Getters and Setters
         public String getName() { return name; }
-        public String getIp() { return ip; }
-        public void setIp(String ip) { this.ip = ip; }
+
+        /**
+         * Get the IP address, auto-detecting if marked as "AUTO"
+         */
+        public String getIp() {
+            if ("AUTO".equals(ip)) {
+                // Cache the resolved IP to avoid repeated detection
+                if (resolvedIp == null) {
+                    resolvedIp = NetworkDetector.getLocalIPAddress();
+                    System.out.println("Auto-detected IP for profile '" + name + "': " + resolvedIp);
+                }
+                return resolvedIp;
+            }
+            return ip;
+        }
+
+        public void setIp(String ip) {
+            this.ip = ip;
+            this.resolvedIp = null; // Clear cache when IP is updated
+        }
+
         public int getPort() { return port; }
         public void setPort(int port) { this.port = port; }
         public String getDescription() { return description; }
@@ -215,7 +236,7 @@ public class ServerConfig {
 
         @Override
         public String toString() {
-            return name + " (" + ip + ":" + port + ")";
+            return name + " (" + getIp() + ":" + port + ")";
         }
     }
 }

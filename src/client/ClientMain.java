@@ -13,6 +13,10 @@ public class ClientMain {
         // Load configuration system
         ServerConfig config = new ServerConfig();
 
+        System.out.println("====================================");
+        System.out.println("Configuration loaded from: config/server-profiles.properties");
+        System.out.println("====================================");
+
         // Parse command-line arguments for server IP and port
         String serverIP = null;
         int serverPort = -1;
@@ -71,6 +75,11 @@ public class ClientMain {
 
         final String finalServerIP = serverIP;
         final int finalServerPort = serverPort;
+
+        System.out.println("====================================");
+        System.out.println("Active Profile: " + profile.getName());
+        System.out.println("Server Address: " + finalServerIP + ":" + finalServerPort);
+        System.out.println("====================================\n");
 
         SwingUtilities.invokeLater(() -> {
             try {
