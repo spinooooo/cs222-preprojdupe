@@ -3,26 +3,26 @@ package server.service;
 import model.Schedule;
 import model.Appointment;
 import server.repo.ScheduleRepo;
+
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 public class ScheduleService {
-    private ScheduleRepo repository;
 
-    public ScheduleService(){
+    private final ScheduleRepo repository;
+
+    public ScheduleService() {
         this.repository = new ScheduleRepo();
     }
 
     public Schedule addSchedule(String doctorId, String date, String time) {
 
-        String scheduleId = "s-" + (repository.getSchedules().size() + 1);
-
-
         if (repository.exists(doctorId, date)) {
             return null;
         }
 
+        String scheduleId = "s-" + (repository.getSchedules().size() + 1);
 
         LocalDate localDate = LocalDate.parse(date);
 
@@ -30,15 +30,15 @@ public class ScheduleService {
                 scheduleId,
                 doctorId,
                 localDate,
-                new ArrayList<Appointment>()
+                new ArrayList<>()
         );
 
         repository.save(schedule);
         return schedule;
     }
 
-    public void deleteByDoctorAndDate(String doctorId, String date) {
-        repository.deleteByDoctorAndDate(doctorId, date);
+    public void deleteByDoctorAndMonth(String doctorId, int year, int month) {
+        repository.deleteByDoctorAndMonth(doctorId, year, month);
     }
 
     public List<Schedule> getAllSchedules() {

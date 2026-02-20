@@ -73,14 +73,11 @@ public class MainFrameDoctor extends JFrame {
         initializeMonths();
         initializeTables();
 
-        createSchedCalendar.setDefaultRenderer(
-                Object.class,
-                new AvailabilityCellMarker()
-        );
 
         // Initialize logout button if not created by the form designer
         if (logoutButton == null) {
             logoutButton = new JButton("Logout");
+            logoutButton.setFont(new Font("Franklin Gothic Book", Font.PLAIN, 18));
             homePanel.add(logoutButton, BorderLayout.SOUTH);
         }
 
@@ -192,6 +189,9 @@ public class MainFrameDoctor extends JFrame {
         SwingUtilities.invokeLater(MainFrameDoctor::new);
     }
 
+    public JTabbedPane getScheduleTabs() {
+        return tabbedPane2; // create/edit tabs
+    }
 
 }
 
