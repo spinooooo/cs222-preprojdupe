@@ -53,7 +53,7 @@
                   <text value="Surname"/>
                 </properties>
               </component>
-              <component id="d0b6f" class="javax.swing.JTextField" binding="textField1" default-binding="true">
+              <component id="d0b6f" class="javax.swing.JTextField" binding="surnameField">
                 <constraints/>
                 <properties>
                   <columns value="15"/>
@@ -65,7 +65,7 @@
                   <text value="Given Name"/>
                 </properties>
               </component>
-              <component id="180b7" class="javax.swing.JTextField" binding="textField2" default-binding="true">
+              <component id="180b7" class="javax.swing.JTextField" binding="givenNameField">
                 <constraints/>
                 <properties>
                   <columns value="15"/>
@@ -77,7 +77,7 @@
                   <text value="M.I."/>
                 </properties>
               </component>
-              <component id="45f1f" class="javax.swing.JTextField" binding="textField3" default-binding="true">
+              <component id="45f1f" class="javax.swing.JTextField" binding="middleNameField">
                 <constraints/>
                 <properties>
                   <columns value="3"/>
@@ -98,7 +98,7 @@
                   <text value="Date of Birth (yyyy-mm-dd)"/>
                 </properties>
               </component>
-              <component id="9aa76" class="javax.swing.JTextField" binding="textField4" default-binding="true">
+              <component id="9aa76" class="javax.swing.JTextField" binding="dobField">
                 <constraints/>
                 <properties>
                   <columns value="15"/>
@@ -146,7 +146,7 @@
                   <text value="Address"/>
                 </properties>
               </component>
-              <component id="45d83" class="javax.swing.JTextField" binding="textField5" default-binding="true">
+              <component id="45d83" class="javax.swing.JTextField" binding="addressField">
                 <constraints/>
                 <properties>
                   <columns value="20"/>
@@ -167,7 +167,7 @@
                   <text value="Phone Number"/>
                 </properties>
               </component>
-              <component id="69b0b" class="javax.swing.JTextField" binding="textField6" default-binding="true">
+              <component id="69b0b" class="javax.swing.JTextField" binding="contactField">
                 <constraints/>
                 <properties>
                   <columns value="15"/>

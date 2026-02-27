@@ -36,7 +36,7 @@ public class LoginController {
 
         view.getRegisterButton().addActionListener(e -> {
             RegisterResident registerView = new RegisterResident();
-            new RegisterController(registerView, this.connection, view); // pass login view
+            new RegisterResidentController(registerView, this.connection, view); // pass login view
 
             registerView.pack();
             registerView.setLocationRelativeTo(view);

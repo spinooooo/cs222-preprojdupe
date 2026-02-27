@@ -789,7 +789,7 @@ public class XMLRequestHandler {
         }
     }
 
-    public String buildRegisterResidentRequest(String fullName, String contact) {
+    public String buildRegisterResidentRequest(String fullName, String dob, String gender, String address, String contact) {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
@@ -801,6 +801,9 @@ public class XMLRequestHandler {
 
             // IMPORTANT: direct children of <request>
             addNode(doc, root, "name", fullName);
+            addNode(doc, root, "dob", dob);
+            addNode(doc, root, "gender", gender);
+            addNode(doc, root, "address", address);
             addNode(doc, root, "contact", contact);
 
 

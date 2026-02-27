@@ -6,15 +6,19 @@ import client.connection.ClientConnection;
 import client.modelmanager.XMLRequestHandler;
 import client.modelmanager.XMLResponseHandler;
 import javax.swing.JOptionPane;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 
-public class RegisterController {
+public class RegisterResidentController {
     private final LoginForm loginForm;
     private RegisterResident view;
     private ClientConnection connection;
     private XMLRequestHandler xmlHandler;
     private XMLResponseHandler xmlResponseHandler;
 
-    public RegisterController(RegisterResident view, ClientConnection connection, LoginForm loginForm) {
+    public RegisterResidentController(RegisterResident view, ClientConnection connection, LoginForm loginForm) {
         this.view = view;
         this.connection = connection;
         this.loginForm = loginForm;
@@ -38,14 +42,43 @@ public class RegisterController {
     private void handleRegistration() {
 
         String fullName = view.getGivenName() + " " + view.getMiddleInitial() + " " + view.getSurname();
+        String dob = view.getDOB().trim();
+        String gender = view.getGender();
+        String address = view.getAddress();
         String contact = view.getPhone();
 
+        // name null check
         if (view.getSurname().isEmpty() || view.getGivenName().isEmpty()) {
             JOptionPane.showMessageDialog(view, "Name fields cannot be empty!");
             return;
         }
 
-        String xmlRequest = xmlHandler.buildRegisterResidentRequest(fullName, contact);
+        // dob null check
+        if (dob == null || dob.equals("")) {
+            JOptionPane.showMessageDialog(view, "Date of Birth cannot be empty!");
+            return;
+        }
+
+        // dob format check
+        if (!isValidDate(dob)) {
+            JOptionPane.showMessageDialog(view, "Please follow yyyy-mm-dd format (2020-02-14");
+            return;
+        }
+
+        // sex check or gender check... asta
+        if (gender == null || gender.equals("")) {
+            JOptionPane.showMessageDialog(null, "Please enter your sex");
+            return;
+        }
+
+        // address null check
+        if (address == null || address.equals("")) {
+            JOptionPane.showMessageDialog(null, "Please enter your address");
+            return;
+        }
+
+
+        String xmlRequest = xmlHandler.buildRegisterResidentRequest(fullName, dob, gender, address, contact);
 
         try {
             if (!connection.connect()) {
@@ -92,6 +125,20 @@ public class RegisterController {
             JOptionPane.showMessageDialog(view, "Error: " + ex.getMessage());
         } finally {
             connection.disconnect();
+        }
+    }
+
+    public static boolean isValidDate(String input) {
+
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("uuuu-MM-dd")
+                        .withResolverStyle(ResolverStyle.STRICT);
+
+        try {
+            LocalDate.parse(input, formatter);
+            return true;
+        } catch (DateTimeParseException e) {
+            return false;
         }
     }
 }
