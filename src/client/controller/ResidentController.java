@@ -24,10 +24,10 @@ public class ResidentController {
     private ShowAppointmentsController showAppointmentsController;
 
 
-    public ResidentController(MainFrameClient view) {
+    public ResidentController(MainFrameClient view, ClientConnection connection) {
         this.view = view;
 
-        this.connection = new ClientConnection("localhost", 6767);
+        this.connection = connection;
         this.xmlHandler = new XMLRequestHandler();
 
         // Connect to the server

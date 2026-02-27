@@ -1,7 +1,7 @@
 package client.controller;
 
 import client.view.LoginForm;
-import client.view.RegisterForm;
+import client.view.RegisterResident;
 import client.connection.ClientConnection;
 import client.modelmanager.XMLRequestHandler;
 import client.modelmanager.XMLResponseHandler;
@@ -9,12 +9,12 @@ import javax.swing.JOptionPane;
 
 public class RegisterController {
     private final LoginForm loginForm;
-    private RegisterForm view;
+    private RegisterResident view;
     private ClientConnection connection;
     private XMLRequestHandler xmlHandler;
     private XMLResponseHandler xmlResponseHandler;
 
-    public RegisterController(RegisterForm view, ClientConnection connection, LoginForm loginForm) {
+    public RegisterController(RegisterResident view, ClientConnection connection, LoginForm loginForm) {
         this.view = view;
         this.connection = connection;
         this.loginForm = loginForm;

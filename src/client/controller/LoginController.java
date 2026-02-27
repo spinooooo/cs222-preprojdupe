@@ -2,15 +2,13 @@ package client.controller;
 
 import client.connection.ClientConnection;
 import client.modelmanager.AdminManager;
-import client.modelmanager.DoctorManager;
 import client.modelmanager.ScheduleManager;
 import client.modelmanager.XMLRequestHandler;
 import client.view.LoginForm;
 import client.view.MainFrameClient;
 import client.view.Admin.MainFrameAdmin;
 import client.view.MainFrameDoctor.MainFrameDoctor;
-import client.view.RegisterForm;
-import model.Admin;
+import client.view.RegisterResident;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 
@@ -37,7 +35,7 @@ public class LoginController {
         view.getLoginButton().addActionListener(e -> doLogin());
 
         view.getRegisterButton().addActionListener(e -> {
-            RegisterForm registerView = new RegisterForm();
+            RegisterResident registerView = new RegisterResident();
             new RegisterController(registerView, this.connection, view); // pass login view
 
             registerView.pack();
@@ -150,7 +148,7 @@ public class LoginController {
                         resView.setLocationRelativeTo(null);
                         resView.setVisible(true);
 
-                        new ResidentController(resView);
+                        new ResidentController(resView, connection);
                     }
                 }
             } catch (Exception e) {

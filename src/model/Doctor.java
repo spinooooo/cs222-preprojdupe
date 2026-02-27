@@ -1,13 +1,20 @@
 package model;
 
+import java.time.LocalDate;
+
 public class Doctor {
     private String lastName;
     private String firstName;
+    private String middleName;
     private String ID;
     private String specialization;
     private Schedule schedule;
     private String status;
     private String password;
+    private String gender;
+    private String address;
+    private String phone;
+    private LocalDate dob;
 
     public Doctor () {
         this.firstName = "";
@@ -18,13 +25,19 @@ public class Doctor {
         this.password = "";
     }
 
-    public Doctor (String fN, String lN, String ID, String spe,String status) {
+    public Doctor (String fN, String lN, String mN, String ID, String spe,String status,
+                   String gender, String address, String phone, LocalDate dob) {
         this.firstName = fN;
         this.lastName = lN;
+        this.middleName = mN;
         this.ID = ID;
         this.specialization = spe;
         this.status = status;
         this.password = "";
+        this.gender = gender;
+        this.address = address;
+        this.phone = phone;
+        this.dob = dob;
     }
 
     public String getID() {
@@ -81,5 +94,45 @@ public class Doctor {
 
     public String toString() {
         return "Dr. " + firstName + " " + lastName + " - " + specialization;
+    }
+
+    public String getMiddleName() {
+        return middleName;
+    }
+
+    public void setMiddleName(String middleName) {
+        this.middleName = middleName;
+    }
+
+    public String getGender() {
+        return gender;
+    }
+
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public LocalDate getDob() {
+        return dob;
+    }
+
+    public void setDob(LocalDate dob) {
+        this.dob = dob;
     }
 }

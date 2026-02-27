@@ -2,7 +2,7 @@ package client.view;
 
 import javax.swing.*;
 
-public class RegisterForm extends JFrame {
+public class RegisterResident extends JFrame {
     private JPanel panel1;
     private JButton submitRegistrationButton;
     private JButton loginButton;
@@ -21,7 +21,7 @@ public class RegisterForm extends JFrame {
     private JTextField textField5;
     private JTextField textField6;
 
-    public RegisterForm() {
+    public RegisterResident() {
         super();
         setTitle("Resident Registration");
         setContentPane(panel1);
