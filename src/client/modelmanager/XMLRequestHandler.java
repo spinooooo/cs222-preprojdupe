@@ -820,6 +820,38 @@ public class XMLRequestHandler {
         }
     }
 
+    public String buildRegisterDoctorRequest(String fullName, String dob, String gender, String address, String contact, String specialty) {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "REGISTER_ACCOUNT");
+            doc.appendChild(root);
+
+            // IMPORTANT: direct children of <request>
+            addNode(doc, root, "name", fullName);
+            addNode(doc, root, "dob", dob);
+            addNode(doc, root, "gender", gender);
+            addNode(doc, root, "address", address);
+            addNode(doc, root, "contact", contact);
+            addNode(doc, root, "specialty", specialty);
+
+
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString().replaceAll("\n|\r", "");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
 
 
     public String buildPromoteToDoctorRequest(String residentId) {

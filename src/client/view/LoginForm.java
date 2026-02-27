@@ -7,9 +7,10 @@ public class LoginForm extends JFrame {
 
     private JPanel panel1;
     private JButton loginButton;
-    private JButton registerButton;
+    private JButton registerResidentButton;
     private JTextField textField1;
     private JPasswordField passwordField1;
+    private JButton registerDoctorButton;
 
     public LoginForm() {
         super();
@@ -37,7 +38,11 @@ public class LoginForm extends JFrame {
         return loginButton;
     }
 
-    public JButton getRegisterButton() {
-        return registerButton;
+    public JButton getRegisterResidentButton() {
+        return registerResidentButton;
+    }
+
+    public JButton getRegisterDoctorButton() {
+        return registerDoctorButton;
     }
 }

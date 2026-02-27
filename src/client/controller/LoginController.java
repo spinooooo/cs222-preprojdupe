@@ -34,7 +34,7 @@ public class LoginController {
 
         view.getLoginButton().addActionListener(e -> doLogin());
 
-        view.getRegisterButton().addActionListener(e -> {
+        view.getRegisterResidentButton().addActionListener(e -> {
             RegisterResident registerView = new RegisterResident();
             new RegisterResidentController(registerView, this.connection, view); // pass login view
 
@@ -43,6 +43,17 @@ public class LoginController {
             registerView.setVisible(true);
 
             view.setVisible(false); // hide login
+        });
+
+        view.getRegisterDoctorButton().addActionListener(e -> {
+            RegisterResident registerView = new RegisterResident();
+            new RegisterResidentController(registerView, this.connection, view);
+
+            registerView.pack();
+            registerView.setLocationRelativeTo(view);
+            registerView.setVisible(true);
+
+            view.setVisible(false);
         });
 
 

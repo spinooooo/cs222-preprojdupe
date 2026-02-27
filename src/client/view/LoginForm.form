@@ -28,10 +28,16 @@
               <text value="Login"/>
             </properties>
           </component>
-          <component id="80ff0" class="javax.swing.JButton" binding="registerButton" default-binding="true">
+          <component id="80ff0" class="javax.swing.JButton" binding="registerResidentButton">
             <constraints/>
             <properties>
-              <text value="Register"/>
+              <text value="Register as Resident"/>
+            </properties>
+          </component>
+          <component id="58ee8" class="javax.swing.JButton" binding="registerDoctorButton">
+            <constraints/>
+            <properties>
+              <text value="Register as Doctor"/>
             </properties>
           </component>
         </children>
