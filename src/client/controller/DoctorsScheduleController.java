@@ -381,7 +381,7 @@
                     String first = getChildText(d, "firstname");
                     String last  = getChildText(d, "lastname");
                     String spec  = getChildText(d, "specialization");
-                    String status = getChildText(d, "status"); // ✅ included in GET_DOCTORS
+                    String status = getChildText(d, "status"); // included in GET_DOCTORS
 
                     DoctorProfile p = new DoctorProfile();
                     p.id = id;

@@ -8,12 +8,7 @@ public class MainFrameAdmin extends JFrame{
     private JPanel textContainer;
     private JLabel text;
     private JTabbedPane Users;
-    private JPanel DoctorsPane;
-    private JPanel ResidentsPane;
-    private JPanel drTextCont;
-    private JLabel drText;
-    private JPanel resTextCont;
-    private JLabel resText;
+    private JPanel UsersPane;
     private JPanel HomePane;
     private JPanel listContainer;
     private JTextPane totalUsers;
@@ -22,10 +17,17 @@ public class MainFrameAdmin extends JFrame{
     private JPanel actionsDrContainer;
     public JButton editDoctor;
     public JButton deleteDr;
-    private JPanel actionsResContainer;
     public JButton editRes;
     public JButton deleteRes;
     private JButton logoutbtn;
+    private JPanel PendingUsers;
+    private JTabbedPane PannedUsers;
+    private JPanel DoctorUsers;
+    private JPanel ResidentUsers;
+    private JTable residenstList;
+    private JTable penUsersList;
+    private JButton approveBtn;
+    private JTextPane adminName;
 
 
     public MainFrameAdmin() {

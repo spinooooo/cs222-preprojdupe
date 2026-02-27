@@ -27,7 +27,9 @@
           </component>
           <grid id="1725c" layout-manager="BorderLayout" hgap="0" vgap="0">
             <constraints border-constraint="South"/>
-            <properties/>
+            <properties>
+              <background color="-1"/>
+            </properties>
             <border type="none"/>
             <children>
               <component id="673cc" class="javax.swing.JButton" binding="logoutbtn">
@@ -35,6 +37,12 @@
                 <properties>
                   <background color="-10197916"/>
                   <text value="Logout"/>
+                </properties>
+              </component>
+              <component id="b56d" class="javax.swing.JTextPane" binding="adminName">
+                <constraints border-constraint="West"/>
+                <properties>
+                  <font name="Franklin Gothic Book" size="16"/>
                 </properties>
               </component>
             </children>
@@ -75,38 +83,15 @@
               </grid>
             </children>
           </grid>
-          <grid id="3772c" binding="DoctorsPane" layout-manager="BorderLayout" hgap="0" vgap="0">
+          <grid id="3772c" binding="UsersPane" layout-manager="BorderLayout" hgap="0" vgap="0">
             <constraints>
-              <tabbedpane title="Doctor"/>
+              <tabbedpane title="Users"/>
             </constraints>
             <properties>
               <background color="-1"/>
             </properties>
             <border type="none"/>
             <children>
-              <grid id="54103" binding="drTextCont" layout-manager="BorderLayout" hgap="0" vgap="0">
-                <constraints border-constraint="North"/>
-                <properties>
-                  <background color="-1"/>
-                </properties>
-                <border type="none"/>
-                <children>
-                  <component id="8599d" class="javax.swing.JLabel" binding="drText">
-                    <constraints border-constraint="Center"/>
-                    <properties>
-                      <background color="-1"/>
-                      <font name="Franklin Gothic Book" size="18"/>
-                      <text value="Doctors List"/>
-                    </properties>
-                  </component>
-                </children>
-              </grid>
-              <component id="bd33a" class="javax.swing.JTable" binding="doctorsList">
-                <constraints border-constraint="Center"/>
-                <properties>
-                  <background color="-1"/>
-                </properties>
-              </component>
               <grid id="75549" binding="actionsDrContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
                 <constraints border-constraint="South"/>
                 <properties>
@@ -130,63 +115,76 @@
                   </component>
                 </children>
               </grid>
-            </children>
-          </grid>
-          <grid id="b918f" binding="ResidentsPane" layout-manager="BorderLayout" hgap="0" vgap="0">
-            <constraints>
-              <tabbedpane title="Residents"/>
-            </constraints>
-            <properties>
-              <background color="-1"/>
-            </properties>
-            <border type="none"/>
-            <children>
-              <grid id="ba562" binding="resTextCont" layout-manager="BorderLayout" hgap="0" vgap="0">
+              <tabbedpane id="75902" binding="PannedUsers">
                 <constraints border-constraint="North"/>
                 <properties>
                   <background color="-1"/>
                 </properties>
                 <border type="none"/>
                 <children>
-                  <component id="1aa" class="javax.swing.JLabel" binding="resText">
-                    <constraints border-constraint="Center"/>
+                  <grid id="e4cc3" binding="DoctorUsers" layout-manager="BorderLayout" hgap="0" vgap="0">
+                    <constraints>
+                      <tabbedpane title="Doctors"/>
+                    </constraints>
                     <properties>
                       <background color="-1"/>
-                      <font name="Franklin Gothic Book" size="18"/>
-                      <text value="Residents List"/>
                     </properties>
-                  </component>
+                    <border type="none"/>
+                    <children>
+                      <component id="c58ea" class="javax.swing.JTable" binding="doctorsList">
+                        <constraints border-constraint="Center"/>
+                        <properties>
+                          <autoCreateRowSorter value="false"/>
+                          <background color="-1"/>
+                        </properties>
+                      </component>
+                    </children>
+                  </grid>
+                  <grid id="71887" binding="ResidentUsers" layout-manager="BorderLayout" hgap="0" vgap="0">
+                    <constraints>
+                      <tabbedpane title="Residents"/>
+                    </constraints>
+                    <properties>
+                      <background color="-1"/>
+                    </properties>
+                    <border type="none"/>
+                    <children>
+                      <component id="2ef8d" class="javax.swing.JTable" binding="residenstList">
+                        <constraints border-constraint="Center"/>
+                        <properties>
+                          <background color="-1"/>
+                        </properties>
+                      </component>
+                    </children>
+                  </grid>
                 </children>
-              </grid>
-              <component id="edc82" class="javax.swing.JTable" binding="resList">
-                <constraints border-constraint="Center"/>
+              </tabbedpane>
+            </children>
+          </grid>
+          <grid id="842b5" binding="PendingUsers" layout-manager="BorderLayout" hgap="0" vgap="0">
+            <constraints>
+              <tabbedpane title="Pending Accounts"/>
+            </constraints>
+            <properties>
+              <background color="-1"/>
+              <font name="Franklin Gothic Book" size="16"/>
+            </properties>
+            <border type="none"/>
+            <children>
+              <component id="af301" class="javax.swing.JTable" binding="penUsersList">
+                <constraints border-constraint="North"/>
                 <properties>
-                  <autoResizeMode value="4"/>
                   <background color="-1"/>
                 </properties>
               </component>
-              <grid id="bb017" binding="actionsResContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+              <component id="4a6de" class="javax.swing.JButton" binding="approveBtn">
                 <constraints border-constraint="South"/>
-                <properties/>
-                <border type="none"/>
-                <children>
-                  <component id="278e4" class="javax.swing.JButton" binding="editRes">
-                    <constraints border-constraint="Center"/>
-                    <properties>
-                      <background color="-10197916"/>
-                      <text value="Edit Account"/>
-                    </properties>
-                  </component>
-                  <component id="6bea8" class="javax.swing.JButton" binding="deleteRes">
-                    <constraints border-constraint="South"/>
-                    <properties>
-                      <background color="-5762034"/>
-                      <enabled value="true"/>
-                      <text value="Delete Account"/>
-                    </properties>
-                  </component>
-                </children>
-              </grid>
+                <properties>
+                  <background color="-14966747"/>
+                  <font name="Franklin Gothic Book" size="16"/>
+                  <text value="Approve"/>
+                </properties>
+              </component>
             </children>
           </grid>
         </children>
