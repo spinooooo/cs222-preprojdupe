@@ -4,8 +4,11 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.time.YearMonth;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainFrameDoctor extends JFrame {
+
 
     //Headers
     private JPanel mainPanel;
@@ -61,8 +64,11 @@ public class MainFrameDoctor extends JFrame {
     private JLabel docInfo;
     private JButton editName;
     private JButton editSpecialization;
+    private JPanel timeSlotPanel;
     private JTextPane details;
     private JLabel appointmentListLabel;
+
+    private List<JCheckBox> timeCheckBoxes = new ArrayList<>();
 
     public MainFrameDoctor() {
         super();
@@ -79,6 +85,7 @@ public class MainFrameDoctor extends JFrame {
 
         initializeMonths();
         initializeTables();
+        setUpTimeSlots();
 
 
         // Initialize logout button if not created by the form designer
@@ -102,6 +109,24 @@ public class MainFrameDoctor extends JFrame {
         createSchedDate.setModel(new DefaultComboBoxModel<>(months));
         editDate.setModel(new DefaultComboBoxModel(months));
 
+    }
+
+    private void setUpTimeSlots() {
+        String[] times = {
+                "8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM"
+        };
+
+        for (String time : times) {
+            JCheckBox box = new JCheckBox(time);
+
+            box.setForeground(Color.WHITE);
+
+            timeCheckBoxes.add(box);
+            timeSlotPanel.add(box);
+        }
+
+        timeSlotPanel.revalidate();
+        timeSlotPanel.repaint();
     }
 
     private void initializeTables() {
