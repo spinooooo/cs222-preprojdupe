@@ -229,20 +229,27 @@
                     for (String time : selectedTimes) {
 
                         String xmlRequest = xmlHandler.buildSchedule(drID, date, time);
-
                         connection.send(xmlRequest);
                         connection.receive();
                     }
                 }
 
                 JOptionPane.showMessageDialog(view, "Schedule saved successfully!");
+
                 createDays.clear();
+                clearTimeSlots();
                 view.getCreateSchedCalendar().repaint();
 
             } catch (Exception e) {
                 e.printStackTrace();
             } finally {
                 connection.disconnect();
+            }
+        }
+
+        private void clearTimeSlots() {
+            for (JCheckBox box : view.getTimeCheckBoxes()) {
+                box.setSelected(false);
             }
         }
 
