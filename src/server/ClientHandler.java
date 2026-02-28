@@ -301,12 +301,18 @@ public class ClientHandler implements Runnable{
                             validA ? "Login Successful" : "Invalid Credentials",null);
 
                 // ACCOUNT MANAGEMENT OPERATIONS
-                case "REGISTER_ACCOUNT":
+                case "REGISTER_RESIDENT_ACCOUNT":
                     String newResidentName = (String) request.getData().get("name");
+                    String dob = (String) request.getData().get("dob");
+                    String gender = (String) request.getData().get("gender");
+                    String address = (String) request.getData().get("address");
+                    String contact = (String) request.getData().get("contact");
                     String generatedPassword = PasswordGenerator.generateResidentPassword();
                     Resident newResident = residentService.addResident(newResidentName, generatedPassword, "INACTIVE");
-                    if (newResident == null) {
-                        return new Response(false, "Registration Failed", null);
+                    if (newResidentName == null || newResidentName.isBlank()
+                            || dob == null || gender == null
+                            || address == null || contact == null) {
+                        return new Response(false, "Missing registration fields", null);
                     }
 
                     //Return password + ID inside data
@@ -314,7 +320,7 @@ public class ClientHandler implements Runnable{
                             "<residentId>" + newResident.getID() + "</residentId>" +
                                     "<generatedPassword>" + generatedPassword + "</generatedPassword>";
 
-                    logger.log("SYSTEM", "REGISTER_ACCOUNT", "New resident registered: " + newResidentName);
+                    logger.log("SYSTEM", "REGISTER_RESIDENT_ACCOUNT", "New resident registered: " + newResidentName);
                     return new Response(true, "Account Registered Successfully", data);
 
                 case "ACTIVATE_ACCOUNT":

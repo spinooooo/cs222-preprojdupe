@@ -796,7 +796,7 @@ public class XMLRequestHandler {
             Document doc = builder.newDocument();
 
             Element root = doc.createElement("request");
-            root.setAttribute("type", "REGISTER_ACCOUNT");
+            root.setAttribute("type", "REGISTER_RESIDENT_ACCOUNT");
             doc.appendChild(root);
 
             // IMPORTANT: direct children of <request>
@@ -827,7 +827,7 @@ public class XMLRequestHandler {
             Document doc = builder.newDocument();
 
             Element root = doc.createElement("request");
-            root.setAttribute("type", "REGISTER_ACCOUNT");
+            root.setAttribute("type", "REGISTER_DOCTOR_ACCOUNT");
             doc.appendChild(root);
 
             // IMPORTANT: direct children of <request>

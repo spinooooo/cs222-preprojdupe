@@ -1,7 +1,10 @@
 package server.service;
 
 import model.Resident;
+import server.DateParser;
 import server.repo.ResidentRepo;
+
+import java.time.LocalDate;
 import java.util.List;
 
 public class ResidentService {
@@ -13,7 +16,7 @@ public class ResidentService {
     }
 
 
-    public Resident addResident(String name, String password, String status) {
+    public Resident addResident(String name, String password, String status, String gender, String address, String phone, String dobString) {
 
         // Get current number of residents
         int nextNumber = repository.getResidents().size() + 1;
@@ -21,11 +24,14 @@ public class ResidentService {
         // Format to 5 digits with leading zeros
         String residentId = String.format("r-%05d", nextNumber);
 
-        String[] nameParts = name.split(" ", 2);
+        String[] nameParts = name.split(" ", 3);
         String firstName = nameParts[0];
-        String lastName = (nameParts.length > 1) ? nameParts[1] : "";
+        String middleName = nameParts[1];
+        String lastName = nameParts[2];
 
-        Resident resident = new Resident(residentId, firstName, lastName, password, status);
+        LocalDate dob = DateParser.parse(dobString);
+
+        Resident resident = new Resident(residentId, firstName, lastName,middleName, password, status, gender, address, phone, dob);
 
         repository.save(resident);
 

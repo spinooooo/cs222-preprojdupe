@@ -41,7 +41,7 @@ public class RegisterResidentController {
 
     private void handleRegistration() {
 
-        String fullName = view.getGivenName() + " " + view.getMiddleInitial() + " " + view.getSurname();
+        String fullName = view.getGivenName().trim() + " " + view.getMiddleInitial().trim() + " " + view.getSurname().trim();
         String dob = view.getDOB().trim();
         String gender = view.getGender();
         String address = view.getAddress();
