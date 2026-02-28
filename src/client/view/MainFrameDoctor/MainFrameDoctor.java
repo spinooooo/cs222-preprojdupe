@@ -258,6 +258,10 @@ public class MainFrameDoctor extends JFrame {
     public JLabel getAppointmentListLabel() {
         return appointmentListLabel;
     }
+
+    public List<JCheckBox> getTimeCheckBoxes() {
+        return timeCheckBoxes;
+    }
 }
 
 

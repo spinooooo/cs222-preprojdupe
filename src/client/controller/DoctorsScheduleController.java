@@ -204,61 +204,43 @@
                         JOptionPane.WARNING_MESSAGE);
                 return;
             }
-    
+
+            List<String> selectedTimes = new ArrayList<>();
+            for (JCheckBox box : view.getTimeCheckBoxes()) {
+                if (box.isSelected()) {
+                    selectedTimes.add(box.getText());
+                }
+            }
+
+            if (selectedTimes.isEmpty()) {
+                JOptionPane.showMessageDialog(view, "Please select at least one time slot");
+                return;
+            }
+
             try {
-                if (!connection.connect()) {
-                    JOptionPane.showMessageDialog(null,
-                            "Unable to connect to server.",
-                            "Connection Error",
-                            JOptionPane.ERROR_MESSAGE);
-                    return;
-                }
-    
+
+                if (!connection.connect()) return;
+
                 int monthIndex = view.getCreateSchedDate().getSelectedIndex() + 1;
-    
-                List<String> daysList = new ArrayList<>(createDays);
-                Collections.sort(daysList);
-    
-                // Example fixed time block for availability
-                String timeBlock = "08:00-17:00";
-    
-                boolean allOk = true;
-    
-                for (String dayStr : daysList) {
-                    int day = Integer.parseInt(dayStr);
-    
-                    // build ISO date: 2026-MM-DD
-                    String date = String.format("2026-%02d-%02d", monthIndex, day);
-    
-                    String xmlRequest = xmlHandler.buildSchedule(drID, date, timeBlock);
-    
-                    connection.send(xmlRequest);
-    
-                    String response = connection.receive();
-                    if (!responseSuccess(response)) {
-                        allOk = false;
+
+                for (String dayStr : createDays) {
+                    String date = String.format("2026-%02d-%2d" ,monthIndex ,Integer.parseInt(dayStr));
+
+                    for (String time : selectedTimes) {
+
+                        String xmlRequest = xmlHandler.buildSchedule(drID, date, time);
+
+                        connection.send(xmlRequest);
+                        connection.receive();
                     }
-    
                 }
-    
-                if (allOk) {
-                    JOptionPane.showMessageDialog(null,
-                            "Schedule saved successfully!",
-                            "Success",
-                            JOptionPane.INFORMATION_MESSAGE);
-                } else {
-                    JOptionPane.showMessageDialog(null,
-                            "Failed to save schedule (one or more days).",
-                            "Error",
-                            JOptionPane.ERROR_MESSAGE);
-                }
-    
+
+                JOptionPane.showMessageDialog(view, "Schedule saved successfully!");
+                createDays.clear();
+                view.getCreateSchedCalendar().repaint();
+
             } catch (Exception e) {
                 e.printStackTrace();
-                JOptionPane.showMessageDialog(null,
-                        "Error connecting to server.",
-                        "Connection Error",
-                        JOptionPane.ERROR_MESSAGE);
             } finally {
                 connection.disconnect();
             }
