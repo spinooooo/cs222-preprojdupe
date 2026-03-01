@@ -1,6 +1,7 @@
 package client.modelmanager;
 
 import model.Appointment;
+import model.Schedule;
 import org.w3c.dom.*;
 import org.xml.sax.InputSource;
 
@@ -99,7 +100,39 @@ public class XMLResponseHandler {
         return nodeList.item(0).getTextContent();
     }
 
+    public List<Schedule> getSchedules(String response) {
+        List<Schedule> schedules = new ArrayList<>();
+
+        try {
+            Document doc = DocumentBuilderFactory.newInstance()
+                    .newDocumentBuilder()
+                    .parse(new InputSource(new StringReader(response)));
+
+            NodeList nodes = doc.getElementsByTagName("schedule");
+
+            for (int i = 0; i < nodes.getLength(); i++) {
+                Element e = (Element) nodes.item(i);
+
+                String id = e.getAttribute("id");
+
+                // Using a safe approach for inner tags
+                String first = getTagValue(e, "doctorId");
+                String last = getTagValue(e, "doctorName");
+                String specialization = getTagValue(e, "date");
+                String status = getTagValue(e, "taken");
+
+                String fullName = (first + " " + last).trim();
+                if (fullName.isEmpty()) fullName = "Unknown Doctor";
+
+                // TODO: RESOLVE THIS
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return schedules;
+    }
     // New: parse list of <doctor> elements into List<String[]>
+
     public List<String[]> getDoctors(String xmlResponse) {
         List<String[]> list = new ArrayList<>();
 
@@ -133,8 +166,8 @@ public class XMLResponseHandler {
             return new ArrayList<>();
         }
     }
-
     // parse list of <resident> elements into List<String[]>
+
     public List<String[]> getResidents(String xml) {
         List<String[]> list = new ArrayList<>();
 
@@ -166,8 +199,8 @@ public class XMLResponseHandler {
 
         return list;
     }
-
     //parse <residentId>R-0001</residentId> if server returns it
+
     public String getResidentId(String xmlResponse) {
         try {
             DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
@@ -180,8 +213,8 @@ public class XMLResponseHandler {
             return null;
         }
     }
-
     //parse <message>...</message> if present
+
     public String getMessage(String xmlResponse) {
         try {
             DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
@@ -194,8 +227,8 @@ public class XMLResponseHandler {
             return null;
         }
     }
-
     //
+
     public String getGeneratedPassword(String xmlResponse) {
         try {
             DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();

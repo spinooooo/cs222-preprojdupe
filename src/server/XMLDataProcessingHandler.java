@@ -72,9 +72,15 @@ public class XMLDataProcessingHandler {
             Doctor d = new Doctor(
                     getText(e, "firstname"),
                     getText(e, "lastname"),
+                    getText(e, "middlename"),
                     e.getAttribute("id"),
                     getText(e, "specialization"),
-                    getText(e, "status")
+                    getText(e, "status"),
+                    getText(e, "password"),
+                    getText(e, "gender"),
+                    getText(e, "address"),
+                    getText(e, "phone"),
+                    DateParser.parse(getText(e, "dob"))
             );
             d.setPassword(getText(e, "password"));
             doctors.add(d);
@@ -213,9 +219,14 @@ public class XMLDataProcessingHandler {
                     e.getAttribute("id"),
                     getText(e, "firstname"),
                     getText(e, "lastname"),
+                    getText(e, "middlename"),
                     getText(e, "password"),
-                    getText(e, "status")
-            ));
+                    getText(e, "status"),
+                    getText(e, "gender"),
+                    getText(e, "address"),
+                    getText(e, "phone"),
+                    DateParser.parse(getText(e, "dob")))
+            );
         }
         return residents;
     }

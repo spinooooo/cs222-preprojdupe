@@ -3,6 +3,10 @@ package client.modelmanager;
 import model.Doctor;
 
 import java.io.File;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -51,11 +55,18 @@ public class DoctorManager {
                 String id = el.getAttribute("id"); // attribute
                 String firstName = getSafeText(el, "firstname", "");
                 String lastName  = getSafeText(el, "lastname", "");
+                String middleName  = getSafeText(el, "middlename", "");
                 String specialization = getSafeText(el, "specialization", "");
                 String status = getSafeText(el, "status", "ACTIVE");
                 String password = getSafeText(el, "password", "");
+                String gender = getSafeText(el, "gender", "");
+                String address = getSafeText(el, "address", "");
+                String phone = getSafeText(el, "phone", "");
+                String dobString = getSafeText(el, "dob", "");
 
-                Doctor d = new Doctor(firstName, lastName, id, specialization, status);
+                LocalDate dob = parse(dobString);
+
+                Doctor d = new Doctor(firstName, lastName, middleName, id, specialization, status, password, gender,address,phone,dob);
                 d.setPassword(password);
 
                 doctors.add(d);
@@ -82,5 +93,20 @@ public class DoctorManager {
 
     public List<Doctor> getAllDoctors() {
         return new ArrayList<>(doctors);
+    }
+
+    private static final DateTimeFormatter FORMATTER =
+            DateTimeFormatter.ofPattern("uuuu-MM-dd")
+                    .withResolverStyle(ResolverStyle.STRICT);
+
+    public static LocalDate parse(String dateString) {
+        if (dateString == null || dateString.isBlank())
+            return null;
+
+        try {
+            return LocalDate.parse(dateString, FORMATTER);
+        } catch (DateTimeParseException e) {
+            return null;
+        }
     }
 }

@@ -25,7 +25,7 @@ public class Doctor {
         this.password = "";
     }
 
-    public Doctor (String fN, String lN, String mN, String ID, String spe,String status,
+    public Doctor (String fN, String lN, String mN, String ID, String spe,String status, String password,
                    String gender, String address, String phone, LocalDate dob) {
         this.firstName = fN;
         this.lastName = lN;
@@ -33,7 +33,7 @@ public class Doctor {
         this.ID = ID;
         this.specialization = spe;
         this.status = status;
-        this.password = "";
+        this.password = password;
         this.gender = gender;
         this.address = address;
         this.phone = phone;

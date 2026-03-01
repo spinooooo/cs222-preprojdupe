@@ -164,6 +164,12 @@
                     <properties/>
                     <border type="none"/>
                     <children>
+                      <component id="4962c" class="javax.swing.JButton" binding="refreshSchedulesButton" default-binding="true">
+                        <constraints/>
+                        <properties>
+                          <text value="Refresh Schedules"/>
+                        </properties>
+                      </component>
                       <component id="7e86d" class="javax.swing.JButton" binding="submitBookingButton" default-binding="true">
                         <constraints/>
                         <properties>

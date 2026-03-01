@@ -8,9 +8,7 @@ import client.view.MainFrameClient;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
-import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Optional;
 
@@ -36,7 +34,7 @@ public class BookAppointmentController {
         this.xmlResponseHandler = new XMLResponseHandler();
 
         // 1. Initial Load of everything
-        this.schedulesList = scheduleManager.loadSchedulesFromXML();
+        loadSchedules();
 
         // 2. Initial Filter to match the dropdown (default is usually index 0)
         String currentDay = frame.getDayDropdownText();
@@ -172,7 +170,7 @@ public class BookAppointmentController {
             JOptionPane.showMessageDialog(frame, "Booking Successful!");
 
             // --- THE FIX: RELOAD DATA FROM XML SO 'TAKEN' STATUS UPDATES ---
-            this.schedulesList = scheduleManager.loadSchedulesFromXML();
+            loadSchedules();
 
             // Re-apply the day filter so the table stays on the current day
             String currentDay = frame.getDayDropdownText();
@@ -185,6 +183,14 @@ public class BookAppointmentController {
         } else {
             JOptionPane.showMessageDialog(frame, "Booking Failed: " + response);
         }
+    }
+
+    private void loadSchedules() {
+        String request = xmlRequestHandler.buildGetSchedulesRequest();
+        connection.send(request);
+        String response = connection.receive();
+        schedulesList = xmlResponseHandler.getSchedules(response);
+
     }
 
     private void removeSelectedAppointment() {
