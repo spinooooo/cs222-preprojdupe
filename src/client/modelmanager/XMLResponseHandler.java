@@ -227,20 +227,6 @@ public class XMLResponseHandler {
             return null;
         }
     }
-    //
-
-    public String getGeneratedPassword(String xmlResponse) {
-        try {
-            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
-            Document doc = builder.parse(new InputSource(new StringReader(xmlResponse)));
-            doc.getDocumentElement().normalize();
-            NodeList nl = doc.getElementsByTagName("generatedPassword");
-            if (nl.getLength() == 0) return null;
-            return nl.item(0).getTextContent().trim();
-        } catch (Exception e) {
-            return null;
-        }
-    }
 
     public String extractDoctorId(String xmlResponse) {
         try {

@@ -48,6 +48,7 @@ public class RegisterDoctorController {
         String address = view.getAddress();
         String contact = view.getPhone();
         String specialty = view.getSpecialty();
+        String password = view.getPassword();
 
         // name null check
         if (view.getSurname().isEmpty() || view.getGivenName().isEmpty()) {
@@ -79,13 +80,26 @@ public class RegisterDoctorController {
             return;
         }
 
+        // contact null check
+        if (contact == null || contact.equals("")) {
+            JOptionPane.showMessageDialog(view, "Please enter your contact");
+            return;
+        }
+
         // specialty null check
         if (specialty == null || specialty.equals("")) {
             JOptionPane.showMessageDialog(null, "Please select your specialty");
+            return;
+        }
+
+        // password null check
+        if (password == null || password.equals("")) {
+            JOptionPane.showMessageDialog(view, "Please enter your password");
+            return;
         }
 
 
-        String xmlRequest = xmlHandler.buildRegisterDoctorRequest(fullName, dob, gender, address, contact, specialty);
+        String xmlRequest = xmlHandler.buildRegisterDoctorRequest(fullName, dob, gender, address, contact, specialty, password);
 
         try {
             if (!connection.connect()) {
@@ -100,11 +114,10 @@ public class RegisterDoctorController {
             System.out.println("[REGISTER] Request = " + xmlRequest);
 
             if (xmlResponseHandler.isSuccess(response)) {
-                String generatedPassword = xmlResponseHandler.getGeneratedPassword(response);
                 String residentId = xmlResponseHandler.getResidentId(response); // optional
                 String msg = "Registration Successful!\n\n"
                         + "Your ID: " + residentId + "\n"
-                        + "Your Permanent Password: " + generatedPassword + "\n\n";
+                        + "Your Permanent Password: " + password + "\n\n";
 
                 JOptionPane.showMessageDialog(
                         view,

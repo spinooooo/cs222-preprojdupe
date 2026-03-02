@@ -46,6 +46,7 @@ public class RegisterResidentController {
         String gender = view.getGender();
         String address = view.getAddress();
         String contact = view.getPhone();
+        String password = view.getPassword();
 
         // name null check
         if (view.getSurname().isEmpty() || view.getGivenName().isEmpty()) {
@@ -77,8 +78,20 @@ public class RegisterResidentController {
             return;
         }
 
+        // contact null check
+        if (contact == null || contact.equals("")) {
+            JOptionPane.showMessageDialog(view, "Please enter your contact");
+            return;
+        }
 
-        String xmlRequest = xmlHandler.buildRegisterResidentRequest(fullName, dob, gender, address, contact);
+        // password null check
+        if (password == null || password.equals("")) {
+            JOptionPane.showMessageDialog(view, "Please enter your password");
+            return;
+        }
+
+
+        String xmlRequest = xmlHandler.buildRegisterResidentRequest(fullName, dob, gender, address, contact, password);
 
         try {
             if (!connection.connect()) {
@@ -93,11 +106,10 @@ public class RegisterResidentController {
             System.out.println("[REGISTER] Request = " + xmlRequest);
 
             if (xmlResponseHandler.isSuccess(response)) {
-                String generatedPassword = xmlResponseHandler.getGeneratedPassword(response);
                 String residentId = xmlResponseHandler.getResidentId(response); // optional
                 String msg = "Registration Successful!\n\n"
                         + "Your ID: " + residentId + "\n"
-                        + "Your Permanent Password: " + generatedPassword + "\n\n";
+                        + "Your Permanent Password: " + password + "\n\n";
 
                 JOptionPane.showMessageDialog(
                         view,

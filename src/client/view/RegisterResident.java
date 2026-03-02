@@ -20,6 +20,7 @@ public class RegisterResident extends JFrame {
     private JRadioButton femaleRadioButton;
     private JTextField addressField;
     private JTextField contactField;
+    private JTextField passwordField;
     private ButtonGroup sexBtnGroup;
 
     public RegisterResident() {
@@ -71,4 +72,5 @@ public class RegisterResident extends JFrame {
     }
     public String getAddress() { return addressField.getText(); }
     public String getPhone() { return contactField.getText(); }
+    public String getPassword() { return passwordField.getText(); }
 }

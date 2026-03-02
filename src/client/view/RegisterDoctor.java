@@ -16,6 +16,7 @@ public class RegisterDoctor extends JFrame {
     private JRadioButton dentistRadioButton;
     private JTextField addressField;
     private JTextField contactField;
+    private JTextField passwordField;
     private ButtonGroup sexBtnGroup;
     private ButtonGroup specialtyBtnGroup;
 
@@ -84,5 +85,8 @@ public class RegisterDoctor extends JFrame {
         if (specialtyBtnGroup.getSelection() == null)
             return null;
         return specialtyBtnGroup.getSelection().getActionCommand();
+    }
+    public String getPassword() {
+        return passwordField.getText();
     }
 }

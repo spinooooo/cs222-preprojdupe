@@ -789,7 +789,7 @@ public class XMLRequestHandler {
         }
     }
 
-    public String buildRegisterResidentRequest(String fullName, String dob, String gender, String address, String contact) {
+    public String buildRegisterResidentRequest(String fullName, String dob, String gender, String address, String contact, String password) {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
@@ -805,6 +805,7 @@ public class XMLRequestHandler {
             addNode(doc, root, "gender", gender);
             addNode(doc, root, "address", address);
             addNode(doc, root, "contact", contact);
+            addNode(doc, root, "password", password);
 
 
             Transformer transformer = TransformerFactory.newInstance().newTransformer();
@@ -820,7 +821,7 @@ public class XMLRequestHandler {
         }
     }
 
-    public String buildRegisterDoctorRequest(String fullName, String dob, String gender, String address, String contact, String specialty) {
+    public String buildRegisterDoctorRequest(String fullName, String dob, String gender, String address, String contact, String specialty, String password) {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
@@ -837,6 +838,7 @@ public class XMLRequestHandler {
             addNode(doc, root, "address", address);
             addNode(doc, root, "contact", contact);
             addNode(doc, root, "specialty", specialty);
+            addNode(doc, root, "password", password);
 
 
             Transformer transformer = TransformerFactory.newInstance().newTransformer();
