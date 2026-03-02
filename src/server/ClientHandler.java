@@ -184,6 +184,46 @@ public class ClientHandler implements Runnable{
 
 
                 // SCHEDULE OPERATIONS
+                case "GET_SCHEDULES":
+
+                    List<Schedule> schedulesList =
+                            scheduleService.getAllSchedules();
+
+                    if (schedulesList == null) {
+                        return new Response(false,
+                                "Error: No schedules found",
+                                null);
+                    }
+
+                    StringBuilder schedListData =
+                            new StringBuilder();
+
+                    schedListData.append("<schedules>");
+
+                    // for each indiv. schedule stored
+                    for (Schedule s : schedulesList) {
+                        schedListData.append("<schedule id=\"")
+                                .append(s.getScheduleID())
+                                .append("\">");
+
+                        schedListData.append("<doctorId>").append(s.getDoctorID()).append("</doctorId>");
+                        schedListData.append("<doctorName>").append(s.getDoctorName()).append("</doctorName>");
+                        schedListData.append("<date>").append(s.getDate()).append("</date>");
+                        schedListData.append("<taken>").append(s.isTaken()).append("</taken>");
+
+                        schedListData.append("</schedule>");
+                    }
+
+                    schedListData.append("</schedules>");
+
+                    logger.log("RESIDENT", "GET_SCHEDULES", null);
+
+                    return new Response(
+                            true,
+                            "Schedules Retrieved",
+                            schedListData.toString()
+                    );
+
                 case "CREATE_SCHEDULE":
                     String docId_create = (String) request.getData().get("doctorId");
                     String date_create = (String) request.getData().get("date");
@@ -307,8 +347,8 @@ public class ClientHandler implements Runnable{
                     String gender = (String) request.getData().get("gender");
                     String address = (String) request.getData().get("address");
                     String contact = (String) request.getData().get("contact");
-                    String generatedPassword = PasswordGenerator.generateResidentPassword();
-                    Resident newResident = residentService.addResident(newResidentName, generatedPassword, "INACTIVE");
+                    String password = (String) request.getData().get("password");
+                    Resident newResident = residentService.addResident(newResidentName, password, "INACTIVE", gender, address, contact, dob);
                     if (newResidentName == null || newResidentName.isBlank()
                             || dob == null || gender == null
                             || address == null || contact == null) {
@@ -317,11 +357,32 @@ public class ClientHandler implements Runnable{
 
                     //Return password + ID inside data
                     String data =
-                            "<residentId>" + newResident.getID() + "</residentId>" +
-                                    "<generatedPassword>" + generatedPassword + "</generatedPassword>";
+                            "<residentId>" + newResident.getID() + "</residentId>";
 
                     logger.log("SYSTEM", "REGISTER_RESIDENT_ACCOUNT", "New resident registered: " + newResidentName);
                     return new Response(true, "Account Registered Successfully", data);
+
+                case "REGISTER_DOCTOR_ACCOUNT":
+                    String newDoctorName = (String) request.getData().get("name");
+                    String dobDoc = (String) request.getData().get("dob");
+                    String genderDoc = (String) request.getData().get("gender");
+                    String addressDoc = (String) request.getData().get("address");
+                    String contactDoc = (String) request.getData().get("contact");
+                    String specialtyDoc = (String) request.getData().get("specialty");
+                    String passwordDoc = (String) request.getData().get("password");
+                    Doctor newDoctor = doctorService.addDoctor(newDoctorName, passwordDoc, "INACTIVE", genderDoc, addressDoc, contactDoc, dobDoc, specialtyDoc);
+                    if (newDoctorName == null || newDoctorName.isBlank()
+                            || dobDoc == null || genderDoc == null
+                            || addressDoc == null || contactDoc == null) {
+                        return new Response(false, "Missing registration fields", null);
+                    }
+
+                    //Return password + ID inside data
+                    String dataDoc =
+                            "<residentId>" + newDoctor.getID() + "</residentId>";
+
+                    logger.log("SYSTEM", "REGISTER_RESIDENT_ACCOUNT", "New resident registered: " + newDoctorName);
+                    return new Response(true, "Account Registered Successfully", dataDoc);
 
                 case "ACTIVATE_ACCOUNT":
                     String resIdToActivate = (String) request.getData().get("residentId");
@@ -422,43 +483,6 @@ public class ClientHandler implements Runnable{
 
                     System.out.println("SERVER GET_RESIDENTS xml=" + resXml); // debug
                     return new Response(true, "Residents Retrieved", resXml.toString());
-
-                case "PROMOTE_TO_DOCTOR":
-                    String resIdToDoctor = (String) request.getData().get("residentId");
-                    List<Resident> residentListDoctor = residentService.getAllResidents();
-
-                    boolean isDoctorPromoted = false;
-                    String newDoctorId = null;
-
-                    for (Resident r : residentListDoctor) {
-                        if (r.getID().equals(resIdToDoctor)) {
-                            // Create new doctor with proper doctor ID format
-                            Doctor newDoctor = doctorService.addDoctor(
-                                    r.getFirstName() + " " + r.getLastName(),
-                                    "General"
-                            );
-                            newDoctorId = newDoctor.getID();
-
-                            // Set the resident's password on the new doctor and save back
-                            newDoctor.setPassword(r.getPassword());
-                            List<Doctor> promotedDoctors = doctorService.getAllDoctors();
-                            XMLDataProcessingHandler xmlHandler = new XMLDataProcessingHandler();
-                            xmlHandler.saveDoctors(promotedDoctors);
-
-                            // Remove from residents
-                            residentService.deleteResident(resIdToDoctor);
-                            isDoctorPromoted = true;
-                            break;
-                        }
-                    }
-
-                    if (isDoctorPromoted) {
-                        String responseData = "<doctorId>" + newDoctorId + "</doctorId>";
-                        logger.log("ADMIN", "PROMOTE_TO_DOCTOR", "Resident ID: " + resIdToDoctor + " promoted to Doctor ID: " + newDoctorId);
-                        return new Response(true, "Resident Promoted to Doctor", responseData);
-                    }
-
-                    return new Response(false, "Resident Not Found", null);
 
                 case "PROMOTE_TO_ADMIN":
                     String resIdToAdmin = (String) request.getData().get("residentId");

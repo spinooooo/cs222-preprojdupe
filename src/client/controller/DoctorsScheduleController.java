@@ -223,12 +223,14 @@
 
                 int monthIndex = view.getCreateSchedDate().getSelectedIndex() + 1;
 
+                String dName = view.getWelcomeMsg().getText().replace("Welcome Dr. ", "").trim();
+
                 for (String dayStr : createDays) {
                     String date = String.format("2026-%02d-%2d" ,monthIndex ,Integer.parseInt(dayStr));
 
                     for (String time : selectedTimes) {
 
-                        String xmlRequest = xmlHandler.buildSchedule(drID, date, time);
+                        String xmlRequest = xmlHandler.buildSchedule(drID, dName, date, time);
                         connection.send(xmlRequest);
                         connection.receive();
                     }

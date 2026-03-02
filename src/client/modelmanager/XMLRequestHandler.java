@@ -285,8 +285,17 @@ public class XMLRequestHandler {
     }
 
 
-    public String buildSchedule(String doctorId, String date, String time) {
+    public String buildSchedule(String doctorId, String doctorName, String date, String timeRange) {
         try {
+
+            String startTime = timeRange;
+            String endTime = "";
+
+            if (timeRange.contains("-")) {
+                String[] parts = timeRange.split("-");
+                startTime = parts[0].trim();
+                endTime = parts[1].trim();
+            }
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
             Document doc = builder.newDocument();
@@ -296,11 +305,15 @@ public class XMLRequestHandler {
             doc.appendChild(root);
 
             addNode(doc, root, "doctorId", doctorId);
+            addNode(doc, root, "doctorName", doctorName);
             addNode(doc, root, "date", date);
-            addNode(doc, root, "time", time);
+            addNode(doc, root, "startTime", startTime);
+            addNode(doc, root, "endTime", endTime);
 
-            // ADD THIS LINE: This auto-sets the status so the Resident can see it
-            addNode(doc, root, "taken", "false");
+            addNode(doc, root, "residentId", "");
+            addNode(doc, root, "status", "Available");
+            addNode(doc, root, "isTaken", "false");
+            addNode(doc, root, "cancelled", "false");
 
             Transformer transformer = TransformerFactory.newInstance().newTransformer();
             transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
@@ -789,7 +802,7 @@ public class XMLRequestHandler {
         }
     }
 
-    public String buildRegisterResidentRequest(String fullName, String dob, String gender, String address, String contact) {
+    public String buildRegisterResidentRequest(String fullName, String dob, String gender, String address, String contact, String password) {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
@@ -805,6 +818,7 @@ public class XMLRequestHandler {
             addNode(doc, root, "gender", gender);
             addNode(doc, root, "address", address);
             addNode(doc, root, "contact", contact);
+            addNode(doc, root, "password", password);
 
 
             Transformer transformer = TransformerFactory.newInstance().newTransformer();
@@ -820,7 +834,7 @@ public class XMLRequestHandler {
         }
     }
 
-    public String buildRegisterDoctorRequest(String fullName, String dob, String gender, String address, String contact, String specialty) {
+    public String buildRegisterDoctorRequest(String fullName, String dob, String gender, String address, String contact, String specialty, String password) {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
@@ -837,34 +851,8 @@ public class XMLRequestHandler {
             addNode(doc, root, "address", address);
             addNode(doc, root, "contact", contact);
             addNode(doc, root, "specialty", specialty);
+            addNode(doc, root, "password", password);
 
-
-            Transformer transformer = TransformerFactory.newInstance().newTransformer();
-            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
-
-            StringWriter writer = new StringWriter();
-            transformer.transform(new DOMSource(doc), new StreamResult(writer));
-
-            return writer.toString().replaceAll("\n|\r", "");
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
-
-
-    public String buildPromoteToDoctorRequest(String residentId) {
-        try {
-            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder builder = dbFactory.newDocumentBuilder();
-            Document doc = builder.newDocument();
-
-            Element root = doc.createElement("request");
-            root.setAttribute("type", "PROMOTE_TO_DOCTOR");
-            doc.appendChild(root);
-
-            addNode(doc, root, "residentId", residentId);
 
             Transformer transformer = TransformerFactory.newInstance().newTransformer();
             transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
@@ -936,6 +924,34 @@ public class XMLRequestHandler {
             e.printStackTrace();
             return null;
         }
+    }
+
+    public String buildGetSchedulesRequest() {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
+            Document doc = dBuilder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "GET_SCHEDULES");
+            doc.appendChild(root);
+
+            TransformerFactory transformerFactory = TransformerFactory.newInstance();
+            Transformer transformer = transformerFactory.newTransformer();
+
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
+            transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString().replaceAll("[\\r\\n]+", "");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+
     }
 
     // small helper to avoid index OOB

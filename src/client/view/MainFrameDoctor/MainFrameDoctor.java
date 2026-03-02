@@ -112,16 +112,24 @@ public class MainFrameDoctor extends JFrame {
     }
 
     private void setUpTimeSlots() {
+        // 1. Force the panel to use a simple FlowLayout or BoxLayout
+        // This ignores the IntelliJ GridLayoutManager for this panel
+        timeSlotPanel.setLayout(new FlowLayout(FlowLayout.LEFT));
+
         String[] times = {
-                "8:00 AM", "9:00 AM", "10:00 AM", "11:00 AM", "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM"
+                "8:00 AM - 9:00 AM", "9:00 - 10:00 AM", "10:00 AM", "11:00 AM",
+                "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM"
         };
 
         for (String time : times) {
             JCheckBox box = new JCheckBox(time);
+            box.setFont(new Font("Arial", Font.PLAIN, 12));
 
-            box.setForeground(Color.WHITE);
-
+            box.setForeground(Color.BLACK);
+            box.setOpaque(false);
             timeCheckBoxes.add(box);
+
+            // 2. Now you can just add it normally!
             timeSlotPanel.add(box);
         }
 

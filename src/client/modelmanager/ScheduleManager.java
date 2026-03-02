@@ -20,6 +20,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 public class ScheduleManager {
+    XMLRequestHandler requestHandler = new XMLRequestHandler();
     private List<Schedule> schedules;
 
     public ScheduleManager() {
@@ -59,55 +60,6 @@ public class ScheduleManager {
 
     public List<Schedule> getAllSchedules() {
         return new ArrayList<>(schedules);
-    }
-
-    /**
-     * FIX: Targeted the correct XML tags (<schedule>) and implemented safe text extraction
-     * to prevent the NullPointer crashes you were experiencing.
-     */
-    public List<Schedule> loadSchedulesFromXML() {
-        List<Schedule> list = new ArrayList<>();
-        try {
-            File file = new File("res/schedules.xml");
-            if (!file.exists()) {
-                System.out.println("xml file not found at " + file.getAbsolutePath());
-                return list;
-            }
-
-            Document doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file);
-            doc.getDocumentElement().normalize();
-
-            // CHANGE: Search for <schedule> tags, NOT <resident>
-            NodeList nodes = doc.getElementsByTagName("schedule");
-
-            for (int i = 0; i < nodes.getLength(); i++) {
-                Element el = (Element) nodes.item(i);
-
-                String schedId = el.getAttribute("id");
-                String doctorId = getSafeText(el, "doctorId", "Unknown ID");
-                String doctorName = getSafeText(el, "doctorName", "Unknown Doctor");
-                String dateStr = getSafeText(el, "date", LocalDate.now().toString());
-
-                // Safe parsing for taken status
-                boolean isTaken = Boolean.parseBoolean(getSafeText(el, "taken", "false"));
-
-                // Create the schedule object (assuming list of appointments is handled elsewhere or empty for now)
-                Schedule schedule = new Schedule(schedId, doctorId, LocalDate.parse(dateStr), new ArrayList<>());
-                schedule.setDoctorName(doctorName);
-
-                if (!isTaken) {
-                    list.add(schedule);
-                }
-            }
-
-            // CRITICAL: Update class-level list so getSchedulesByDay() has data to filter
-            this.schedules = list;
-
-        } catch (Exception e) {
-            System.err.println("Error loading XML: " + e.getMessage());
-            e.printStackTrace();
-        }
-        return list;
     }
 
     private String getSafeText(Element el, String tagName, String defaultValue) {

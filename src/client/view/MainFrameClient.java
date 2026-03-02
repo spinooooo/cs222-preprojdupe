@@ -30,6 +30,7 @@ public class MainFrameClient extends JFrame {
     private JLabel resInfo;
     private JTextPane infoRes;
     private JButton editName;
+    private JButton refreshSchedulesButton;
 
     public MainFrameClient(String residentID) {
         super();
@@ -210,6 +211,9 @@ public class MainFrameClient extends JFrame {
 
     public JButton getSubmitBookingButton() {
         return submitBookingButton;
+    }
+    public JButton getRefreshSchedulesButton() {
+        return refreshSchedulesButton;
     }
 
     public JTextField getSearchAppointmentField() {

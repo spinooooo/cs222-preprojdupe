@@ -1,8 +1,11 @@
 package server.service;
 
 import model.Doctor;
+import server.DateParser;
 import server.repo.DoctorRepo;
 import server.PasswordGenerator;
+
+import java.time.LocalDate;
 import java.util.List;
 
 public class DoctorService {
@@ -12,19 +15,22 @@ public class DoctorService {
         this.repository = new DoctorRepo();
     }
 
-    public Doctor addDoctor(String name, String specialization) {
+    public Doctor addDoctor(String name, String generatedPasswordDoc, String status, String gender, String address, String contact, String dobString, String specialization) {
 
         String doctorId = "d-" + (repository.getDoctors().size() + 1);
 
-        String[] nameParts = name.split(" ", 2);
+        String[] nameParts = name.split(" ", 3);
         String firstName = nameParts[0];
-        String lastName = (nameParts.length > 1) ? nameParts[1] : "";
+        String middleName = nameParts[1];
+        String lastName = nameParts[2];
 
-        Doctor doctor = new Doctor(firstName, lastName, doctorId, specialization, "ACTIVE");
+        LocalDate dob = DateParser.parse(dobString);
+
 
         // Generate a password for the new doctor
         String generatedPassword = PasswordGenerator.generateDoctorPassword();
-        doctor.setPassword(generatedPassword);
+
+        Doctor doctor = new Doctor(firstName, lastName, middleName, doctorId, specialization, "ACTIVE", generatedPassword, gender, address, contact, dob);
 
         repository.save(doctor);
 
