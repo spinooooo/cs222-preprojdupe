@@ -347,8 +347,8 @@ public class ClientHandler implements Runnable{
                     String gender = (String) request.getData().get("gender");
                     String address = (String) request.getData().get("address");
                     String contact = (String) request.getData().get("contact");
-                    String generatedPassword = PasswordGenerator.generateResidentPassword();
-                    Resident newResident = residentService.addResident(newResidentName, generatedPassword, "INACTIVE", gender, address, contact, dob);
+                    String password = (String) request.getData().get("password");
+                    Resident newResident = residentService.addResident(newResidentName, password, "INACTIVE", gender, address, contact, dob);
                     if (newResidentName == null || newResidentName.isBlank()
                             || dob == null || gender == null
                             || address == null || contact == null) {
@@ -357,8 +357,7 @@ public class ClientHandler implements Runnable{
 
                     //Return password + ID inside data
                     String data =
-                            "<residentId>" + newResident.getID() + "</residentId>" +
-                                    "<generatedPassword>" + generatedPassword + "</generatedPassword>";
+                            "<residentId>" + newResident.getID() + "</residentId>";
 
                     logger.log("SYSTEM", "REGISTER_RESIDENT_ACCOUNT", "New resident registered: " + newResidentName);
                     return new Response(true, "Account Registered Successfully", data);
@@ -370,8 +369,8 @@ public class ClientHandler implements Runnable{
                     String addressDoc = (String) request.getData().get("address");
                     String contactDoc = (String) request.getData().get("contact");
                     String specialtyDoc = (String) request.getData().get("specialty");
-                    String generatedPasswordDoc = PasswordGenerator.generateResidentPassword();
-                    Doctor newDoctor = doctorService.addDoctor(newDoctorName, generatedPasswordDoc, "INACTIVE", genderDoc, addressDoc, contactDoc, dobDoc, specialtyDoc);
+                    String passwordDoc = (String) request.getData().get("password");
+                    Doctor newDoctor = doctorService.addDoctor(newDoctorName, passwordDoc, "INACTIVE", genderDoc, addressDoc, contactDoc, dobDoc, specialtyDoc);
                     if (newDoctorName == null || newDoctorName.isBlank()
                             || dobDoc == null || genderDoc == null
                             || addressDoc == null || contactDoc == null) {
@@ -380,8 +379,7 @@ public class ClientHandler implements Runnable{
 
                     //Return password + ID inside data
                     String dataDoc =
-                            "<residentId>" + newDoctor.getID() + "</residentId>" +
-                                    "<generatedPassword>" + generatedPasswordDoc + "</generatedPassword>";
+                            "<residentId>" + newDoctor.getID() + "</residentId>";
 
                     logger.log("SYSTEM", "REGISTER_RESIDENT_ACCOUNT", "New resident registered: " + newDoctorName);
                     return new Response(true, "Account Registered Successfully", dataDoc);
