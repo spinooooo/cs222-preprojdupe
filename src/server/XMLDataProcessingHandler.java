@@ -22,7 +22,6 @@ public class XMLDataProcessingHandler {
     private String resXML = BASE + "resUsers.xml";              // Private: Residents
     private String adminXML = BASE + "admins.xml";              // Private: Admins
     private String docXML = BASE + "docUsers.xml";
-    private String schedXML = BASE + "schedules.xml";
 
 
     public XMLDataProcessingHandler() {
@@ -30,7 +29,6 @@ public class XMLDataProcessingHandler {
         ensureFileExists(resXML);
         ensureFileExists(adminXML);
         ensureFileExists(docXML);
-        ensureFileExists(schedXML);
 
     }
 
@@ -96,6 +94,10 @@ public class XMLDataProcessingHandler {
         for (int i = 0; i < nodes.getLength(); i++) {
             Element e = (Element) nodes.item(i);
             try {
+                // FIX: Ensure tag names match your XML ("starttime" vs "startTime")
+                String startStr = getText(e, "starttime").isEmpty() ? getText(e, "startTime") : getText(e, "starttime");
+                String endStr = getText(e, "endtime").isEmpty() ? getText(e, "endTime") : getText(e, "endtime");
+
                 Appointment a = new Appointment(
                         e.getAttribute("id"),
                         LocalDate.parse(getText(e, "date")),
@@ -103,71 +105,52 @@ public class XMLDataProcessingHandler {
                         getText(e, "doctorId"),
                         getText(e, "doctorName"),
                         getText(e, "status"),
-                        LocalTime.parse(getText(e, "startTime")),
-                        LocalTime.parse(getText(e, "endTime"))
+                        LocalTime.parse(startStr),
+                        LocalTime.parse(endStr)
                 );
                 a.setCancelled(Boolean.parseBoolean(getText(e, "cancelled")));
+                // Add this to help filtering:
+                // a.setTaken(Boolean.parseBoolean(getText(e, "isTaken")));
                 list.add(a);
-            } catch (Exception ex) {
-                // Skip malformed individual appointments
-            }
+            } catch (Exception ex) { /* Skip malformed */ }
         }
         return list;
     }
 
-    public synchronized boolean processBooking(String residentId, String doctorName, String date, String startTime,
-                                               String endTime, String purpose, String scheduleId) {
+    public synchronized boolean processBooking(String appointmentId, String residentId, String purpose) {
         try {
-            Document doc = loadDocument(schedXML);
-            NodeList schedules = doc.getElementsByTagName("schedule");
+            Document doc = loadDocument(healthCenterXML);
+            NodeList appointments = doc.getElementsByTagName("appointment");
 
-            for (int i = 0; i < schedules.getLength(); i++) {
-                Element schedEl = (Element) schedules.item(i);
+            for (int i = 0; i < appointments.getLength(); i++) {
+                Element apptEl = (Element) appointments.item(i);
 
-                if (schedEl.getAttribute("id").trim().equals(scheduleId.trim())) {
+                // Find the specific slot by ID
+                if (apptEl.getAttribute("id").equals(appointmentId)) {
+                    // Update existing tags
+                    updateTag(apptEl, "residentId", residentId);
+                    updateTag(apptEl, "status", purpose);
+                    updateTag(apptEl, "isTaken", "true"); // It is now booked!
 
-                    // 1) Mark taken = true (create tag if missing)
-                    NodeList takenTags = schedEl.getElementsByTagName("taken");
-                    if (takenTags.getLength() > 0) {
-                        takenTags.item(0).setTextContent("true");
-                    } else {
-                        Element taken = doc.createElement("taken");
-                        taken.setTextContent("true");
-                        schedEl.appendChild(taken);
-                    }
-
-                    // 2) Ensure <appointments> container exists
-                    NodeList apptList = schedEl.getElementsByTagName("appointments");
-                    Element container;
-                    if (apptList.getLength() > 0) {
-                        container = (Element) apptList.item(0);
-                    } else {
-                        container = doc.createElement("appointments");
-                        schedEl.appendChild(container);
-                    }
-
-                    // 3) Create appointment node
-                    Element newAppt = doc.createElement("appointment");
-                    newAppt.setAttribute("id", "A-" + System.currentTimeMillis());
-                    addNode(doc, newAppt, "residentId", residentId);
-                    addNode(doc, newAppt, "doctorName", doctorName);
-                    addNode(doc, newAppt, "date", date);
-                    addNode(doc, newAppt, "startTime", startTime);
-                    addNode(doc, newAppt, "endTime", endTime);
-                    addNode(doc, newAppt, "purpose", purpose);
-                    addNode(doc, newAppt, "cancelled", "false");
-
-                    container.appendChild(newAppt);
-
-                    // 4) Save
-                    saveDoc(doc, schedXML);
+                    saveDoc(doc, healthCenterXML);
                     return true;
                 }
             }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        } catch (Exception e) { e.printStackTrace(); }
         return false;
+    }
+
+    // Helper method
+    private void updateTag(Element parent, String tagName, String value) {
+        NodeList list = parent.getElementsByTagName(tagName);
+        if (list.getLength() > 0) {
+            list.item(0).setTextContent(value);
+        } else {
+            // If the tag didn't exist for some reason, create it
+            Element newNode = parent.getOwnerDocument().createElement(tagName);
+            newNode.setTextContent(value);
+            parent.appendChild(newNode);
+        }
     }
 
     private void saveDoc(Document doc, String filename) {
@@ -280,43 +263,38 @@ public class XMLDataProcessingHandler {
         saveDoc(doc, docXML);
     }
 
-    // --- BOOKING & SCHEDULE OPERATIONS (Shared File) ---
+    public synchronized boolean addDoctorSchedule(Document requestDoc) {
+        try {
+            Document doc = loadDocument(healthCenterXML);
+            Element root = doc.getDocumentElement();
 
-    public synchronized void saveSchedules(List<Schedule> schedules) {
-        Document doc = loadDocument(schedXML);
-        Element root = doc.getDocumentElement();
+            // Pulling data sent from the Doctor's Client
+            String drId = getText(requestDoc.getDocumentElement(), "doctorId");
+            String drName = getText(requestDoc.getDocumentElement(), "doctorName");
+            String date = getText(requestDoc.getDocumentElement(), "date");
+            String start = getText(requestDoc.getDocumentElement(), "startTime");
+            String end = getText(requestDoc.getDocumentElement(), "endTime");
 
-        // Clear ONLY existing schedules
-        NodeList existing = root.getElementsByTagName("schedule");
-        while (existing.getLength() > 0) {
-            root.removeChild(existing.item(0));
+            Element appt = doc.createElement("appointment");
+            appt.setAttribute("id", "APPT-" + System.currentTimeMillis() + "-" + (int)(Math.random()*1000));
+
+            addNode(doc, appt, "residentId", "");
+            addNode(doc, appt, "doctorId", drId);
+            addNode(doc, appt, "doctorName", drName);
+            addNode(doc, appt, "date", date);
+            addNode(doc, appt, "starttime", start); // Matches your loadAppointments fix
+            addNode(doc, appt, "endtime", end);
+            addNode(doc, appt, "status", "Available");
+            addNode(doc, appt, "cancelled", "false");
+            addNode(doc, appt, "isTaken", "false");
+
+            root.appendChild(appt);
+            saveDoc(doc, healthCenterXML);
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
         }
-
-        // Remove empty text nodes to prevent whitespace accumulation
-        removeEmptyTextNodes(root);
-
-        for (Schedule s : schedules) {
-            Element sched = doc.createElement("schedule");
-            sched.setAttribute("id", s.getScheduleID());
-            addNode(doc, sched, "doctorId", s.getDoctorID());
-            addNode(doc, sched, "doctorName", s.getDoctorName());
-            addNode(doc, sched, "date", s.getDate().toString());
-
-            Element apptsElem = doc.createElement("appointments");
-            for (Appointment a : s.getAppointments()) {
-                Element appt = doc.createElement("appointment");
-                appt.setAttribute("id", a.getAppointmentID());
-                addNode(doc, appt, "residentId", a.getResidentID());
-                addNode(doc, appt, "startTime", a.getStartTime().toString());
-                addNode(doc, appt, "endTime", a.getEndTime().toString());
-                addNode(doc, appt, "purpose", a.getServiceType());
-                addNode(doc, appt, "cancelled", String.valueOf(a.isCancelled()));
-                apptsElem.appendChild(appt);
-            }
-            sched.appendChild(apptsElem);
-            root.appendChild(sched);
-        }
-        saveDoc(doc, schedXML);
     }
 
     private void appendAppointmentNode(Document doc, Element parent, Appointment a) {
@@ -328,39 +306,6 @@ public class XMLDataProcessingHandler {
         addNode(doc, appt, "purpose", a.getServiceType());
         addNode(doc, appt, "cancelled", String.valueOf(a.isCancelled()));
         parent.appendChild(appt);
-    }
-
-    public synchronized void updateScheduleTaken(String scheduleId, boolean isTaken) {
-        try {
-            // Point this to your schedules.xml
-            Document doc = loadDocument(schedXML);
-            NodeList schedules = doc.getElementsByTagName("schedule");
-
-            for (int i = 0; i < schedules.getLength(); i++) {
-                Element s = (Element) schedules.item(i);
-                if (s.getAttribute("id").equals(scheduleId)) {
-                    NodeList takenTags = s.getElementsByTagName("taken");
-                    if (takenTags.getLength() > 0) {
-                        takenTags.item(0).setTextContent(String.valueOf(isTaken));
-                    } else {
-                        addNode(doc, s, "taken", String.valueOf(isTaken));
-                    }
-
-                    // If cancelling, you might also want to clear the nested appointments
-                    if (!isTaken) {
-                        NodeList apptContainers = s.getElementsByTagName("appointments");
-                        if (apptContainers.getLength() > 0) {
-                            s.removeChild(apptContainers.item(0));
-                            s.appendChild(doc.createElement("appointments"));
-                        }
-                    }
-                    break;
-                }
-            }
-            saveDoc(doc, schedXML);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
     }
 
     private void clearDirectChildren(Element root, String tagName) {
@@ -376,7 +321,7 @@ public class XMLDataProcessingHandler {
     public synchronized List<Schedule> loadSchedules() {
         List<Schedule> list = new ArrayList<>();
         try {
-            Document doc = loadDocument(schedXML);
+            Document doc = loadDocument(healthCenterXML);
             NodeList nodes = doc.getElementsByTagName("schedule");
             for (int i = 0; i < nodes.getLength(); i++) {
                 Element e = (Element) nodes.item(i);
@@ -473,91 +418,24 @@ public class XMLDataProcessingHandler {
         }
     }
 
-    public synchronized void removeAppointmentFromSchedule(String scheduleId, String appointmentId) {
+    public synchronized boolean cancelAndRestoreSlot(String appointmentId) {
         try {
-            Document doc = loadDocument(schedXML);
-            NodeList schedules = doc.getElementsByTagName("schedule");
-
-            for (int i = 0; i < schedules.getLength(); i++) {
-                Element schedEl = (Element) schedules.item(i);
-                if (schedEl.getAttribute("id").equals(scheduleId)) {
-                    // Find the appointments container
-                    NodeList apptsNodes = schedEl.getElementsByTagName("appointment");
-                    for (int j = 0; j < apptsNodes.getLength(); j++) {
-                        Element apptEl = (Element) apptsNodes.item(j);
-                        if (apptEl.getAttribute("id").equals(appointmentId)) {
-                            // REMOVE the specific appointment from the schedule
-                            apptEl.getParentNode().removeChild(apptEl);
-
-                            // Also mark the schedule as NOT taken anymore
-                            updateScheduleTaken(scheduleId, false);
-
-                            saveDoc(doc, schedXML);
-                            return;
-                        }
-                    }
-                }
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    public synchronized String findScheduleIdByAppointmentId(String appointmentId) {
-        Document doc = loadDocument(schedXML);
-        NodeList appts = doc.getElementsByTagName("appointment");
-        for (int i = 0; i < appts.getLength(); i++) {
-            Element apptEl = (Element) appts.item(i);
-            if (apptEl.getAttribute("id").equals(appointmentId)) {
-                // Traverse up: appointment -> appointments -> schedule
-                Element scheduleEl = (Element) apptEl.getParentNode().getParentNode();
-                return scheduleEl.getAttribute("id");
-            }
-        }
-        return null;
-    }
-
-    public synchronized boolean cancelAndRestoreSlot(String appointmentId, String scheduleId) {
-        try {
-            // 1. Mark the Schedule as available again in schedules.xml
-            Document schedDoc = loadDocument(schedXML); // Point this to your schedules.xml
-            NodeList schedules = schedDoc.getElementsByTagName("schedule");
-
-            for (int i = 0; i < schedules.getLength(); i++) {
-                Element s = (Element) schedules.item(i);
-                if (s.getAttribute("id").equals(scheduleId)) {
-                    NodeList takenTags = s.getElementsByTagName("taken");
-                    if (takenTags.getLength() > 0) {
-                        // FLIP BACK TO FALSE so it shows up for residents
-                        takenTags.item(0).setTextContent("false");
-                    }
-                    break;
-                }
-            }
-            saveDoc(schedDoc, schedXML);
-
-            // 2. Mark the Appointment as cancelled in healthcenter.xml
-            Document healthDoc = loadDocument(healthCenterXML);
-            NodeList appointments = healthDoc.getElementsByTagName("appointment");
+            Document doc = loadDocument(healthCenterXML);
+            NodeList appointments = doc.getElementsByTagName("appointment");
 
             for (int i = 0; i < appointments.getLength(); i++) {
                 Element a = (Element) appointments.item(i);
                 if (a.getAttribute("id").equals(appointmentId)) {
-                    NodeList cancelTags = a.getElementsByTagName("cancelled");
-                    if (cancelTags.getLength() > 0) {
-                        cancelTags.item(0).setTextContent("true");
-                    } else {
-                        addNode(healthDoc, a, "cancelled", "true");
-                    }
-                    break;
+                    updateTag(a, "cancelled", "true");
+                    updateTag(a, "isTaken", "false"); // Put it back on the market
+                    updateTag(a, "residentId", "");   // Remove the resident
+                    updateTag(a, "status", "Available");
+
+                    saveDoc(doc, healthCenterXML);
+                    return true;
                 }
             }
-            saveDoc(healthDoc, healthCenterXML);
-
-            return true;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
-        }
+        } catch (Exception e) { e.printStackTrace(); }
+        return false;
     }
 }
