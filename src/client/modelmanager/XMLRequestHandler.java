@@ -285,8 +285,17 @@ public class XMLRequestHandler {
     }
 
 
-    public String buildSchedule(String doctorId, String date, String time) {
+    public String buildSchedule(String doctorId, String doctorName, String date, String timeRange) {
         try {
+
+            String startTime = timeRange;
+            String endTime = "";
+
+            if (timeRange.contains("-")) {
+                String[] parts = timeRange.split("-");
+                startTime = parts[0].trim();
+                endTime = parts[1].trim();
+            }
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
             Document doc = builder.newDocument();
@@ -296,11 +305,15 @@ public class XMLRequestHandler {
             doc.appendChild(root);
 
             addNode(doc, root, "doctorId", doctorId);
+            addNode(doc, root, "doctorName", doctorName);
             addNode(doc, root, "date", date);
-            addNode(doc, root, "time", time);
+            addNode(doc, root, "startTime", startTime);
+            addNode(doc, root, "endTime", endTime);
 
-            // ADD THIS LINE: This auto-sets the status so the Resident can see it
-            addNode(doc, root, "taken", "false");
+            addNode(doc, root, "residentId", "");
+            addNode(doc, root, "status", "Available");
+            addNode(doc, root, "isTaken", "false");
+            addNode(doc, root, "cancelled", "false");
 
             Transformer transformer = TransformerFactory.newInstance().newTransformer();
             transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
