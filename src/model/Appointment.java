@@ -28,12 +28,16 @@ public class Appointment {
     }
 
     public String getStatus() {
-        LocalDateTime now = LocalDateTime.now();
-        LocalDateTime dateTime = LocalDateTime.of(date, endTime);
-        if (dateTime.isBefore(now)) {
-            return "Completed";
+        if (isCancelled) {
+            return "Cancelled";
         } else {
-            return "Upcoming";
+            LocalDateTime now = LocalDateTime.now();
+            LocalDateTime dateTime = LocalDateTime.of(date, endTime);
+            if (dateTime.isBefore(now)) {
+                return "Completed";
+            } else {
+                return "Upcoming";
+            }
         }
 
     }
