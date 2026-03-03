@@ -1,4 +1,4 @@
-package client.view.MainFrameDoctor;
+package client.view;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableCellRenderer;

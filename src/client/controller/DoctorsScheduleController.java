@@ -3,8 +3,8 @@
     import client.connection.ClientConnection;
     import client.modelmanager.ScheduleManager;
     import client.modelmanager.XMLRequestHandler;
-    import client.view.MainFrameDoctor.AvailabilityCellMarker;
-    import client.view.MainFrameDoctor.MainFrameDoctor;
+    import client.view.AvailabilityCellMarker;
+    import client.view.MainFrameDoctor;
     import client.view.LoginForm;
     import org.w3c.dom.Document;
     import org.w3c.dom.Element;

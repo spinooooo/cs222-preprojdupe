@@ -8,11 +8,11 @@ import client.view.Admin.EditAccountsDoctor;
 import client.view.Admin.EditAccountsResidents;
 import client.view.Admin.MainFrameAdmin;
 import client.view.LoginForm;
-import client.controller.LoginController;
 
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import java.util.ArrayList;
 import java.util.List;
 
 public class AdminController {
@@ -21,6 +21,8 @@ public class AdminController {
     private AdminManager adminManager;
     private XMLRequestHandler xmlHandler;
     private XMLResponseHandler xmlResponseHandler;
+    private List<String[]> loadedDoctors = new ArrayList<>();
+    private List<String[]> loadedResidents = new ArrayList<>();
 
     public AdminController(MainFrameAdmin view, ClientConnection connection, AdminManager adminManager) {
         this.view = view;
@@ -38,6 +40,7 @@ public class AdminController {
         loadDoctors();
         loadResidents();
         updateTotalUsers();
+        loadPendingAccounts();
 
         // disconnect when window closes
         view.addWindowListener(new java.awt.event.WindowAdapter() {
@@ -52,6 +55,7 @@ public class AdminController {
         view.getDeleteDr().addActionListener(e -> deleteDoctorAction());
         view.getDeleteRes().addActionListener(e -> deleteResidentAction());
         view.getLogoutbtn().addActionListener(e -> logout());
+        view.getApproveBtn().addActionListener(e -> approveSelectedPending());
 
     }
 
@@ -61,15 +65,12 @@ public class AdminController {
             String response = sendRequest(request);
             if (response == null) return;
 
-            List<String[]> doctors =
-                    xmlResponseHandler.getDoctors(response);
+            loadedDoctors = xmlResponseHandler.getDoctors(response);
 
-            DefaultTableModel model =
-                    (DefaultTableModel) view.getDoctorsList().getModel();
-
+            DefaultTableModel model = (DefaultTableModel) view.getDoctorsList().getModel();
             model.setRowCount(0);
 
-            for (String[] d : doctors) {
+            for (String[] d : loadedDoctors) {
                 model.addRow(d);
             }
 
@@ -84,15 +85,12 @@ public class AdminController {
             String response = sendRequest(request);
             if (response == null) return;
 
-            List<String[]> residents =
-                    xmlResponseHandler.getResidents(response);
+            loadedResidents = xmlResponseHandler.getResidents(response);
 
-            DefaultTableModel model =
-                    (DefaultTableModel) view.getResList().getModel();
-
+            DefaultTableModel model = (DefaultTableModel) view.getResList().getModel();
             model.setRowCount(0);
 
-            for (String[] r : residents) {
+            for (String[] r : loadedResidents) {
                 model.addRow(r);
             }
 
@@ -126,7 +124,9 @@ public class AdminController {
                 editView,
                 popupConn,
                 xmlHandler,
-                xmlResponseHandler
+                xmlResponseHandler,
+                this::refreshAll
+
         );
     }
 
@@ -136,11 +136,7 @@ public class AdminController {
         ClientConnection popupConn = newPopupConnection();
 
         // Create a callback to refresh the main admin window when a resident is promoted
-        Runnable refreshCallback = () -> {
-            loadDoctors();
-            loadResidents();
-            updateTotalUsers();
-        };
+        Runnable refreshCallback = this::refreshAll;
 
         new EditAccountsResidentController(
                 editView,
@@ -172,7 +168,7 @@ public class AdminController {
             String request = xmlHandler.buildDoctorEnableRequest(doctorId);
             String response = sendRequest(request);
             if (response != null && xmlResponseHandler.isSuccess(response)) {
-                loadDoctors();
+                refreshAll();
                 return true;
             }
         } catch (Exception e) {
@@ -186,7 +182,7 @@ public class AdminController {
             String request = xmlHandler.buildDoctorDisableRequest(doctorId);
             String response = sendRequest(request);
             if (response != null && xmlResponseHandler.isSuccess(response)) {
-                loadDoctors();
+                refreshAll();
                 return true;
             }
         } catch (Exception e) {
@@ -211,19 +207,35 @@ public class AdminController {
         return false;
     }
 
-    public boolean updateResident(String[] residentData) {
-        try {
-            String request = xmlHandler.buildResidentUpdateRequest(residentData);
-            String response = sendRequest(request);
-            if (response != null && xmlResponseHandler.isSuccess(response)) {
-                loadResidents();
-                updateTotalUsers();
-                return true;
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
+    private void approveSelectedPending() {
+        JTable t = view.getPendingUsersTable();
+        int row = t.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(view, "Select an account to approve.");
+            return;
         }
-        return false;
+
+        String type = t.getValueAt(row, 0).toString(); // Doctor/Resident
+        String id = t.getValueAt(row, 1).toString();
+
+        int confirm = JOptionPane.showConfirmDialog(
+                view,
+                "Approve this account?\n" + type + " - " + id,
+                "Confirm Approve",
+                JOptionPane.YES_NO_OPTION
+        );
+        if (confirm != JOptionPane.YES_OPTION) return;
+
+        boolean ok = "Doctor".equalsIgnoreCase(type)
+                ? enableDoctor(id)          // ENABLE_DOCTOR
+                : enableResident(id);       // ACTIVATE_ACCOUNT
+
+        if (ok) {
+            JOptionPane.showMessageDialog(view, "Account approved!");
+            refreshAll();
+        } else {
+            JOptionPane.showMessageDialog(view, "Approve failed.");
+        }
     }
 
     public boolean deleteResident(String residentId) {
@@ -246,7 +258,7 @@ public class AdminController {
             String request = xmlHandler.buildResidentEnableRequest(residentId);
             String response = sendRequest(request);
             if (response != null && xmlResponseHandler.isSuccess(response)) {
-                loadResidents();
+                refreshAll();
                 return true;
             }
         } catch (Exception e) {
@@ -260,7 +272,7 @@ public class AdminController {
             String request = xmlHandler.buildResidentDisableRequest(residentId);
             String response = sendRequest(request);
             if (response != null && xmlResponseHandler.isSuccess(response)) {
-                loadResidents();
+                refreshAll();
                 return true;
             }
         } catch (Exception e) {
@@ -278,18 +290,31 @@ public class AdminController {
         );
     }
 
-    private void handleDeleteRequest(String type, String id) {
-        if (type.equals("Doctor")) {
+    private void loadPendingAccounts() {
+        DefaultTableModel pendingModel =
+                (DefaultTableModel) view.getPendingUsersTable().getModel();
+        pendingModel.setRowCount(0);
 
-            deleteDoctor(id);
+        // doctors: [id, name, specialization, status]
+        for (String[] d : loadedDoctors) {
+            String status = safe(d, 3);
+            if (!"ACTIVE".equalsIgnoreCase(status)) {
+                pendingModel.addRow(new Object[]{
+                        "Doctor", safe(d, 0), safe(d, 1), safe(d, 2), status
+                });
+            }
+        }
 
-        } else {
-
-            deleteResident(id);
-
+        // residents: [id, name, status]
+        for (String[] r : loadedResidents) {
+            String status = safe(r, 2);
+            if (!"ACTIVE".equalsIgnoreCase(status)) {
+                pendingModel.addRow(new Object[]{
+                        "Resident", safe(r, 0), safe(r, 1), "", status
+                });
+            }
         }
     }
-
     private void deleteDoctorAction() {
         int row = view.getDoctorsList().getSelectedRow();
         if (row == -1) {
@@ -309,6 +334,7 @@ public class AdminController {
 
         if (confirm == JOptionPane.YES_OPTION) {
             if (deleteDoctor(doctorId)) {
+                refreshAll();
                 JOptionPane.showMessageDialog(view, "Doctor deleted successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
             } else {
                 JOptionPane.showMessageDialog(view, "Failed to delete doctor.", "Error", JOptionPane.ERROR_MESSAGE);
@@ -342,95 +368,17 @@ public class AdminController {
         }
     }
 
-    private void setupEditDoctorWindow(EditAccountsDoctor editView) {
-        refreshDoctorTable(editView.getDoctorsTable());
-
-        editView.getMakeActiveBtn().addActionListener(e -> {
-            int row = editView.getDoctorsTable().getSelectedRow();
-            if (row != -1) {
-                String id = editView.getDoctorsTable().getValueAt(row, 0).toString();
-
-
-                if (enableDoctor(id)) {
-                    refreshDoctorTable(editView.getDoctorsTable()); // Refresh popup
-                    JOptionPane.showMessageDialog(editView, "Doctor Enabled!");
-                }
-            }
-        });
-
-        editView.getMakeInactiveBtn().addActionListener(e -> {
-            int row = editView.getDoctorsTable().getSelectedRow();
-            if (row != -1) {
-                String id = editView.getDoctorsTable().getValueAt(row, 0).toString();
-
-
-                if (disableDoctor(id)) {
-                    refreshDoctorTable(editView.getDoctorsTable()); // Refresh popup
-                    JOptionPane.showMessageDialog(editView, "Doctor Disabled!");
-                }
-            }
-        });
-
-        editView.getDoctorsTable().getSelectionModel().addListSelectionListener(e -> {
-            boolean selected = editView.getDoctorsTable().getSelectedRow() != -1;
-            editView.getMakeActiveBtn().setEnabled(selected);
-            editView.getMakeInactiveBtn().setEnabled(selected);
-        });
-
-
-        editView.getGoBackBtn().addActionListener(e -> editView.dispose());
+    private static String safe(String[] arr, int idx) {
+        if (arr == null) return "";
+        if (idx < 0 || idx >= arr.length) return "";
+        return arr[idx] == null ? "" : arr[idx];
     }
 
-    private void refreshDoctorTable(JTable table) {
-        try {
-            String request = xmlHandler.buildDoctorsListRequest();
-            String response = sendRequest(request);
-            if (response != null) {
-                List<String[]> doctors = xmlResponseHandler.getDoctors(response);
-                DefaultTableModel model = (DefaultTableModel) table.getModel();
-                model.setRowCount(0);
-                for (String[] d : doctors) {
-                    model.addRow(d);
-                }
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    private void setupEditResidentWindow(EditAccountsResidents resView) {
-        refreshResidentTable(resView.getResidentsTable());
-
-
-        resView.getMakeActiveBtn().addActionListener(e -> {
-            int row = resView.getResidentsTable().getSelectedRow();
-            if (row != -1) {
-                String id = resView.getResidentsTable().getValueAt(row, 0).toString();
-
-
-                if (enableResident(id)) {
-                    refreshResidentTable(resView.getResidentsTable());
-                    JOptionPane.showMessageDialog(resView, "Resident account is now Active.");
-                }
-            }
-        });
-
-
-        resView.getMakeInactiveBtn().addActionListener(e -> {
-            int row = resView.getResidentsTable().getSelectedRow();
-            if (row != -1) {
-                String id = resView.getResidentsTable().getValueAt(row, 0).toString();
-
-
-                if (disableResident(id)) {
-                    refreshResidentTable(resView.getResidentsTable());
-                    JOptionPane.showMessageDialog(resView, "Resident account is now Inactive.");
-                }
-            }
-        });
-
-
-        resView.getGoBackBtn().addActionListener(e -> resView.dispose());
+    private void refreshAll() {
+        loadDoctors();
+        loadResidents();
+        updateTotalUsers();
+        loadPendingAccounts();
     }
 
     private void refreshResidentTable(JTable table) {

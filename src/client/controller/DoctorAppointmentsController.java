@@ -1,6 +1,6 @@
 package client.controller;
 
-import client.view.MainFrameDoctor.MainFrameDoctor;
+import client.view.MainFrameDoctor;
 import model.Appointment;
 import org.w3c.dom.Document;
 import org.w3c.dom.NodeList;

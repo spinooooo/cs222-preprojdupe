@@ -17,7 +17,7 @@ public class EditAccountsResidentController {
     private final ClientConnection connection;
     private final XMLRequestHandler xmlHandler;
     private final XMLResponseHandler xmlResponseHandler;
-    private final Runnable onPromotionCallback;
+    private final Runnable onChangeCallBack;
 
     public EditAccountsResidentController(EditAccountsResidents view,
                                            ClientConnection connection,
@@ -35,7 +35,7 @@ public class EditAccountsResidentController {
         this.connection = connection;
         this.xmlHandler = xmlHandler;
         this.xmlResponseHandler = xmlResponseHandler;
-        this.onPromotionCallback = onPromotionCallback;
+        this.onChangeCallBack = onPromotionCallback;
 
         // Connect once for this window
         if (!connection.connect()) {
@@ -68,7 +68,10 @@ public class EditAccountsResidentController {
         view.getMakeInactiveBtn().addActionListener(e -> setResidentStatus(false));
         view.getMakeAdminBtn().addActionListener(e -> promoteResidentToAdmin());
 
-        view.getGoBackBtn().addActionListener(e -> view.dispose());
+        view.getGoBackBtn().addActionListener(e -> {
+            try { connection.disconnect(); } catch (Exception ignored) {}
+            view.dispose();
+        });
     }
 
     private void updateButtonState() {
@@ -135,7 +138,11 @@ public class EditAccountsResidentController {
                         JOptionPane.INFORMATION_MESSAGE
                 );
                 refreshResidentsTable();
-            } else {
+                if (onChangeCallBack != null) {
+                    onChangeCallBack.run();
+                }
+            }
+            else {
                 String msg = xmlResponseHandler.getMessage(response);
                 JOptionPane.showMessageDialog(
                         view,
@@ -188,8 +195,8 @@ public class EditAccountsResidentController {
                 refreshResidentsTable();
 
                 // Call callback to refresh parent window
-                if (onPromotionCallback != null) {
-                    onPromotionCallback.run();
+                if (onChangeCallBack != null) {
+                    onChangeCallBack.run();
                 }
             } else {
                 String msg = xmlResponseHandler.getMessage(response);
