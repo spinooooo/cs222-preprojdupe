@@ -1,7 +1,7 @@
 package client.controller;
 
 import client.connection.ClientConnection;
-import client.modelmanager.XMLRequestHandler;
+import client.xml.XMLRequestHandler;
 import client.view.LoginForm;
 import client.view.MainFrameClient;
 import org.w3c.dom.Document;
@@ -65,11 +65,6 @@ public class ResidentController {
         int confirm = JOptionPane.showConfirmDialog(view, "Logout?", "Logout", JOptionPane.YES_NO_OPTION);
         if (confirm != JOptionPane.YES_OPTION) return;
 
-        // 3. NOW THIS WILL WORK
-        if (showAppointmentsController != null) {
-            showAppointmentsController.stopAutoRefresh();
-        }
-
         // DISCONNECT
         try {
             connection.disconnect();
@@ -81,7 +76,7 @@ public class ResidentController {
         SwingUtilities.invokeLater(() -> {
             LoginForm loginView = new LoginForm();
 
-            ClientConnection loginConn = new ClientConnection("localhost", 6767);
+            ClientConnection loginConn = new ClientConnection(6767);
 
             new LoginController(loginView, loginConn, xmlHandler);
 

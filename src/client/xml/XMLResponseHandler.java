@@ -1,23 +1,24 @@
-package client.modelmanager;
+package client.xml;
 
 import model.Appointment;
-import model.Schedule;
+import model.Doctor;
 import org.w3c.dom.*;
 import org.xml.sax.InputSource;
+import server.DateParser;
+import server.TimeParser;
 
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import java.io.StringReader;
 import java.time.LocalDate;
 import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 public class XMLResponseHandler {
 
     public List<Appointment> getResidentAppointments(String xmlResponse) {
-        List<Appointment> appointments = new ArrayList<>();
+        List<Appointment> resApptsList = new ArrayList<>();
 
         try {
             DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
@@ -32,23 +33,19 @@ public class XMLResponseHandler {
                 Element apptElement = (Element) appointmentNodes.item(i);
 
                 String id = apptElement.getAttribute("id");
-                String doctorId = getTagValue(apptElement, "doctorId");
-
-                // 1. EXTRACT DOCTOR NAME (New tag)
-                String doctorName = getTagValue(apptElement, "doctorName");
-                if (doctorName.isEmpty()) doctorName = "Unknown Doctor";
-
-                String residentId = getTagValue(apptElement, "residentId");
                 String dateStr = getTagValue(apptElement, "date");
+                String residentId = getTagValue(apptElement, "residentId");
+                String doctorName = getTagValue(apptElement, "doctorName");
+                String doctorId = getTagValue(apptElement, "doctorId");
+                String serviceType = getTagValue(apptElement, "serviceType");
                 String startStr = getTagValue(apptElement, "startTime");
                 String endStr = getTagValue(apptElement, "endTime");
-                String purpose = getTagValue(apptElement, "purpose");
-                boolean cancelled = Boolean.parseBoolean(getTagValue(apptElement, "cancelled"));
+                String isTakenStr = getTagValue(apptElement, "isTaken");
 
-                LocalDate date = LocalDate.parse(dateStr);
-                DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("H:mm");
-                LocalTime startTime = LocalTime.parse(startStr, timeFormatter);
-                LocalTime endTime = LocalTime.parse(endStr, timeFormatter);
+                LocalDate date = DateParser.parse(dateStr);
+                LocalTime startTime = TimeParser.parse(startStr);
+                LocalTime endTime = TimeParser.parse(endStr);
+                boolean isTaken = Boolean.parseBoolean(isTakenStr);
 
                 // 2. CALL THE UPDATED 8-PARAMETER CONSTRUCTOR
                 Appointment appointment = new Appointment(
@@ -57,20 +54,18 @@ public class XMLResponseHandler {
                         residentId,
                         doctorId,
                         doctorName, // Pass the name here
-                        purpose,
+                        serviceType,
                         startTime,
-                        endTime
+                        endTime,
+                        isTaken
                 );
 
-                if (cancelled) {
-                    appointment.setCancelled(true);
-                }
-                appointments.add(appointment);
+                resApptsList.add(appointment);
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return appointments;
+        return resApptsList;
     }
 
 
@@ -100,37 +95,96 @@ public class XMLResponseHandler {
         return nodeList.item(0).getTextContent();
     }
 
-    public List<Schedule> getSchedules(String response) {
-        List<Schedule> schedules = new ArrayList<>();
+    public List<Appointment> parseListOfAppointments(String response) {
+        List<Appointment> openAppointments = new ArrayList<>();
 
         try {
             Document doc = DocumentBuilderFactory.newInstance()
                     .newDocumentBuilder()
                     .parse(new InputSource(new StringReader(response)));
 
-            NodeList nodes = doc.getElementsByTagName("schedule");
+            NodeList nodes = doc.getElementsByTagName("appointment");
 
             for (int i = 0; i < nodes.getLength(); i++) {
                 Element e = (Element) nodes.item(i);
 
                 String id = e.getAttribute("id");
+                String dateString = getTagValue(e, "date");
+                String residentId = getTagValue(e, "residentId");
+                String doctorId = getTagValue(e, "doctorId");
+                String doctorName = getTagValue(e, "doctorName");
+                String serviceType = getTagValue(e, "serviceType");
+                String startStr = getTagValue(e, "startTime");
+                String endStr = getTagValue(e, "endTime");
+                String isTakenStr = getTagValue(e, "isTaken");
 
-                // Using a safe approach for inner tags
-                String first = getTagValue(e, "doctorId");
-                String last = getTagValue(e, "doctorName");
-                String specialization = getTagValue(e, "date");
-                String status = getTagValue(e, "taken");
+                // parse strings that need to be parsed
+                LocalDate date = LocalDate.parse(dateString);
+                LocalTime startTime = LocalTime.parse(startStr);
+                LocalTime endTime = LocalTime.parse(endStr);
+                boolean isTaken = Boolean.parseBoolean(isTakenStr);
 
-                String fullName = (first + " " + last).trim();
-                if (fullName.isEmpty()) fullName = "Unknown Doctor";
-
-                // TODO: RESOLVE THIS
+                openAppointments.add(new Appointment(
+                        id,
+                        date,
+                        residentId,
+                        doctorId,
+                        doctorName,
+                        serviceType,
+                        startTime,
+                        endTime,
+                        isTaken
+                ));
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return schedules;
+        return openAppointments;
     }
+    public Doctor parseDoctor(String xmlDoctor) {
+        try {
+            Document doc = DocumentBuilderFactory.newInstance()
+                    .newDocumentBuilder()
+                    .parse(new InputSource(new StringReader(xmlDoctor)));
+
+            Element doctorEl = (Element) doc.getElementsByTagName("doctor").item(0);
+            if (doctorEl == null) return null;
+
+            String id = doctorEl.getAttribute("id");
+
+            String firstName = getTagValue(doctorEl, "firstName");
+            String lastName = getTagValue(doctorEl, "lastName");
+            String middleName = getTagValue(doctorEl, "middleName");
+            String specialization = getTagValue(doctorEl, "specialization");
+            String status = getTagValue(doctorEl, "status");
+            String password = getTagValue(doctorEl, "password");
+            String gender = getTagValue(doctorEl, "gender");
+            String address = getTagValue(doctorEl, "address");
+            String phone = getTagValue(doctorEl, "phone");
+            String dobStr = getTagValue(doctorEl, "dob");
+
+            LocalDate dob = LocalDate.parse(dobStr);
+
+            return new Doctor(
+                    firstName,
+                    lastName,
+                    middleName,
+                    id,
+                    specialization,
+                    status,
+                    password,
+                    gender,
+                    address,
+                    phone,
+                    dob
+            );
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+
+    }
+
     // New: parse list of <doctor> elements into List<String[]>
 
     public List<String[]> getDoctors(String xmlResponse) {

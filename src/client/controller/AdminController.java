@@ -2,13 +2,12 @@ package client.controller;
 
 import client.connection.ClientConnection;
 import client.modelmanager.AdminManager;
-import client.modelmanager.XMLRequestHandler;
-import client.modelmanager.XMLResponseHandler;
+import client.xml.XMLRequestHandler;
+import client.xml.XMLResponseHandler;
 import client.view.Admin.EditAccountsDoctor;
 import client.view.Admin.EditAccountsResidents;
 import client.view.Admin.MainFrameAdmin;
 import client.view.LoginForm;
-import client.controller.LoginController;
 
 
 import javax.swing.*;
@@ -113,7 +112,9 @@ public class AdminController {
     }
 
     private ClientConnection newPopupConnection() {
-        return new ClientConnection(connection.getHostIP(), connection.getPort());
+        ClientConnection popup = new ClientConnection(connection.getPort());
+        popup.setHostIP(connection.getHostIP());
+        return popup;
     }
 
     private void openEditDoctorsWindow() {
@@ -473,7 +474,7 @@ public class AdminController {
             LoginForm loginView = new LoginForm();
 
             ClientConnection loginConn =
-                    new ClientConnection(connection.getHostIP(), connection.getPort());
+                    new ClientConnection(connection.getPort());
 
             XMLRequestHandler loginXmlHandler = new XMLRequestHandler();
 

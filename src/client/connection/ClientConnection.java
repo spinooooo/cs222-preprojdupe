@@ -13,8 +13,8 @@ public class ClientConnection {
     private BufferedReader inStream;
     private static final int CONNECTION_TIMEOUT = 5000; // 5 seconds
 
-    public ClientConnection(String hostIP, int port) {
-        this.hostIP = hostIP;
+    public ClientConnection(int port) {
+        this.hostIP = null;
         this.port = port;
     }
 
@@ -101,4 +101,9 @@ public class ClientConnection {
     // Getters
     public String getHostIP() { return hostIP; }
     public int getPort() { return port; }
+
+    // Setter
+    public void setHostIP(String hostIP) {
+        this.hostIP = hostIP;
+    }
 }
