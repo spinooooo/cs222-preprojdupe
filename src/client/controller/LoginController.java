@@ -62,6 +62,9 @@ public class LoginController {
     private void doLogin() {
         String id = view.getUserId().trim();
         String pass = view.getPassword().trim();
+        String ip = view.getIp().trim();
+
+        connection.setHostIP(ip);
 
         if (id.isEmpty() || pass.isEmpty()) {
             JOptionPane.showMessageDialog(null,
@@ -127,7 +130,7 @@ public class LoginController {
             try {
                 switch (requestType) {
                     case "LOGIN_DOCTOR" -> {
-                        MainFrameDoctor doctorView = new MainFrameDoctor();
+                        MainFrameDoctor doctorView = new MainFrameDoctor(id);
                         doctorView.pack();
                         doctorView.setLocationRelativeTo(null);
                         doctorView.setVisible(true);
@@ -142,7 +145,7 @@ public class LoginController {
 
                         new DoctorAppointmentsController(
                                 doctorView,
-                                "Charles M Leclerc"
+                                connection
                         );
                     }
                     case "LOGIN_ADMIN" -> {
@@ -151,7 +154,11 @@ public class LoginController {
                         adminView.setLocationRelativeTo(null);
                         adminView.setVisible(true);
 
-                        new AdminController(adminView, connection, new AdminManager());
+                        new AdminController(
+                                adminView,
+                                connection,
+                                new AdminManager()
+                        );
                     }
                     case "LOGIN_RESIDENT" -> {
                         MainFrameClient resView = new MainFrameClient(id);
@@ -159,7 +166,10 @@ public class LoginController {
                         resView.setLocationRelativeTo(null);
                         resView.setVisible(true);
 
-                        new ResidentController(resView, connection);
+                        new ResidentController(
+                                resView,
+                                connection
+                        );
                     }
                 }
             } catch (Exception e) {
