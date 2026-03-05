@@ -1,14 +1,9 @@
 package server;
 
-import client.modelmanager.*;
 import model.Appointment;
 import model.Doctor;
 import model.Resident;
-import model.Schedule;
-import model.Admin;
 import org.w3c.dom.NodeList;
-import server.repo.AdminRepo;
-import server.repo.DoctorRepo;
 import server.service.*;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
@@ -26,7 +21,6 @@ public class ClientHandler implements Runnable{
 
     private Socket socket;
     private AppointmentService appointmentService;
-    private ScheduleService scheduleService;
     private AdminService adminService;
     private DoctorService doctorService;
     private ResidentService residentService;
@@ -36,7 +30,6 @@ public class ClientHandler implements Runnable{
         this.socket = socket;
 
         appointmentService = new AppointmentService();
-        scheduleService = new ScheduleService();
         adminService = new AdminService();
         doctorService = new DoctorService();
         residentService = new ResidentService();
@@ -82,30 +75,24 @@ public class ClientHandler implements Runnable{
         }
         try {
             switch (request.getOperation()) {
-                // APPOINTMENT OPERATIONS
-                case "BOOK_APPOINTMENT":
+
+                // BookAppointmentController requests
+
+                case "BOOK_APPOINTMENT":   // used
                     try {
+                        String apptId_book = (String) request.getData().get("appointmentId");
                         String resId_book = (String) request.getData().get("residentId");
-                        String docName_book = (String) request.getData().get("doctorName");
-                        String date_book = (String) request.getData().get("date");
-                        String start_time_book = (String) request.getData().get("startTime");
-                        String end_time_book = (String) request.getData().get("endTime");
-                        String purpose_book = (String) request.getData().get("purpose");
-                        String scheduleId = (String) request.getData().get("scheduleId");
+                        String serviceType_book = (String) request.getData().get("serviceType");
 
                         // 1. Process the booking
                         boolean booked = appointmentService.bookAppointment(
-                                resId_book, docName_book, date_book,
-                                start_time_book, end_time_book, purpose_book, scheduleId
+                                apptId_book,
+                                resId_book,
+                                serviceType_book
                         );
 
-                        // 2. THE FIX: If booking worked, update schedules.xml immediately
-                        if (booked && scheduleId != null) {
-                            scheduleService.markSlotAsTaken(scheduleId);
-                        }
-
                         logger.log(resId_book, "BOOK_APPOINTMENT",
-                                "Doctor: " + docName_book + ", Date: " + date_book +
+                                "ResID: " + resId_book + ", ServiceType: " + serviceType_book +
                                         " | Status: " + (booked ? "SUCCESS" : "FAILED"));
 
                         return new Response(booked, booked ? "Booking Successful" : "Slot taken or Error", null);
@@ -114,44 +101,27 @@ public class ClientHandler implements Runnable{
                         return new Response(false, "Server Error: " + ex.getMessage(), null);
                     }
 
-                case "CANCEL_APPOINTMENT":
-                    String appointId_cancel = (String) request.getData().get("appointmentId");
-                    boolean cancelled = appointmentService.cancelAppointment(appointId_cancel);
+                case "GET_AVAILABLE_SCHEDULES": // used
+                    List<Appointment> allAppointments = appointmentService.getAllAppointments();
 
-                    if (cancelled) {
-                        // THE FIX: Also clear it from the schedule file
-                        scheduleService.removeAppointmentFromSchedule(appointId_cancel);
+                    if (allAppointments == null) {
+                        return new Response(false,
+                                "Error: Cannot find any appointments in database.",
+                                null);
                     }
 
-                    logger.log("SYSTEM", "CANCEL_APPOINTMENT",
-                            "Appointment ID: " + appointId_cancel + " | Status: " + (cancelled ? "SUCCESS" : "FAILED"));
-                    return new Response(cancelled, cancelled ? "Appointment Cancelled" : "Cancellation Failed", null);
+                    List<Appointment> availableAppointments = allAppointments.stream()
+                            .filter(a -> !a.isTaken())
+                            .toList();
 
-                case "REMOVE_APPOINTMENT":
-                    // 1. Pull BOTH IDs from the request data map
-                    String idToRemove = (String) request.getData().get("appointmentId");
-                    String resIdToRemove = (String) request.getData().get("residentId");
+                    String availSchedData = createAppointmentsListData(availableAppointments);
 
-                    // 2. Safety check: ensure neither is null
-                    if (idToRemove == null || resIdToRemove == null) {
-                        return new Response(false, "Error: Missing appointmentId or residentId", null);
-                    }
+                    logger.log("RESIDENT", "GET_AVAILABLE_SCHEDULES", null);
+                    return new Response(true, "Available appointments schedules restored", availSchedData);
 
-                    // 3. Delete using BOTH arguments to match your Service's requirements
-                    boolean isRemoved = appointmentService.deleteAppointment(resIdToRemove, idToRemove);
+                // ShowAppointmentsController requests
 
-                    if (isRemoved) {
-                        // 4. Clean up the schedule file
-                        scheduleService.removeAppointmentFromSchedule(idToRemove);
-                    }
-
-                    logger.log("SYSTEM", "REMOVE_APPOINTMENT",
-                            "Appt ID: " + idToRemove + " | Res ID: " + resIdToRemove + " | Status: " + (isRemoved ? "SUCCESS" : "FAILED"));
-
-                    return new Response(isRemoved, isRemoved ? "Appointment Removed" : "Remove Failed", null);
-
-
-                case "GET_RES_APPOINTMENTS":
+                case "GET_RES_APPOINTMENTS": // used
                     String resId = (String) request.getData().get("residentId");
 
                     var filteredAppointments = appointmentService.getAllAppointments()
@@ -159,135 +129,114 @@ public class ClientHandler implements Runnable{
                             .filter(a -> a.getResidentID().equals(resId))
                             .toList();
 
-                    StringBuilder xmlData = new StringBuilder();
-                    xmlData.append("<appointments>");
+                    String xmlData = createAppointmentsListData(filteredAppointments);
 
-                    for (Appointment a : filteredAppointments) {
-                        xmlData.append("<appointment id=\"")
-                                .append(a.getAppointmentID())
-                                .append("\">");
+                    logger.log("RESIDENT", "GET_RES_APPOINTMENTS", null);
+                    return new Response(true, "Appointments Retrieved", xmlData);
 
-                        xmlData.append("<residentId>").append(a.getResidentID()).append("</residentId>");
-                        xmlData.append("<doctorId>").append(a.getDoctorID()).append("</doctorId>");
-                        xmlData.append("<date>").append(a.getDate()).append("</date>");
-                        xmlData.append("<startTime>").append(a.getStartTime()).append("</startTime>");
-                        xmlData.append("<endTime>").append(a.getEndTime()).append("</endTime>");
-                        xmlData.append("<purpose>").append(a.getServiceType()).append("</purpose>");
-                        xmlData.append("<cancelled>").append(a.isCancelled()).append("</cancelled>");
+                case "CANCEL_APPOINTMENT": // used
+                    String appointId_cancel = (String) request.getData().get("appointmentId");
+                    boolean cancelled = appointmentService.cancelAppointment(appointId_cancel);
 
-                        xmlData.append("</appointment>");
-                    }
+                    logger.log("RESIDENT", "CANCEL_APPOINTMENT",
+                            "Appointment ID: " + appointId_cancel + " | Status: " + (cancelled ? "SUCCESS" : "FAILED"));
+                    return new Response(cancelled, cancelled ? "Appointment Cancelled" : "Cancellation Failed", null);
 
-                    xmlData.append("</appointments>");
+                // DoctorAppointmentsController requests
 
-                    return new Response(true, "Appointments Retrieved", xmlData.toString());
+                case "GET_DOCTOR_BOOKED": //  used
+                    String docId_getDocAppts = (String) request.getData().get("doctorId");
 
+                    List<Appointment> filteredAppointments_getDocAppts = appointmentService.getAllAppointments()
+                            .stream()
+                            .filter(a -> docId_getDocAppts.equals(a.getDoctorID()))
+                            .filter(Appointment::isTaken)
+                            .toList();
 
-                // SCHEDULE OPERATIONS
-                case "GET_SCHEDULES":
+                    String docApptsData = createAppointmentsListData(filteredAppointments_getDocAppts);
 
-                    List<Schedule> schedulesList =
-                            scheduleService.getAllSchedules();
+                    logger.log("DOCTOR", "GET_DOCTOR_BOOKED", null);
+                    return new Response(true, "Assigned appointments to doctor retrieved", docApptsData);
 
-                    if (schedulesList == null) {
-                        return new Response(false,
-                                "Error: No schedules found",
-                                null);
-                    }
+                //  DoctorScheduleControllerRequests
 
-                    StringBuilder schedListData =
-                            new StringBuilder();
-
-                    schedListData.append("<schedules>");
-
-                    // for each indiv. schedule stored
-                    for (Schedule s : schedulesList) {
-                        schedListData.append("<schedule id=\"")
-                                .append(s.getScheduleID())
-                                .append("\">");
-
-                        schedListData.append("<doctorId>").append(s.getDoctorID()).append("</doctorId>");
-                        schedListData.append("<doctorName>").append(s.getDoctorName()).append("</doctorName>");
-                        schedListData.append("<date>").append(s.getDate()).append("</date>");
-                        schedListData.append("<taken>").append(s.isTaken()).append("</taken>");
-
-                        schedListData.append("</schedule>");
-                    }
-
-                    schedListData.append("</schedules>");
-
-                    logger.log("RESIDENT", "GET_SCHEDULES", null);
-
-                    return new Response(
-                            true,
-                            "Schedules Retrieved",
-                            schedListData.toString()
-                    );
-
-                case "CREATE_SCHEDULE":
-                    String docId_create = (String) request.getData().get("doctorId");
+                case "CREATE_SCHEDULE": // used
                     String date_create = (String) request.getData().get("date");
-                    String time_create = (String) request.getData().get("time");
+                    String doc_name_create = (String) request.getData().get("doctorName");
+                    String docId_create = (String) request.getData().get("doctorId");
+                    String start_time_create = (String) request.getData().get("startTime");
+                    String end_time_create = (String) request.getData().get("endTime");
 
-                    Schedule created = scheduleService.addSchedule(docId_create, date_create, time_create);
-
-                    if (created == null) {
-                        return new Response(false, "Schedule already exists for that date", null);
-                    }
+                    boolean createSchedSuccess = appointmentService.createAppointmentSchedule(
+                            date_create,
+                            doc_name_create,
+                            docId_create,
+                            start_time_create,
+                            end_time_create);
 
                     logger.log("ADMIN", "CREATE_SCHEDULE",
-                            "Doctor: " + docId_create + ", Date: " + date_create + ", Time: " + time_create);
-                    return new Response(true, "Schedule Created", null);
+                            "Doctor: " + docId_create + ", Date: " + date_create + ", Time: " + start_time_create + "-" + end_time_create);
+                    return new Response(
+                            createSchedSuccess,
+                            createSchedSuccess ? "Schedule Created":"Cannot Create Schedule",
+                            null);
 
-                case "GET_DOCTOR_SCHEDULE":
-                    String docId_get = (String) request.getData().get("doctorId");
-                    var allSchedules = scheduleService.getAllSchedules();
-                    String scheduleData = allSchedules.stream()
-                            .filter(s -> s.getDoctorID().equals(docId_get))
-                            .map(s -> s.getDate().toString()) // "YYYY-MM-DD"
-                            .distinct()
-                            .sorted()
-                            .reduce((a, b) -> a + "," + b)
-                            .orElse("");
-                    logger.log(docId_get, "GET_DOCTOR_SCHEDULE", "Retrieved schedule for Doctor: " + docId_get);
-                    return new Response(true, "Doctor Schedule Retrieved", scheduleData);
+                case "GET_DOCTOR_SCHEDULED": // used
+                    String docId_getSched = (String) request.getData().get("doctorId");
 
-                case "UPDATE_SCHEDULE": {
-                    String docId = (String) request.getData().get("doctorId");
-                    int year = Integer.parseInt((String) request.getData().get("year"));
-                    int month = Integer.parseInt((String) request.getData().get("month"));
+                    List<Appointment> filteredAppointments_getDocSched = appointmentService.getAllAppointments()
+                            .stream()
+                            .filter(a -> docId_getSched.equals(a.getDoctorID()))
+                            .toList();
 
-                    // delete existing schedules for that month
-                    scheduleService.deleteByDoctorAndMonth(docId, year, month);
+                    String docSchedData = createAppointmentsListData(filteredAppointments_getDocSched);
 
-                    List<String> dayList = request.getList("day");
+                    logger.log(docId_getSched, "GET_DOCTOR_SCHEDULED", "Retrieved schedule for Doctor: " + docId_getSched);
+                    return new Response(true, "Doctor Schedule Retrieved", docSchedData);
 
-                    boolean success = dayList != null && !dayList.isEmpty();
+                case "GET_DOCTOR": // used
+                    String docId_getDoc = (String) request.getData().get("doctorId");
+                    Doctor doctor = doctorService.getDoctorById(docId_getDoc);
 
-                    if (success) {
-                        for (String d : dayList) {
-                            int day = Integer.parseInt(d.trim());
-                            String date = String.format("%04d-%02d-%02d", year, month, day);
+                    StringBuilder doctorData = new StringBuilder();
 
-                            Schedule newSched = scheduleService.addSchedule(docId, date, "08:00-17:00");
-                            if (newSched == null) success = false;
-                        }
+                    doctorData.append("<doctor id=").append(docId_getDoc).append(">");
+                    doctorData.append("<firstName>").append(doctor.getFirstName()).append("</firstName>");
+                    doctorData.append("<lastName>").append(doctor.getLastName()).append("</lastName>");
+                    doctorData.append("<middleName>").append(doctor.getMiddleName()).append("</middleName>");
+                    doctorData.append("<specialization>").append(doctor.getSpecialization()).append("</specialization>");
+                    doctorData.append("<status>").append(doctor.getStatus()).append("</status>");
+                    doctorData.append("<password>").append(doctor.getPassword()).append("</password>");
+                    doctorData.append("<gender>").append(doctor.getGender()).append("</gender>");
+                    doctorData.append("<address>").append(doctor.getAddress()).append("</address>");
+                    doctorData.append("<phone>").append(doctor.getPhone()).append("</phone>");
+                    doctorData.append("<dob>").append(doctor.getDob()).append("</dob>");
+                    doctorData.append("</doctor>");
+
+                    String doctorStr = doctorData.toString();
+
+                    logger.log(docId_getDoc, "GET_DOCTOR", "Retrieved doctor: " + docId_getDoc);
+                    return new Response(true, "Doctor Retrieved", doctorStr);
+
+                case "DELETE_SCHEDULE":
+                    // 1. Pull BOTH IDs from the request data map
+                    String idToRemove = (String) request.getData().get("appointmentId");
+
+                    // 2. Safety check: ensure neither is null
+                    if (idToRemove == null) {
+                        return new Response(false, "Error: Missing appointmentId or residentId", null);
                     }
 
-                    return new Response(
-                            success,
-                            success ? "Schedule Updated Successfully" : "Schedule Update Failed",
-                            null
-                    );
-                }
+                    // 3. Delete using BOTH arguments to match your Service's requirements
+                    boolean isRemoved = appointmentService.deleteAppointmentSchedule(idToRemove);
 
-                case "SEARCH_SCHEDULE":
-                    String schedules = scheduleService.getAllSchedules().toString();
-                    logger.log("SYSTEM", "SEARCH_SCHEDULE", "Retrieved all schedules");
-                    return new Response(true, "Schedules Retrieved", schedules);
+                    logger.log("SYSTEM", "REMOVE_APPOINTMENT",
+                            "Appt ID: " + idToRemove + " | Status: " + (isRemoved ? "SUCCESS" : "FAILED"));
+
+                    return new Response(isRemoved, isRemoved ? "Appointment Removed" : "Remove Failed", null);
 
                 // LOGIN OPERATIONS
-                case "LOGIN_RESIDENT":
+                case "LOGIN_RESIDENT": // used
                     String residentId = (String) request.getData().get("id");
                     String residentPass = (String) request.getData().get("password");
 
@@ -306,7 +255,7 @@ public class ClientHandler implements Runnable{
                     return new Response(validR, validR ? "Login Successful" : "Invalid Credentials", null);
 
 
-                case "LOGIN_DOCTOR":
+                case "LOGIN_DOCTOR": // used
                     String doctorLoginId = (String) request.getData().get("id");
                     String doctorPass = (String) request.getData().get("password");
                     var doctors = doctorService.getAllDoctors();
@@ -318,7 +267,7 @@ public class ClientHandler implements Runnable{
                             "Status: " + (validD ? "SUCCESS" : "FAILED - Invalid credentials or inactive account"));
                     return new Response(validD, validD ? "Login Successful" : "Invalid Credentials or Inactive Account", null);
 
-                case "LOGIN_ADMIN":
+                case "LOGIN_ADMIN": // used
                     String adminId = (String) request.getData().get("id");
                     String adminPass = (String) request.getData().get("password");
 
@@ -341,7 +290,7 @@ public class ClientHandler implements Runnable{
                             validA ? "Login Successful" : "Invalid Credentials",null);
 
                 // ACCOUNT MANAGEMENT OPERATIONS
-                case "REGISTER_RESIDENT_ACCOUNT":
+                case "REGISTER_RESIDENT_ACCOUNT": // used
                     String newResidentName = (String) request.getData().get("name");
                     String dob = (String) request.getData().get("dob");
                     String gender = (String) request.getData().get("gender");
@@ -362,7 +311,7 @@ public class ClientHandler implements Runnable{
                     logger.log("SYSTEM", "REGISTER_RESIDENT_ACCOUNT", "New resident registered: " + newResidentName);
                     return new Response(true, "Account Registered Successfully", data);
 
-                case "REGISTER_DOCTOR_ACCOUNT":
+                case "REGISTER_DOCTOR_ACCOUNT": // used
                     String newDoctorName = (String) request.getData().get("name");
                     String dobDoc = (String) request.getData().get("dob");
                     String genderDoc = (String) request.getData().get("gender");
@@ -484,38 +433,7 @@ public class ClientHandler implements Runnable{
                     System.out.println("SERVER GET_RESIDENTS xml=" + resXml); // debug
                     return new Response(true, "Residents Retrieved", resXml.toString());
 
-                case "PROMOTE_TO_ADMIN":
-                    String resIdToAdmin = (String) request.getData().get("residentId");
-                    List<Resident> residentListAdmin = residentService.getAllResidents();
-
-                    boolean isAdminPromoted = false;
-                    String newAdminId = null;
-
-                    for (Resident r : residentListAdmin) {
-                        if (r.getID().equals(resIdToAdmin)) {
-                            // Create new admin with proper admin ID format
-                            Admin newAdmin = adminService.addAdmin(
-                                    r.getFirstName() + " " + r.getLastName(),
-                                    r.getPassword()
-                            );
-                            newAdminId = newAdmin.getAdminID();
-
-                            // Remove from residents
-                            residentService.deleteResident(resIdToAdmin);
-                            isAdminPromoted = true;
-                            break;
-                        }
-                    }
-
-                    if (isAdminPromoted) {
-                        String responseData = "<adminId>" + newAdminId + "</adminId>";
-                        logger.log("ADMIN", "PROMOTE_TO_ADMIN", "Resident ID: " + resIdToAdmin + " promoted to Admin ID: " + newAdminId);
-                        return new Response(true, "Resident Promoted to Admin", responseData);
-                    }
-
-                    return new Response(false, "Resident Not Found", null);
-
-                case "ENABLE_DOCTOR":
+                case "ENABLE_DOCTOR": // needs to be redone. xmlHandler must not be used here. make it use a service
                     String docIdToEnable = (String) request.getData().get("doctorId");
                     List<Doctor> doctorListEnable = doctorService.getAllDoctors();
 
@@ -539,7 +457,7 @@ public class ClientHandler implements Runnable{
 
                     return new Response(false, "Doctor Not Found", null);
 
-                case "DISABLE_DOCTOR":
+                case "DISABLE_DOCTOR": // needs to be redone. xmlHandler must not be used here. make it use a service
                     String docIdToDisable = (String) request.getData().get("doctorId");
                     List<Doctor> doctorListDisable = doctorService.getAllDoctors();
 
@@ -563,42 +481,22 @@ public class ClientHandler implements Runnable{
 
                     return new Response(false, "Doctor Not Found", null);
 
-                case "UPDATE_DOCTOR_NAME": {
+                case "UPDATE_DOCTOR_NAME": // used
                     String doctorId = (String) request.getData().get("doctorId");
                     String firstname = (String) request.getData().get("firstname");
                     String lastname = (String) request.getData().get("lastname");
+                    String middleName = (String) request.getData().get("middleName");
 
-                    boolean ok = doctorService.updateDoctorName(doctorId, firstname, lastname);
+                    boolean ok = doctorService.updateDoctorName(doctorId, firstname, lastname, middleName);
 
                     logger.log(doctorId, "UPDATE_DOCTOR_NAME",
                             "New Name: " + firstname + " " + lastname + " | Status: " + (ok ? "SUCCESS" : "FAILED"));
 
-                    return new Response(ok, ok ? "Doctor name updated" : "Doctor not found", null);
-                }
+                    return new Response(
+                            ok,
+                            ok ? "Doctor name updated" : "Doctor not found",
+                            null);
 
-                case "UPDATE_DOCTOR_SPECIALIZATION": {
-                    String doctorId = (String) request.getData().get("doctorId");
-                    String specialization = (String) request.getData().get("specialization");
-
-                    boolean ok = doctorService.updateDoctorSpecialization(doctorId, specialization);
-
-                    logger.log(doctorId, "UPDATE_DOCTOR_SPECIALIZATION",
-                            "New Specialization: " + specialization + " | Status: " + (ok ? "SUCCESS" : "FAILED"));
-
-                    return new Response(ok, ok ? "Doctor specialization updated" : "Doctor not found", null);
-
-                }
-                case "UPDATE_RESIDENT_NAME": {
-                    String resIdUpdate = (String) request.getData().get("residentId");
-                    String newName = (String) request.getData().get("name");
-
-                    boolean ok = residentService.updateResidentName(resIdUpdate, newName);
-
-                    logger.log(resIdUpdate, "UPDATE_RESIDENT_NAME",
-                            "New Name: " + newName + " | Status: " + (ok ? "SUCCESS" : "FAILED"));
-
-                    return new Response(ok, ok ? "Resident name updated" : "Resident not found", null);
-                }
                 default:
                     return new Response(false, "Unknown Request Action", null);
 
@@ -652,5 +550,29 @@ public class ClientHandler implements Runnable{
                         ? "<data>" + response.getData() + "</data>"
                         : "") +
                 "</response>";
+    }
+
+    private String createAppointmentsListData(List<Appointment> origList) {
+        StringBuilder appointmentListData = new StringBuilder();
+
+        appointmentListData.append("<appointments>");
+
+        for (Appointment a : origList) {
+            appointmentListData.append("<appointment id=\"");
+            appointmentListData.append(a.getAppointmentID()).append("\">");
+            appointmentListData.append("<date>").append(a.getDate()).append("</date>");
+            appointmentListData.append("<residentId>").append(a.getResidentID()).append("</residentId>");
+            appointmentListData.append("<doctorId>").append(a.getDoctorID()).append("</doctorId>");
+            appointmentListData.append("<doctorName>").append(a.getDoctorName()).append("</doctorName>");
+            appointmentListData.append("<serviceType>").append(a.getServiceType()).append("</serviceType>");
+            appointmentListData.append("<startTime>").append(a.getStartTime()).append("</startTime>");
+            appointmentListData.append("<endTime>").append(a.getEndTime()).append("</endTime>");
+            appointmentListData.append("<isTaken>").append(a.isTaken()).append("</isTaken>");
+            appointmentListData.append("</appointment>");
+        }
+
+        appointmentListData.append("</appointments>");
+
+        return appointmentListData.toString();
     }
 }
