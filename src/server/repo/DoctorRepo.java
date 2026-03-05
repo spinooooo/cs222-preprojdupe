@@ -37,13 +37,14 @@ public class DoctorRepo {
         xmlManager.saveDoctors(doctors);
     }
 
-    public boolean updateDoctorName(String id, String firstname, String lastname) {
+    public boolean updateDoctorName(String id, String firstname, String lastname, String middleName) {
         List<Doctor> doctors = getDoctors();
 
         for (Doctor d : doctors) {
             if (d.getID().equals(id)) {
                 d.setFirstName(firstname);
                 d.setLastName(lastname);
+                d.setMiddleName(middleName);
                 xmlManager.saveDoctors(doctors);
                 return true;
             }

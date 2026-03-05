@@ -1,6 +1,7 @@
 package server.service;
 
 import model.Admin;
+import server.IdGenerator;
 import server.repo.AdminRepo;
 import java.util.List;
 
@@ -16,15 +17,16 @@ public class AdminService {
      */
     public Admin addAdmin(String fullName,String password) {
 
-        String adminId = "a-" + (repository.getAdmins().size() + 1);
-
-
         String[] nameParts = fullName.split(" ", 2);
         String firstName = nameParts[0];
         String lastName = (nameParts.length > 1) ? nameParts[1] : "";
 
 
-        Admin admin = new Admin(adminId, firstName, lastName, password);
+        Admin admin = new Admin(
+                IdGenerator.generateAdminId(),
+                firstName,
+                lastName,
+                password);
 
 
         repository.save(admin);
@@ -39,5 +41,9 @@ public class AdminService {
 
     public void removeAdmin(String id) {
         repository.delete(id);
+    }
+
+    public String getLastAdminId() {
+        return getAllAdmins().stream().map(Admin::getAdminID).max(String::compareTo).orElse(null);
     }
 }

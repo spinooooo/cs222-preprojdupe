@@ -2,6 +2,7 @@ package server.service;
 
 import model.Resident;
 import server.DateParser;
+import server.IdGenerator;
 import server.repo.ResidentRepo;
 
 import java.time.LocalDate;
@@ -21,9 +22,6 @@ public class ResidentService {
         // Get current number of residents
         int nextNumber = repository.getResidents().size() + 1;
 
-        // Format to 5 digits with leading zeros
-        String residentId = String.format("r-%05d", nextNumber);
-
         String[] nameParts = name.split(" ", 3);
         String firstName = nameParts[0];
         String middleName = nameParts[1];
@@ -31,7 +29,17 @@ public class ResidentService {
 
         LocalDate dob = DateParser.parse(dobString);
 
-        Resident resident = new Resident(residentId, firstName, lastName,middleName, password, status, gender, address, phone, dob);
+        Resident resident = new Resident(
+                IdGenerator.generateResidentId(),
+                firstName,
+                lastName,
+                middleName,
+                password,
+                status,
+                gender,
+                address,
+                phone,
+                dob);
 
         repository.save(resident);
 
@@ -45,15 +53,17 @@ public class ResidentService {
         String trimmed = (fullName == null) ? "" : fullName.trim();
         if (trimmed.isEmpty()) return false;
 
-        String[] parts = trimmed.split("\\s+", 2);
+        String[] parts = trimmed.split("\\s+", 3);
         String first = parts[0];
-        String last = (parts.length > 1) ? parts[1] : "";
+        String middle = parts[1];
+        String last = parts[2];
 
         boolean updated = false;
 
         for (Resident r : residents) {
             if (r.getID().equals(residentId)) {
                 r.setFirstName(first);
+                r.setMiddleName(middle);
                 r.setLastName(last);
                 updated = true;
                 break;
@@ -78,5 +88,9 @@ public class ResidentService {
 
     public void deleteResident(String id) {
         repository.delete(id);
+    }
+
+    public String getLastResidentId() {
+        return getAllResidents().stream().map(Resident::getID).max(String::compareTo).orElse(null);
     }
 }
