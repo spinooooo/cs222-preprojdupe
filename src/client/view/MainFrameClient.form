@@ -239,6 +239,12 @@
                         <constraints/>
                         <properties/>
                       </component>
+                      <component id="ebf55" class="javax.swing.JButton" binding="clickToApplyFiltersButton" default-binding="true">
+                        <constraints/>
+                        <properties>
+                          <text value="Click to apply filters"/>
+                        </properties>
+                      </component>
                     </children>
                   </grid>
                   <component id="bf120" class="javax.swing.JLabel">
@@ -269,12 +275,6 @@
                           <text value="Completed Appoinments"/>
                         </properties>
                       </component>
-                      <component id="93e7d" class="javax.swing.JCheckBox" binding="cancelledAppointmentsCheckBox" default-binding="true">
-                        <constraints/>
-                        <properties>
-                          <text value="Cancelled Appointments"/>
-                        </properties>
-                      </component>
                     </children>
                   </grid>
                 </children>
@@ -298,12 +298,6 @@
                     <properties/>
                     <border type="none"/>
                     <children>
-                      <component id="e60c5" class="javax.swing.JButton" binding="removeAnAppointmentButton" default-binding="true">
-                        <constraints/>
-                        <properties>
-                          <text value="Remove an Appoinment"/>
-                        </properties>
-                      </component>
                       <component id="39aad" class="javax.swing.JButton" binding="cancelAnAppointmentButton" default-binding="true">
                         <constraints/>
                         <properties>

@@ -11,18 +11,17 @@ public class MainFrameClient extends JFrame {
 
     // show appointments components
     private JTextField searchAppointmentField;
-    private JComboBox columnFilterAppointmentsDropdown;
+    private JComboBox<String> columnFilterAppointmentsDropdown;
     private JCheckBox upcomingAppointmentsCheckBox;
     private JCheckBox completedAppointmentsCheckBox;
-    private JCheckBox cancelledAppointmentsCheckBox;
     private JTable appointmentsTable;
     private JButton cancelAnAppointmentButton;
-    private JButton removeAnAppointmentButton;
+    private JButton clickToApplyFiltersButton;
 
     // book appointments components
-    private JComboBox purposeDropdown;
-    private JComboBox dayDropdown;
-    private JComboBox timeslotDropdown;
+    private JComboBox<String> purposeDropdown;
+    private JComboBox<String> dayDropdown;
+    private JComboBox<String> timeslotDropdown;
     private JTable schedulesTable;
     private JButton submitBookingButton;
     private JButton logoutButton;
@@ -65,8 +64,7 @@ public class MainFrameClient extends JFrame {
                 "Date",
                 "Time",
                 "Doctor",
-                "Purpose of Visit",
-                "Status"
+                "Service type"
         }));
         purposeDropdown.setModel(new DefaultComboBoxModel<>(new String[]{
                 "General Checkup",
@@ -97,7 +95,7 @@ public class MainFrameClient extends JFrame {
     private void initTables() {
         // 1. Headers for the "Show Appointments" tab
         String[] columnsAppointmentsTable = {
-                "ID", "Date", "Time", "Doctor", "Purpose", "Status"
+                "ID", "Date", "Time", "Doctor", "Service Type", "Status"
         };
 
         // 2. Headers for the "Book Appointment" tab (removing the 5)
@@ -112,7 +110,7 @@ public class MainFrameClient extends JFrame {
         // This array defines your headers.
         // We added "Seats" back so people can see the available spots.
         // Match the controller: exactly 3 headers
-        String[] columnsSchedulesTable = {"ID", "Doctor Name", "Date"};
+        String[] columnsSchedulesTable = {"ID", "Date", "Timeslot", "Doctor"};
 
         schedulesTableModel = new DefaultTableModel(columnsSchedulesTable, 0) {
             @Override
@@ -125,7 +123,7 @@ public class MainFrameClient extends JFrame {
     }
 
     public void setupMutuallyExclusiveStatusCheckBoxes() {
-        JCheckBox[] boxes = {completedAppointmentsCheckBox, upcomingAppointmentsCheckBox, cancelledAppointmentsCheckBox};
+        JCheckBox[] boxes = {completedAppointmentsCheckBox, upcomingAppointmentsCheckBox};
 
         for (JCheckBox box : boxes) {
             box.addActionListener(e -> {
@@ -205,10 +203,6 @@ public class MainFrameClient extends JFrame {
         return cancelAnAppointmentButton;
     }
 
-    public JButton getRemoveAnAppointmentButton() {
-        return removeAnAppointmentButton;
-    }
-
     public JButton getSubmitBookingButton() {
         return submitBookingButton;
     }
@@ -236,15 +230,15 @@ public class MainFrameClient extends JFrame {
         return timeslotDropdown.getSelectedItem().toString();
     }
 
-    public JComboBox getDayDropdown() {
+    public JComboBox<String> getDayDropdown() {
         return dayDropdown;
     }
 
-    public JComboBox getTimeslotDropdown() {
+    public JComboBox<String> getTimeslotDropdown() {
         return timeslotDropdown;
     }
 
-    public JComboBox getColumnFilterAppointmentsDropdown() {
+    public JComboBox<String> getColumnFilterAppointmentsDropdown() {
         return columnFilterAppointmentsDropdown;
     }
 
@@ -256,9 +250,6 @@ public class MainFrameClient extends JFrame {
         return completedAppointmentsCheckBox;
     }
 
-    public JCheckBox getCancelledAppointmentsCheckBox() {
-        return cancelledAppointmentsCheckBox;
-    }
 
     public boolean getUpcomingAppointmentsCheckBoxSelected() {
         return upcomingAppointmentsCheckBox.isSelected();
@@ -267,11 +258,6 @@ public class MainFrameClient extends JFrame {
     public boolean getCompletedAppointmentsCheckBoxSelected() {
         return completedAppointmentsCheckBox.isSelected();
     }
-
-    public boolean getCancelledAppointmentsCheckBoxSelected() {
-        return cancelledAppointmentsCheckBox.isSelected();
-    }
-
     public JButton getLogoutButton() {
         return logoutButton;
     }
@@ -281,5 +267,9 @@ public class MainFrameClient extends JFrame {
 
     public JButton getEditName() {
         return editName;
+    }
+
+    public JButton getClickToApplyFiltersButton() {
+        return clickToApplyFiltersButton;
     }
 }
