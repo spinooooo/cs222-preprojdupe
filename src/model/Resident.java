@@ -7,8 +7,7 @@ public class Resident {
     private String firstName;
     private String lastName;
     private String middleName;
-    private Appointment appointment;
-    private String status;
+    private String status; // active/inactive
     private String password;
     private String gender;
     private String address;
@@ -22,7 +21,6 @@ public class Resident {
         this.firstName = firstName;
         this.lastName = lastName;
         this.middleName = middleName;
-        this.appointment = null;
         this.password = password;
         this.status = status; // Changed "" to = status
         this.gender = gender;
@@ -43,10 +41,6 @@ public class Resident {
         return lastName;
     }
 
-    public Appointment getAppointment() {
-        return appointment;
-    }
-
     public String getStatus() {
         return status;
     }
@@ -65,10 +59,6 @@ public class Resident {
 
     public void setLastName(String lastName) {
         this.lastName = lastName;
-    }
-
-    public void setAppointment(Appointment appointment) {
-        this.appointment = appointment;
     }
 
     public void setStatus(String status) {

@@ -8,7 +8,6 @@ public class Doctor {
     private String middleName;
     private String ID;
     private String specialization;
-    private Schedule schedule;
     private String status;
     private String password;
     private String gender;

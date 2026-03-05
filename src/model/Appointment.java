@@ -6,17 +6,43 @@ import java.time.LocalTime;
 
 public class Appointment {
     private String appointmentID;
-    private String doctorID;
-    private String residentID;
     private LocalDate date;
+    private String residentID;
+    private String doctorName;
+    private String doctorID;
     private String serviceType;
     private LocalTime startTime;
     private LocalTime endTime;
-    private boolean isCancelled;
     private boolean isTaken;
-    private String doctorName;
 
-    public Appointment(String id, LocalDate date, String residentID, String doctorID, String doctorName, String serviceType, LocalTime startTime, LocalTime endTime) {
+    // use this constructor for creating sched
+    public Appointment(String id,
+                       LocalDate date,
+                       String doctorID,
+                       String doctorName,
+                       LocalTime startTime,
+                       LocalTime endTime) {
+        this.appointmentID = id;
+        this.date = date;
+        this.residentID = "";
+        this.doctorName = doctorName;
+        this.doctorID = doctorID;
+        this.serviceType = "Available";
+        this.startTime = startTime;
+        this.endTime = endTime;
+        this.isTaken = false;
+    }
+
+    // use this constructor for loading existing appointments
+    public Appointment(String id,
+                       LocalDate date,
+                       String residentID,
+                       String doctorName,
+                       String doctorID,
+                       String serviceType,
+                       LocalTime startTime,
+                       LocalTime endTime,
+                       boolean isTaken) {
         this.appointmentID = id;
         this.date = date;
         this.residentID = residentID;
@@ -25,21 +51,17 @@ public class Appointment {
         this.serviceType = serviceType;
         this.startTime = startTime;
         this.endTime = endTime;
+        this.isTaken = isTaken;
     }
 
     public String getStatus() {
-        if (isCancelled) {
-            return "Cancelled";
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime dateTime = LocalDateTime.of(date, endTime);
+        if (dateTime.isBefore(now)) {
+            return "Completed";
         } else {
-            LocalDateTime now = LocalDateTime.now();
-            LocalDateTime dateTime = LocalDateTime.of(date, endTime);
-            if (dateTime.isBefore(now)) {
-                return "Completed";
-            } else {
-                return "Upcoming";
-            }
+            return "Upcoming";
         }
-
     }
 
     public void setAppointmentID(String appointmentID) {
@@ -100,14 +122,6 @@ public class Appointment {
 
     public LocalTime getStartTime() {
         return startTime;
-    }
-
-    public boolean isCancelled() {
-        return isCancelled;
-    }
-
-    public void setCancelled(boolean cancelled) {
-        isCancelled = cancelled;
     }
 
     public boolean isTaken() {
