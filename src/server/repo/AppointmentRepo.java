@@ -42,22 +42,27 @@ public class AppointmentRepo {
         xmlManager.saveAppointments(appointments);
     }
 
+    public boolean update(String appointmentID, String residentID, String serviceType){
+        List<Appointment> appointments = getAppointments();
+
+        for(int i = 0; i < appointments.size(); i++){
+            if(appointments.get(i).getAppointmentID().equals(appointmentID)){
+                Appointment appointment = appointments.get(i);
+                appointment.setResidentID(residentID);
+                appointment.setServiceType(serviceType);
+                appointment.setIsTaken(true);
+                xmlManager.saveAppointments(appointments);
+                return true;
+            }
+        }
+        return false;
+
+    }
+
     public void delete(String id){
         List<Appointment> appointments = getAppointments();
         appointments.removeIf(a -> a.getAppointmentID().equals(id));
         xmlManager.saveAppointments(appointments);
-    }
-
-    public boolean slotTaken(String doctorName, String date, String time) {
-        // We use getAppointments() to get the fresh list from XML
-        return getAppointments().stream()
-                .anyMatch(a ->
-                        // Change doctorId to doctorName logic
-                        a.getDoctorID().equalsIgnoreCase(doctorName) &&
-                                a.getDate().toString().equals(date) &&
-                                a.getStartTime().toString().equals(time) &&
-                                !a.isCancelled()
-                );
     }
 }
 

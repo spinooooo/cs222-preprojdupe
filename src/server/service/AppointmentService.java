@@ -1,19 +1,14 @@
 package server.service;
 
 import model.Appointment;
-import server.ServerLogger;
-import server.XMLDataProcessingHandler;
+import server.*;
 import server.repo.AppointmentRepo;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.List;
-import java.util.UUID;
 
 public class AppointmentService {
     private AppointmentRepo repository;
     private ServerLogger logger;
-    private ScheduleService scheduleService;
 
     // SINGLE LOCK for booking
     private Object bookingLock = new Object();
@@ -21,48 +16,20 @@ public class AppointmentService {
     public AppointmentService() {
         this.repository = new AppointmentRepo();
         this.logger = ServerLogger.getInstance();
-        this.scheduleService = new ScheduleService();
     }
 
-    // CREATE with concurrency protection
-    public boolean bookAppointment(String residentId, String doctorName, String date,
-                                   String startTime, String endTime, String purpose, String appointmentId) {
+    // BOOK with concurrency protection
+    public boolean bookAppointment(String appointmentId, String residentId, String serviceType) {
         synchronized (bookingLock) {
             try {
-                // 1. Use the existing handler
-                XMLDataProcessingHandler xmlHandler = new XMLDataProcessingHandler();
-
-                // 2. Process the booking using the Appointment ID (the slot's ID)
-                // We pass the appointmentId, residentId, and purpose to update the XML record
-                boolean slotSecured = xmlHandler.processBooking(appointmentId, residentId, purpose);
-
-                if (!slotSecured) {
-                    System.out.println("Booking failed: Slot " + appointmentId + " is no longer available.");
+                boolean bookSuccess = repository.update(appointmentId, residentId, serviceType);
+                if (bookSuccess) {
+                    logger.log(residentId, "BOOK_APPOINTMENT_SUCCESS", appointmentId);
+                    return true;
+                } else {
+                    logger.log(residentId, "BOOK_APPOINTMENT_FAIL", appointmentId);
                     return false;
                 }
-
-                // 3. Create the local Appointment object to match what is now in the XML
-                // Use the same appointmentId so the database and XML stay perfectly synced
-                java.time.format.DateTimeFormatter timeFormatter = java.time.format.DateTimeFormatter.ofPattern("H:mm");
-
-                // Note: We use the appointmentId passed from the UI as the ID
-                model.Appointment appt = new model.Appointment(
-                        appointmentId,
-                        LocalDate.parse(date),
-                        residentId,
-                        "", // doctorID (can be added if you have it, otherwise leave blank or fetch from XML)
-                        doctorName,
-                        purpose,
-                        LocalTime.parse(startTime), // LocalTime.parse is usually fine with ISO format
-                        LocalTime.parse(endTime)
-                );
-
-                // 4. Save to your repository and log
-                repository.save(appt);
-                logger.log(residentId, "BOOK_APPOINTMENT_SUCCESS", appt.getAppointmentID());
-
-                return true;
-
             } catch (Exception e) {
                 System.err.println("Error during booking: " + e.getMessage());
                 e.printStackTrace();
@@ -85,11 +52,14 @@ public class AppointmentService {
 
             Appointment appt = apptOpt.get();
 
+            appt.setIsTaken(false);
+            appt.setServiceType("Available");
+            appt.setResidentID("");
+
             // 2. Update local state
-            appt.setCancelled(true);
             repository.update(appt);
 
-            // 3. FIX: Update the XML (healthcenter.xml)
+            // 3. FIX: Update the XML (appointments.xml)
             // We call the method that resets 'isTaken' to false and clears 'residentId'
             XMLDataProcessingHandler xmlHandler = new XMLDataProcessingHandler();
             boolean xmlUpdated = xmlHandler.cancelAndRestoreSlot(appointmentId);
@@ -105,11 +75,7 @@ public class AppointmentService {
         }
     }
 
-    // DELETE (Admin use)
-    // DELETE the ScheduleService variable at the top of the class
-// private ScheduleService scheduleService;
-
-    public boolean deleteAppointment(String residentId, String appointmentId) {
+    public boolean deleteAppointmentSchedule(String appointmentId) {
         synchronized (bookingLock) {
             var apptOpt = repository.getAppointmentById(appointmentId);
 
@@ -117,23 +83,46 @@ public class AppointmentService {
 
             Appointment appt = apptOpt.get();
 
-            // Security check
-            if (!appt.getResidentID().equals(residentId)) return false;
-
             // 1. Remove from local repo/database
             repository.delete(appointmentId);
 
-            // 2. FIX: Reset the slot in healthcenter.xml
+            // 2. FIX: Reset the slot in appointments.xml
             // This makes the time slot available for others to book again
             XMLDataProcessingHandler xmlHandler = new XMLDataProcessingHandler();
             boolean success = xmlHandler.cancelAndRestoreSlot(appointmentId);
 
             if (success) {
-                logger.log(residentId, "DELETE_APPOINTMENT_SUCCESS", appointmentId);
                 return true;
             }
             return false;
         }
+    }
+
+    public boolean createAppointmentSchedule(String date, String doctorName, String docID, String startTime, String endTime) {
+        synchronized (bookingLock) {
+            try {
+                Appointment appt = new Appointment(
+                        IdGenerator.generateAppointmentId(),
+                        DateParser.parse(date),
+                        docID,
+                        doctorName,
+                        TimeParser.parse(startTime),
+                        TimeParser.parse(endTime)
+                );
+                repository.save(appt);
+                logger.log(docID, "CREATE_SCHEDULE_APPOINTMENT_SUCCESS", appt.getAppointmentID());
+
+                return true;
+            } catch (Exception e) {
+                System.err.println("Error during creating appointment schedule for doctor: " + e.getMessage());
+                e.printStackTrace();
+                return false;
+            }
+        }
+    }
+
+    public String getLastAppointmentId() {
+        return getAllAppointments().stream().map(Appointment::getAppointmentID).max(String::compareTo).orElse(null);
     }
 
 
