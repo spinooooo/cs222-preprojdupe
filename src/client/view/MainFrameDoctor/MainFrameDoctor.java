@@ -3,12 +3,16 @@ package client.view.MainFrameDoctor;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.time.LocalTime;
 import java.time.YearMonth;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class MainFrameDoctor extends JFrame {
 
+    private String doctorId;
 
     //Headers
     private JPanel mainPanel;
@@ -24,54 +28,36 @@ public class MainFrameDoctor extends JFrame {
     private JPanel createSched;
     private JPanel editSched;
     private JPanel appointmentsPanel;
-    private JComboBox<String> createSchedDate;
     private JTable createSchedCalendar;
-    private JComboBox<String> editDate;
     private JTable editSchedCalendar;
-    private JComboBox appointmentDate;
-    private JList namesList;
-    private JList dateList;
-    private JPanel createSchedContainer;
-    private JPanel schedTxtContainer;
-    private JPanel createSchedDateContainer;
-    private JPanel editSchedContainer;
-    private JPanel editTxtContainer;
-    private JPanel editDateContainer;
-    private JLabel createSchedTxt;
-    private JLabel editSchedTxt;
+    private JComboBox<YearMonth> createSchedDateComboBox;
+    private JComboBox<YearMonth> editScheduleAppointmentComboBox;
+    private JComboBox<YearMonth> appointmentMonthComboBox;
     private JButton createSchedSaveBtn;
     private JButton createSchedCancelBtn;
-    private JPanel CreateActionsContainer;
-    private JPanel createSchedSaveBtnContainer;
-    private JPanel createSchedCancelBtnContainer;
-    private JPanel createCalendarContainer;
-    private JScrollPane scrollPane1;
-    private JTextPane Notice;
-    private JPanel editCalendarContainer;
-    private JScrollPane scrollPane2;
-    private JPanel editActionsContainer;
-    private JPanel editSaveBtnContainer;
     private JButton editSaveBtn;
     private JButton editCancelBtn;
-    private JTextPane pleaseClickTheDayTextPane;
-    private JPanel listContainer;
-    private JPanel resTxtContainer;
-    private JPanel appointmentDateContainer;
-    private JPanel appointmentListContainer;
-    private JPanel listsContainers;
     private JLabel welcomeMsg;
     private JTextPane infoDoc;
-    private JLabel docInfo;
     private JButton editName;
-    private JButton editSpecialization;
-    private JPanel timeSlotPanel;
+    private JPanel timeslotCreatePanel;
+    private JTable doctorAppointments;
+    private JButton refreshAppointmentsButton;
+    private JPanel timeslotEditPanel;
     private JTextPane details;
     private JLabel appointmentListLabel;
 
-    private List<JCheckBox> timeCheckBoxes = new ArrayList<>();
+    DefaultTableModel doctorAppointmentsModel;
 
-    public MainFrameDoctor() {
+    private Map<JCheckBox, LocalTime[]> createTimeSlotMap = new HashMap<>();
+    private Map<JCheckBox, LocalTime[]> editTimeSlotMap = new HashMap<>();
+
+    private List<JCheckBox> createSchedTimeCheckBoxes = new ArrayList<>();
+    private List<JCheckBox> editSchedTimeCheckBoxes = new ArrayList<>();
+
+    public MainFrameDoctor(String doctorId) {
         super();
+        this.doctorId = doctorId;
 
         setTitle("Doctor Management System");
         setContentPane(mainPanel);
@@ -83,8 +69,9 @@ public class MainFrameDoctor extends JFrame {
         tabbedPane1.setSelectedIndex(1);
         tabbedPane2.setSelectedIndex(0);
 
-        initializeMonths();
+        initializeComboBoxes();
         initializeTables();
+        attachComboListeners();
         setUpTimeSlots();
 
 
@@ -98,43 +85,110 @@ public class MainFrameDoctor extends JFrame {
         setVisible(true);
     }
 
-    private void initializeMonths() {
-        String[] months = {
-                "January 2026","February 2026","March 2026",
-                "April 2026","May 2026","June 2026",
-                "July 2026","August 2026","September 2026",
-                "October 2026","November 2026","December 2026"
-        };
+    private void initializeComboBoxes() {
+        appointmentMonthComboBox.setModel(createMonthModel());
+        createSchedDateComboBox.setModel(createMonthModel());
+        editScheduleAppointmentComboBox.setModel(createMonthModel());
 
-        createSchedDate.setModel(new DefaultComboBoxModel<>(months));
-        editDate.setModel(new DefaultComboBoxModel(months));
+        formatComboBox(appointmentMonthComboBox);
+        formatComboBox(createSchedDateComboBox);
+        formatComboBox(editScheduleAppointmentComboBox);
+    }
 
+    private void attachComboListeners() {
+        // CREATE SCHEDULE calendar listener
+        createSchedDateComboBox.addActionListener(e -> {
+            YearMonth selected =
+                    (YearMonth) createSchedDateComboBox.getSelectedItem();
+
+            generateCalendar(
+                    (DefaultTableModel) createSchedCalendar.getModel(),
+                    selected
+            );
+        });
+
+        // EDIT SCHEDULE calendar listener
+        editScheduleAppointmentComboBox.addActionListener(e -> {
+            YearMonth selected =
+                    (YearMonth) editScheduleAppointmentComboBox.getSelectedItem();
+
+            generateCalendar(
+                    (DefaultTableModel) editSchedCalendar.getModel(),
+                    selected
+            );
+        });
+    }
+
+    private DefaultComboBoxModel<YearMonth> createMonthModel() {
+        DefaultComboBoxModel<YearMonth> model = new DefaultComboBoxModel<>();
+        YearMonth start = YearMonth.now();
+        for (int i=0 ; i<6 ; i++) {
+            model.addElement(start.plusMonths(i));
+        }
+        return model;
+    }
+
+    private void formatComboBox(JComboBox<YearMonth> comboBox) {
+        comboBox.setRenderer((list, value, index, isSelected, cellHasFocus) -> {
+            JLabel label = new JLabel();
+
+            if (value != null) {
+                label.setText(
+                        value.getMonth() + " " + value.getYear()
+                );
+            }
+
+            label.setOpaque(true);
+            if (isSelected) {
+                label.setBackground(list.getSelectionBackground());
+                label.setForeground(list.getSelectionForeground());
+            } else {
+                label.setBackground(list.getBackground());
+                label.setForeground(list.getForeground());
+            }
+
+            return label;
+        });
     }
 
     private void setUpTimeSlots() {
-        // 1. Force the panel to use a simple FlowLayout or BoxLayout
-        // This ignores the IntelliJ GridLayoutManager for this panel
-        timeSlotPanel.setLayout(new FlowLayout(FlowLayout.LEFT));
 
-        String[] times = {
-                "8:00 AM - 9:00 AM", "9:00 - 10:00 AM", "10:00 AM", "11:00 AM",
-                "1:00 PM", "2:00 PM", "3:00 PM", "4:00 PM"
-        };
+        timeslotCreatePanel.setLayout(new GridLayout(2, 0));
+        timeslotEditPanel.setLayout(new GridLayout(2,0));
 
-        for (String time : times) {
-            JCheckBox box = new JCheckBox(time);
-            box.setFont(new Font("Arial", Font.PLAIN, 12));
+        LocalTime start = LocalTime.of(8, 0);
+        LocalTime clinicEnd = LocalTime.of(17, 0);
 
-            box.setForeground(Color.BLACK);
-            box.setOpaque(false);
-            timeCheckBoxes.add(box);
+        while (start.isBefore(clinicEnd)) {
 
-            // 2. Now you can just add it normally!
-            timeSlotPanel.add(box);
+            LocalTime end = start.plusMinutes(30);
+
+            // skip lunch
+            if (!start.equals(LocalTime.of(12, 0))) {
+
+                String label = start + " - " + end;
+
+                JCheckBox createBox = new JCheckBox(label);
+                JCheckBox editBox = new JCheckBox(label);
+
+                createSchedTimeCheckBoxes.add(createBox);
+                editSchedTimeCheckBoxes.add(editBox);
+
+                createTimeSlotMap.put(createBox, new LocalTime[]{start, end});
+                editTimeSlotMap.put(editBox, new LocalTime[]{start, end});
+
+                timeslotCreatePanel.add(createBox);
+                timeslotEditPanel.add(editBox);
+            }
+
+            start = end;
         }
 
-        timeSlotPanel.revalidate();
-        timeSlotPanel.repaint();
+        timeslotCreatePanel.revalidate();
+        timeslotCreatePanel.repaint();
+
+        timeslotEditPanel.revalidate();
+        timeslotEditPanel.repaint();
     }
 
     private void initializeTables() {
@@ -155,8 +209,15 @@ public class MainFrameDoctor extends JFrame {
         createSchedCalendar.getTableHeader().setVisible(true);
         editSchedCalendar.getTableHeader().setReorderingAllowed(false);
 
-        generateCalendar(model1, YearMonth.of(2026,1));
-        generateCalendar(model2, YearMonth.of(2026,1));
+        generateCalendar(
+                model1,
+                (YearMonth) createSchedDateComboBox.getSelectedItem()
+        );
+
+        generateCalendar(
+                model2,
+                (YearMonth) editScheduleAppointmentComboBox.getSelectedItem()
+        );
     }
 
 
@@ -189,8 +250,8 @@ public class MainFrameDoctor extends JFrame {
         }
     }
 
-    public JComboBox getCreateSchedDate() {
-        return createSchedDate;
+    public JComboBox<YearMonth> getCreateSchedDateComboBox() {
+        return createSchedDateComboBox;
     }
 
     public JTable getCreateSchedCalendar() {
@@ -205,8 +266,8 @@ public class MainFrameDoctor extends JFrame {
         return createSchedCancelBtn;
     }
 
-    public JComboBox getEditDate() {
-        return editDate;
+    public JComboBox<YearMonth> getEditScheduleAppointmentComboBox() {
+        return editScheduleAppointmentComboBox;
     }
 
     public JTable getEditSchedCalendar() {
@@ -223,10 +284,6 @@ public class MainFrameDoctor extends JFrame {
 
     public JButton getLogoutButton() {
         return logoutButton;
-    }
-
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(MainFrameDoctor::new);
     }
 
     public JTabbedPane getScheduleTabs() {
@@ -247,28 +304,32 @@ public class MainFrameDoctor extends JFrame {
         return editName;
     }
 
-    public JButton getEditSpecialization() {
-        return editSpecialization;
-    }
-
-    public JComboBox getAppointmentDate() {
-        return appointmentDate;
-    }
-
-    public JList getNamesList() {
-        return namesList;
-    }
-
-    public JList getDateList() {
-        return dateList;
+    public JComboBox<YearMonth> getAppointmentMonthComboBox() {
+        return appointmentMonthComboBox;
     }
 
     public JLabel getAppointmentListLabel() {
         return appointmentListLabel;
     }
 
-    public List<JCheckBox> getTimeCheckBoxes() {
-        return timeCheckBoxes;
+    public List<JCheckBox> getCreateSchedTimeCheckBoxes() {
+        return createSchedTimeCheckBoxes;
+    }
+
+    public List<JCheckBox> getEditSchedTimeCheckBoxes() {
+        return editSchedTimeCheckBoxes;
+    }
+
+    public String getDoctorId() {
+        return doctorId;
+    }
+
+    public JButton getRefreshAppointmentsButton() {
+        return refreshAppointmentsButton;
+    }
+
+    public DefaultTableModel getDoctorAppointmentsModel() {
+        return (DefaultTableModel) doctorAppointments.getModel();
     }
 }
 

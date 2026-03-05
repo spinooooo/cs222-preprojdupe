@@ -2,7 +2,7 @@
 <form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="client.view.MainFrameDoctor.MainFrameDoctor">
   <grid id="27dc6" binding="mainPanel" layout-manager="BorderLayout" hgap="0" vgap="0">
     <constraints>
-      <xy x="20" y="20" width="574" height="400"/>
+      <xy x="20" y="20" width="716" height="400"/>
     </constraints>
     <properties>
       <background color="-1"/>
@@ -15,6 +15,7 @@
           <background color="-1"/>
           <enabled value="true"/>
           <font name="Franklin Gothic Book" size="16"/>
+          <foreground color="-13947600"/>
         </properties>
         <border type="none"/>
         <children>
@@ -39,6 +40,7 @@
                     <properties>
                       <background color="-1"/>
                       <font name="Franklin Gothic Book" size="16"/>
+                      <foreground color="-13947600"/>
                       <text value="Welcome Name"/>
                     </properties>
                   </component>
@@ -58,10 +60,11 @@
                       <font name="Franklin Gothic Book" size="20"/>
                     </properties>
                   </component>
-                  <component id="7edb4" class="javax.swing.JLabel" binding="docInfo">
+                  <component id="7edb4" class="javax.swing.JLabel">
                     <constraints border-constraint="North"/>
                     <properties>
                       <font name="Franklin Gothic Book" size="20"/>
+                      <foreground color="-13947600"/>
                       <text value="Doctor Info:"/>
                     </properties>
                   </component>
@@ -76,14 +79,6 @@
                           <background color="-10197916"/>
                           <font name="Franklin Gothic Book" size="16"/>
                           <text value="Edit Name"/>
-                        </properties>
-                      </component>
-                      <component id="27a66" class="javax.swing.JButton" binding="editSpecialization">
-                        <constraints border-constraint="North"/>
-                        <properties>
-                          <background color="-10197916"/>
-                          <font name="Franklin Gothic Book" size="16"/>
-                          <text value="Edit Specialization"/>
                         </properties>
                       </component>
                     </children>
@@ -106,6 +101,7 @@
                 <properties>
                   <background color="-1"/>
                   <font name="Franklin Gothic Heavy" size="18"/>
+                  <foreground color="-13947600"/>
                 </properties>
                 <border type="none"/>
                 <children>
@@ -119,7 +115,7 @@
                     </properties>
                     <border type="none"/>
                     <children>
-                      <grid id="8c193" binding="createSchedContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                      <grid id="8c193" layout-manager="BorderLayout" hgap="0" vgap="0">
                         <constraints>
                           <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
                         </constraints>
@@ -128,63 +124,52 @@
                         </properties>
                         <border type="none"/>
                         <children>
-                          <grid id="6a583" binding="schedTxtContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                          <grid id="6a583" layout-manager="BorderLayout" hgap="0" vgap="0">
                             <constraints border-constraint="West"/>
                             <properties>
                               <background color="-1"/>
                             </properties>
                             <border type="none"/>
                             <children>
-                              <component id="52ead" class="javax.swing.JLabel" binding="createSchedTxt">
+                              <component id="52ead" class="javax.swing.JLabel">
                                 <constraints border-constraint="Center"/>
                                 <properties>
                                   <font name="Franklin Gothic Book" size="18"/>
+                                  <foreground color="-13947600"/>
                                   <text value="Create a Schedule for Month:"/>
                                 </properties>
                               </component>
                             </children>
                           </grid>
-                          <grid id="cdec0" binding="createSchedDateContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                          <grid id="cdec0" layout-manager="BorderLayout" hgap="0" vgap="0">
                             <constraints border-constraint="East"/>
                             <properties>
                               <background color="-1"/>
                             </properties>
                             <border type="none"/>
                             <children>
-                              <component id="6a375" class="javax.swing.JComboBox" binding="createSchedDate">
-                                <constraints border-constraint="Center"/>
+                              <component id="6a375" class="javax.swing.JComboBox" binding="createSchedDateComboBox">
+                                <constraints border-constraint="East"/>
                                 <properties>
                                   <background color="-1"/>
                                   <editable value="false"/>
                                   <font name="Franklin Gothic Book" size="16"/>
-                                  <model>
-                                    <item value="January 2026"/>
-                                    <item value="February 2026"/>
-                                    <item value="March 2026"/>
-                                    <item value="April 2026"/>
-                                    <item value="May 2026"/>
-                                    <item value="June 2026"/>
-                                    <item value="July 2026"/>
-                                    <item value="August 2026"/>
-                                    <item value="September 2026"/>
-                                    <item value="October 2026"/>
-                                    <item value="November 2026"/>
-                                    <item value="December 2026"/>
-                                  </model>
+                                  <foreground color="-13947600"/>
+                                  <model/>
                                 </properties>
                               </component>
                             </children>
                           </grid>
                         </children>
                       </grid>
-                      <grid id="e25ec" binding="CreateActionsContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                      <grid id="e25ec" layout-manager="BorderLayout" hgap="0" vgap="0">
                         <constraints>
                           <grid row="4" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
                         </constraints>
                         <properties/>
                         <border type="none"/>
                         <children>
-                          <grid id="7914c" binding="createSchedSaveBtnContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                          <grid id="7914c" layout-manager="BorderLayout" hgap="0" vgap="0">
                             <constraints border-constraint="North"/>
                             <properties/>
                             <border type="none"/>
@@ -199,7 +184,7 @@
                               </component>
                             </children>
                           </grid>
-                          <grid id="b47dc" binding="createSchedCancelBtnContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                          <grid id="b47dc" layout-manager="BorderLayout" hgap="0" vgap="0">
                             <constraints border-constraint="South"/>
                             <properties/>
                             <border type="none"/>
@@ -217,14 +202,14 @@
                           </grid>
                         </children>
                       </grid>
-                      <grid id="30978" binding="createCalendarContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                      <grid id="30978" layout-manager="BorderLayout" hgap="0" vgap="0">
                         <constraints>
                           <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
                         </constraints>
                         <properties/>
                         <border type="none"/>
                         <children>
-                          <scrollpane id="30890" binding="scrollPane1">
+                          <scrollpane id="30890">
                             <constraints border-constraint="Center"/>
                             <properties>
                               <background color="-1"/>
@@ -236,6 +221,8 @@
                                 <properties>
                                   <autoResizeMode value="4"/>
                                   <background color="-1"/>
+                                  <cellSelectionEnabled value="false"/>
+                                  <columnSelectionAllowed value="false"/>
                                   <font name="Franklin Gothic Book" size="16"/>
                                   <preferredScrollableViewportSize width="500" height="400"/>
                                   <rowSelectionAllowed value="false"/>
@@ -258,17 +245,18 @@
                           <title-color color="-8414541"/>
                         </border>
                         <children>
-                          <component id="62d93" class="javax.swing.JTextPane" binding="Notice">
+                          <component id="62d93" class="javax.swing.JTextPane">
                             <constraints border-constraint="Center"/>
                             <properties>
                               <background color="-1"/>
                               <font name="Franklin Gothic Book" size="14"/>
+                              <foreground color="-13947600"/>
                               <text value="Please Click the Day/s you are Available"/>
                             </properties>
                           </component>
                         </children>
                       </grid>
-                      <grid id="8dc5a" binding="timeSlotPanel" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
+                      <grid id="8dc5a" binding="timeslotCreatePanel" layout-manager="GridLayoutManager" row-count="1" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
                         <margin top="0" left="0" bottom="0" right="0"/>
                         <constraints>
                           <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
@@ -279,7 +267,7 @@
                       </grid>
                     </children>
                   </grid>
-                  <grid id="d9ad1" binding="editSched" layout-manager="GridLayoutManager" row-count="4" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
+                  <grid id="d9ad1" binding="editSched" layout-manager="GridLayoutManager" row-count="5" column-count="1" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">
                     <margin top="0" left="0" bottom="0" right="0"/>
                     <constraints>
                       <tabbedpane title="Edit Schedule"/>
@@ -289,7 +277,7 @@
                     </properties>
                     <border type="none"/>
                     <children>
-                      <grid id="e2f1b" binding="editSchedContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                      <grid id="e2f1b" layout-manager="BorderLayout" hgap="0" vgap="0">
                         <constraints>
                           <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
                         </constraints>
@@ -298,62 +286,51 @@
                         </properties>
                         <border type="none"/>
                         <children>
-                          <grid id="c8efd" binding="editTxtContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                          <grid id="c8efd" layout-manager="BorderLayout" hgap="0" vgap="0">
                             <constraints border-constraint="West"/>
                             <properties>
                               <background color="-1"/>
                             </properties>
                             <border type="none"/>
                             <children>
-                              <component id="33e64" class="javax.swing.JLabel" binding="editSchedTxt">
+                              <component id="33e64" class="javax.swing.JLabel">
                                 <constraints border-constraint="Center"/>
                                 <properties>
                                   <font name="Franklin Gothic Book" size="18"/>
+                                  <foreground color="-13947600"/>
                                   <text value="Edit Schedule for Month:"/>
                                 </properties>
                               </component>
                             </children>
                           </grid>
-                          <grid id="db68d" binding="editDateContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                          <grid id="db68d" layout-manager="BorderLayout" hgap="0" vgap="0">
                             <constraints border-constraint="East"/>
                             <properties>
                               <background color="-1"/>
                             </properties>
                             <border type="none"/>
                             <children>
-                              <component id="1e844" class="javax.swing.JComboBox" binding="editDate">
+                              <component id="1e844" class="javax.swing.JComboBox" binding="editScheduleAppointmentComboBox">
                                 <constraints border-constraint="Center"/>
                                 <properties>
                                   <background color="-1"/>
                                   <font name="Franklin Gothic Book" size="16"/>
-                                  <model>
-                                    <item value="January 2026"/>
-                                    <item value="February 2026"/>
-                                    <item value="March 2026"/>
-                                    <item value="April 2026"/>
-                                    <item value="May 2026"/>
-                                    <item value="June 2026"/>
-                                    <item value="July 2026"/>
-                                    <item value="August 2026"/>
-                                    <item value="September 2026"/>
-                                    <item value="October 2026"/>
-                                    <item value="November 2026"/>
-                                    <item value="December 2026"/>
-                                  </model>
+                                  <foreground color="-13947600"/>
+                                  <model/>
                                 </properties>
                               </component>
                             </children>
                           </grid>
                         </children>
                       </grid>
-                      <grid id="67c1c" binding="editCalendarContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                      <grid id="67c1c" layout-manager="BorderLayout" hgap="0" vgap="0">
                         <constraints>
                           <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
                         </constraints>
                         <properties/>
                         <border type="none"/>
                         <children>
-                          <scrollpane id="aa018" binding="scrollPane2">
+                          <scrollpane id="aa018">
                             <constraints border-constraint="Center"/>
                             <properties/>
                             <border type="none"/>
@@ -369,14 +346,14 @@
                           </scrollpane>
                         </children>
                       </grid>
-                      <grid id="41690" binding="editActionsContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                      <grid id="41690" layout-manager="BorderLayout" hgap="0" vgap="0">
                         <constraints>
-                          <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+                          <grid row="4" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
                         </constraints>
                         <properties/>
                         <border type="none"/>
                         <children>
-                          <grid id="962da" binding="editSaveBtnContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                          <grid id="962da" layout-manager="BorderLayout" hgap="0" vgap="0">
                             <constraints border-constraint="North"/>
                             <properties/>
                             <border type="none"/>
@@ -417,15 +394,24 @@
                         </properties>
                         <border type="none"/>
                         <children>
-                          <component id="966b5" class="javax.swing.JTextPane" binding="pleaseClickTheDayTextPane" default-binding="true">
+                          <component id="966b5" class="javax.swing.JTextPane" default-binding="true">
                             <constraints border-constraint="Center"/>
                             <properties>
                               <background color="-1"/>
                               <font name="Franklin Gothic Book" size="14"/>
+                              <foreground color="-13947600"/>
                               <text value="Please Click the Day/s you are not available"/>
                             </properties>
                           </component>
                         </children>
+                      </grid>
+                      <grid id="82b56" binding="timeslotEditPanel" layout-manager="BorderLayout" hgap="0" vgap="0">
+                        <constraints>
+                          <grid row="3" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
+                        </constraints>
+                        <properties/>
+                        <border type="none"/>
+                        <children/>
                       </grid>
                     </children>
                   </grid>
@@ -443,7 +429,7 @@
             </properties>
             <border type="none"/>
             <children>
-              <grid id="585e" binding="listContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+              <grid id="585e" layout-manager="BorderLayout" hgap="0" vgap="0">
                 <constraints>
                   <grid row="0" column="0" row-span="1" col-span="1" vsize-policy="3" hsize-policy="3" anchor="0" fill="3" indent="0" use-parent-layout="false"/>
                 </constraints>
@@ -452,61 +438,39 @@
                 </properties>
                 <border type="none"/>
                 <children>
-                  <grid id="7e043" binding="resTxtContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
-                    <constraints border-constraint="West"/>
-                    <properties>
-                      <background color="-1"/>
-                    </properties>
-                    <border type="none"/>
-                    <children>
-                      <component id="d2687" class="javax.swing.JLabel">
-                        <constraints border-constraint="Center"/>
-                        <properties>
-                          <background color="-1"/>
-                          <font name="Franklin Gothic Book" size="18"/>
-                          <horizontalAlignment value="0"/>
-                          <text value="Residents' Appointments for Month:"/>
-                        </properties>
-                      </component>
-                    </children>
-                  </grid>
-                  <grid id="5740d" binding="appointmentDateContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
-                    <constraints border-constraint="East"/>
+                  <grid id="5740d" layout-manager="FlowLayout" hgap="5" vgap="5" flow-align="1">
+                    <constraints border-constraint="North"/>
                     <properties>
                       <background color="-1"/>
                       <enabled value="false"/>
                     </properties>
                     <border type="none"/>
                     <children>
-                      <component id="5cbd4" class="javax.swing.JComboBox" binding="appointmentDate">
-                        <constraints border-constraint="Center"/>
+                      <component id="f23b8" class="javax.swing.JLabel">
+                        <constraints/>
+                        <properties>
+                          <font name="Franklin Gothic Heavy" size="20" style="0"/>
+                          <foreground color="-13947600"/>
+                          <text value="Residents' Appointments on"/>
+                        </properties>
+                      </component>
+                      <component id="5cbd4" class="javax.swing.JComboBox" binding="appointmentMonthComboBox">
+                        <constraints/>
                         <properties>
                           <background color="-1"/>
+                          <editable value="true"/>
                           <font name="Franklin Gothic Book" size="16"/>
-                          <model>
-                            <item value="January 2026"/>
-                            <item value="February 2026"/>
-                            <item value="March 2026"/>
-                            <item value="April 2026"/>
-                            <item value="May 2026"/>
-                            <item value="June 2026"/>
-                            <item value="July 2026"/>
-                            <item value="August 2026"/>
-                            <item value="September 2026"/>
-                            <item value="October 2026"/>
-                            <item value="November 2026"/>
-                            <item value="December 2026"/>
-                          </model>
+                          <model/>
                         </properties>
                       </component>
                     </children>
                   </grid>
                   <grid id="ef751" layout-manager="BorderLayout" hgap="0" vgap="0">
-                    <constraints border-constraint="South"/>
+                    <constraints border-constraint="Center"/>
                     <properties/>
                     <border type="none"/>
                     <children>
-                      <grid id="2339a" binding="appointmentListContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
+                      <grid id="2339a" layout-manager="BorderLayout" hgap="0" vgap="0">
                         <constraints border-constraint="Center"/>
                         <properties>
                           <background color="-1"/>
@@ -514,41 +478,37 @@
                         <border type="none"/>
                         <children>
                           <component id="abbfe" class="javax.swing.JLabel">
-                            <constraints border-constraint="Center"/>
+                            <constraints border-constraint="North"/>
                             <properties>
                               <font name="Franklin Gothic Book" size="16" style="1"/>
+                              <foreground color="-13947600"/>
                               <text value="List of Appointments for February 2026:"/>
                             </properties>
                           </component>
-                          <grid id="b6246" binding="listsContainers" layout-manager="BorderLayout" hgap="0" vgap="0">
-                            <constraints border-constraint="South"/>
+                          <grid id="b6246" layout-manager="BorderLayout" hgap="0" vgap="0">
+                            <constraints border-constraint="Center"/>
                             <properties>
                               <background color="-1"/>
                             </properties>
                             <border type="none"/>
                             <children>
-                              <component id="38b96" class="javax.swing.JList" binding="namesList">
+                              <component id="230c1" class="javax.swing.JTable" binding="doctorAppointments">
                                 <constraints border-constraint="Center"/>
-                                <properties>
-                                  <background color="-1"/>
-                                  <model>
-                                    <item value="Dee D. Phail"/>
-                                    <item value="Jeffrey P. Dofil"/>
-                                    <item value="Juan C. Miguel"/>
-                                  </model>
-                                </properties>
+                                <properties/>
                               </component>
-                              <component id="895a8" class="javax.swing.JList" binding="dateList">
-                                <constraints border-constraint="East"/>
-                                <properties>
-                                  <background color="-1"/>
-                                  <model>
-                                    <item value="February 15, 2026 10 : 30"/>
-                                    <item value="February 19, 2026  8 : 30"/>
-                                    <item value="February 28, 2026  3 : 30"/>
-                                  </model>
-                                </properties>
-                              </component>
+                              <grid id="c862d" layout-manager="FlowLayout" hgap="5" vgap="5" flow-align="2">
+                                <constraints border-constraint="South"/>
+                                <properties/>
+                                <border type="none"/>
+                                <children>
+                                  <component id="4abb6" class="javax.swing.JButton" binding="refreshAppointmentsButton" default-binding="true">
+                                    <constraints/>
+                                    <properties>
+                                      <text value="Refresh Appointments"/>
+                                    </properties>
+                                  </component>
+                                </children>
+                              </grid>
                             </children>
                           </grid>
                         </children>
@@ -573,6 +533,7 @@
             <properties>
               <background color="-1"/>
               <font name="Franklin Gothic Heavy" size="26" style="0"/>
+              <foreground color="-13947600"/>
               <horizontalAlignment value="0"/>
               <text value="Doctor's Management System"/>
             </properties>
