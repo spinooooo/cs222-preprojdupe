@@ -2,10 +2,9 @@ package client.controller;
 
 import client.view.LoginForm;
 import client.view.RegisterDoctor;
-import client.view.RegisterResident;
 import client.connection.ClientConnection;
-import client.modelmanager.XMLRequestHandler;
-import client.modelmanager.XMLResponseHandler;
+import client.xml.XMLRequestHandler;
+import client.xml.XMLResponseHandler;
 import javax.swing.JOptionPane;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;

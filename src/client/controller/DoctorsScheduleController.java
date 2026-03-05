@@ -1,23 +1,20 @@
     package client.controller;
     
     import client.connection.ClientConnection;
-    import client.modelmanager.ScheduleManager;
-    import client.modelmanager.XMLRequestHandler;
+    import client.modelmanager.AppointmentManager;
+    import client.xml.XMLRequestHandler;
+    import client.xml.XMLResponseHandler;
     import client.view.MainFrameDoctor.AvailabilityCellMarker;
     import client.view.MainFrameDoctor.MainFrameDoctor;
     import client.view.LoginForm;
-    import org.w3c.dom.Document;
+    import model.Appointment;
+    import model.Doctor;
     import org.w3c.dom.Element;
     import org.w3c.dom.NodeList;
-    import org.xml.sax.InputSource;
-    
     import javax.swing.*;
     import javax.swing.table.DefaultTableModel;
-    
-    import javax.xml.parsers.DocumentBuilder;
-    import javax.xml.parsers.DocumentBuilderFactory;
     import java.awt.*;
-    import java.io.StringReader;
+    import java.awt.event.ActionListener;
     import java.time.YearMonth;
     import java.util.*;
     import java.util.List;
@@ -27,42 +24,117 @@
         private final Set<String> createDays = new HashSet<>();
         private final Set<String> editDays = new HashSet<>();
 
+        // <date|timeslot, appointmentId>, used to map an existing timeslot to an Appointment
+        private Map<String, String> editAppointmentsMap = new HashMap<>();
+
         MainFrameDoctor view;
         ClientConnection connection;
-        XMLRequestHandler xmlHandler;
-        ScheduleManager scheduleManager;
+        XMLRequestHandler xmlRequestHandler;
+        XMLResponseHandler xmlResponseHandler;
+        AppointmentManager appointmentManager;
         String drID;
-    
-    
+
+
         public DoctorsScheduleController(MainFrameDoctor view,
-                                         ScheduleManager scheduleManager,
                                          ClientConnection connection,
                                          XMLRequestHandler xmlHandler,
                                          String drID) {
-    
+
             this.view = view;
-            this.scheduleManager = scheduleManager;
+            this.appointmentManager = new AppointmentManager();
             this.connection = connection;
-            this.xmlHandler = xmlHandler;
+            this.xmlRequestHandler = xmlHandler;
+            this.xmlResponseHandler = new XMLResponseHandler();
             this.drID = drID;
 
             view.getCreateSchedCalendar().setDefaultRenderer(Object.class, new AvailabilityCellMarker(createDays));
             view.getEditSchedCalendar().setDefaultRenderer(Object.class, new AvailabilityCellMarker(editDays));
 
-            initHomeProfile();
+            fetchDoctor();
+            fetchAppointments();
             initListeners();
         }
-    
-    
+
+        private void fetchAppointments() {
+            try {
+                if (!connection.connect()) {
+                    JOptionPane.showMessageDialog(view, "Could not connect to server");
+                    return;
+                }
+
+                String xmlRequest = xmlRequestHandler
+                        .buildGetDoctorScheduledAppointmentsRequest(drID);
+                connection.send(xmlRequest);
+                String xmlResponse = connection.receive();
+
+                List<Appointment> appointments = xmlResponseHandler.parseListOfAppointments(xmlResponse);
+                appointmentManager.setDoctorScheduledAppointments(appointments);
+
+                // update ung laman ng editDays since naiba
+                editDays.clear();
+                YearMonth currentMonth = (YearMonth) view.getEditScheduleAppointmentComboBox().getSelectedItem();
+                for (Appointment a : appointments) {
+                    if (a.getDate().getYear() == currentMonth.getYear()
+                            && a.getDate().getMonthValue() == currentMonth.getMonthValue()) {
+                        editDays.add(String.valueOf(a.getDate().getDayOfMonth()));
+                    }
+                }
+                view.getEditSchedCalendar().repaint();
+            } catch (Exception e) {
+                e.printStackTrace();
+                JOptionPane.showMessageDialog(view, "Failed to fetch appointments.", "Error", JOptionPane.ERROR_MESSAGE);
+            } finally {
+                connection.disconnect();
+            }
+        }
+
+        private void fetchDoctor() {
+            try {
+                if  (!connection.connect()) {
+                    JOptionPane.showMessageDialog(view, "Could not connect to server");
+                    return;
+                }
+
+                // Build request to get doctor info by ID
+                String xmlRequest = xmlRequestHandler.buildGetDoctorRequest(drID);
+                connection.send(xmlRequest);
+                String xmlResponse = connection.receive();
+
+                // Parse doctor info from XML
+                Doctor doctor = xmlResponseHandler.parseDoctor(xmlResponse);
+
+                if (doctor == null) {
+                    JOptionPane.showMessageDialog(view, "Failed to fetch doctor information.", "Error", JOptionPane.ERROR_MESSAGE);
+                    return;
+                }
+
+                // Update home UI with fetched info
+                setHomeUI(
+                        doctor.getID(),
+                        doctor.getFullName(),
+                        doctor.getSpecialization(),
+                        doctor.getStatus()
+                );
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                JOptionPane.showMessageDialog(view, "Error fetching doctor information.", "Error", JOptionPane.ERROR_MESSAGE);
+            } finally {
+                connection.disconnect();
+            }
+        }
+
+
         private void initListeners() {
     
             view.getLogoutButton().addActionListener(e -> logout());
 
-            view.getCreateSchedDate().addActionListener(e -> {
-                int month = view.getCreateSchedDate().getSelectedIndex() + 1;
-                YearMonth ym = YearMonth.of(2026, month);
+            view.getCreateSchedDateComboBox().addActionListener(e -> {
+                int month = view.getCreateSchedDateComboBox().getSelectedIndex() + 1;
+                int year = java.time.Year.now().getValue();
+                YearMonth ym = YearMonth.of(year, month);
 
-                if (doctorHasScheduleForMonth(2026, month)) {
+                if (doctorHasScheduleForMonth(year, month)) {
                     JOptionPane.showMessageDialog(
                             view,
                             "A schedule already exists for this month.\nRedirecting to Edit Schedule...",
@@ -112,15 +184,43 @@
 
                     Object value = table.getValueAt(row, col);
                     if (value != null && !value.toString().isBlank()) {
-                        toggleCreate(table, value.toString());
+                        String dayStr = value.toString();
+                        toggleEdit(table, dayStr);
+
+                        // Load timeslots for that date
+                        YearMonth ym = (YearMonth) view.getEditScheduleAppointmentComboBox().getSelectedItem();
+                        int year = ym.getYear();
+                        int month = ym.getMonthValue();
+                        String dateStr = String.format("%04d-%02d-%02d", year, month, Integer.parseInt(dayStr));
+
+                        Set<String> existingSlots = new HashSet<>();
+                        for (String key : editAppointmentsMap.keySet()) {
+                            if (key.startsWith(dateStr + "|")) {
+                                existingSlots.add(key.split("\\|")[1]); // HH:MM-HH:MM part
+                            }
+                        }
+
+                        for (JCheckBox box : view.getEditSchedTimeCheckBoxes()) {
+                            // pre-select boxes that exist
+                            box.setSelected(existingSlots.contains(box.getText()));
+
+                            // Remove previous listeners to avoid duplicates
+                            for (ActionListener al : box.getActionListeners()) {
+                                box.removeActionListener(al);
+                            }
+
+                            // Attach new listener to track changes
+                            box.addActionListener(ev -> {
+                                // Nothing to store in a map now — selected state will be read in updateSchedule()
+                            });
+                        }
                     }
                 }
             });
+
     
-    
-            view.getEditDate().addActionListener(e -> {
-                int month = view.getEditDate().getSelectedIndex() + 1;
-                YearMonth ym = YearMonth.of(2026, month);
+            view.getEditScheduleAppointmentComboBox().addActionListener(e -> {
+                YearMonth ym = (YearMonth) view.getEditScheduleAppointmentComboBox().getSelectedItem();
     
                 DefaultTableModel model =
                         (DefaultTableModel) view.getEditSchedCalendar().getModel();
@@ -130,10 +230,7 @@
                 loadScheduleForEdit(ym);
             });
     
-    
-    
             view.getCreateSchedSaveBtn().addActionListener(e -> saveSchedule());
-    
     
             view.getCreateSchedCancelBtn().addActionListener(e -> {
                 createDays.clear();
@@ -146,17 +243,16 @@
                 editDays.clear();
                 view.getEditSchedCalendar().repaint();
             });
-    
+
+            // calendar properties setup
             view.getCreateSchedCalendar().setCellSelectionEnabled(true);
             view.getCreateSchedCalendar().setRowSelectionAllowed(false);
             view.getCreateSchedCalendar().setColumnSelectionAllowed(false);
-    
             view.getEditSchedCalendar().setCellSelectionEnabled(true);
             view.getEditSchedCalendar().setRowSelectionAllowed(false);
             view.getEditSchedCalendar().setColumnSelectionAllowed(false);
 
             view.getEditName().addActionListener(e -> editDoctorName());
-            view.getEditSpecialization().addActionListener(e -> editDoctorSpecialization());
 
         }
     
@@ -169,34 +265,8 @@
             table.repaint();
         }
     
-        private void refreshCalendar(YearMonth month) {
-            DefaultTableModel model =
-                    (DefaultTableModel) view.getCreateSchedCalendar().getModel();
-    
-            model.setRowCount(0);
-    
-            int firstDay = month.atDay(1).getDayOfWeek().getValue() % 7;
-            int days = month.lengthOfMonth();
-    
-            Object[] week = new Object[7];
-            int day = 1;
-    
-            for (int i = 0; i < firstDay; i++) week[i] = "";
-    
-            for (int i = firstDay; i < 7; i++) week[i] = day++;
-            model.addRow(week);
-    
-            while (day <= days) {
-                week = new Object[7];
-                for (int i = 0; i < 7 && day <= days; i++) {
-                    week[i] = day++;
-                }
-                model.addRow(week);
-            }
-        }
-    
         private void saveSchedule() {
-    
+            // null check for days he wants to make a schedule for
             if (createDays.isEmpty()) {
                 JOptionPane.showMessageDialog(null,
                         "Please Select at least one available day",
@@ -204,44 +274,45 @@
                         JOptionPane.WARNING_MESSAGE);
                 return;
             }
-
+            // get all the selected times slots Doctor wants to make for schedule
             List<String> selectedTimes = new ArrayList<>();
-            for (JCheckBox box : view.getTimeCheckBoxes()) {
+            for (JCheckBox box : view.getCreateSchedTimeCheckBoxes()) {
                 if (box.isSelected()) {
                     selectedTimes.add(box.getText());
                 }
             }
-
+            // null selected time check
             if (selectedTimes.isEmpty()) {
                 JOptionPane.showMessageDialog(view, "Please select at least one time slot");
                 return;
             }
 
             try {
-
-                if (!connection.connect()) return;
-
-                int monthIndex = view.getCreateSchedDate().getSelectedIndex() + 1;
-
+                if (!connection.connect()) {
+                    JOptionPane.showMessageDialog(view,"Could not connect to server");
+                    return;
+                }
+                int monthIndex = view.getCreateSchedDateComboBox().getSelectedIndex() + 1; // plus one becus index starts at 0
+                int year =( (YearMonth) Objects.requireNonNull(view.getCreateSchedDateComboBox().getSelectedItem())).getYear();
                 String dName = view.getWelcomeMsg().getText().replace("Welcome Dr. ", "").trim();
 
+                // for every one of the days, make an appointment for every timeslot selected
                 for (String dayStr : createDays) {
-                    String date = String.format("2026-%02d-%2d" ,monthIndex ,Integer.parseInt(dayStr));
-
+                    String date = String.format("%04d-%02d-%02d", year, monthIndex , Integer.parseInt(dayStr));
                     for (String time : selectedTimes) {
-
-                        String xmlRequest = xmlHandler.buildSchedule(drID, dName, date, time);
+                        String xmlRequest = xmlRequestHandler.buildCreateAppointmentScheduleRequest(drID, dName, date, time);
                         connection.send(xmlRequest);
-                        connection.receive();
+                        String response = connection.receive();
+                        if (!xmlResponseHandler.isSuccess(response)) {
+                            JOptionPane.showMessageDialog(view, xmlResponseHandler.getMessage(response));
+                            return;
+                        }
                     }
                 }
-
                 JOptionPane.showMessageDialog(view, "Schedule saved successfully!");
-
                 createDays.clear();
-                clearTimeSlots();
+                uncheckTimeSlots();
                 view.getCreateSchedCalendar().repaint();
-
             } catch (Exception e) {
                 e.printStackTrace();
             } finally {
@@ -249,85 +320,36 @@
             }
         }
 
-        private void clearTimeSlots() {
-            for (JCheckBox box : view.getTimeCheckBoxes()) {
+        private void uncheckTimeSlots() {
+            for (JCheckBox box : view.getCreateSchedTimeCheckBoxes()) {
                 box.setSelected(false);
             }
         }
 
         private void loadScheduleForEdit(YearMonth ym) {
-            try {
-                if (!connection.connect()) {
-                    JOptionPane.showMessageDialog(view,
-                            "Unable to connect to server.",
-                            "Connection Error",
-                            JOptionPane.ERROR_MESSAGE);
-                    return;
+            editDays.clear();
+            editAppointmentsMap.clear();
+
+            List<Appointment> docAppointments = appointmentManager.getDoctorScheduledAppointments();
+            appointmentManager.setDoctorScheduledAppointments(docAppointments);
+
+            for (Appointment a : docAppointments) {
+                if (a.getDate().getYear() == ym.getYear()
+                        &&  a.getDate().getMonthValue() == ym.getMonthValue()) {
+
+                    String dayStr = String.valueOf(a.getDate().getDayOfMonth());
+                    editDays.add(dayStr);
+
+                    String dateStr = a.getDate().toString();
+                    String timeStr = a.getStartTime().toString() + "-" + a.getEndTime().toString();
+                    editAppointmentsMap.put(dateStr+"|"+timeStr, a.getAppointmentID());
                 }
-
-                String xmlRequest = xmlHandler.getDoctorScheduleEntries(drID);
-                connection.send(xmlRequest);
-
-                String response = connection.receive();
-
-                editDays.clear();
-
-                String data = extractTagValue(response, "data");
-                if (data != null && !data.isBlank()) {
-                    for (String dateStr : data.split(",")) {
-                        dateStr = dateStr.trim();
-                        if (dateStr.isEmpty()) continue;
-
-                        String[] parts = dateStr.split("-");
-                        if (parts.length != 3) continue;
-
-                        int year = Integer.parseInt(parts[0]);
-                        int month = Integer.parseInt(parts[1]);
-                        int day = Integer.parseInt(parts[2]);
-
-                        if (year == ym.getYear() && month == ym.getMonthValue()) {
-                            editDays.add(String.valueOf(day));
-                        }
-                    }
-                }
-
-                view.getEditSchedCalendar().repaint();
-
-            } catch (Exception e) {
-                e.printStackTrace();
-            } finally {
-                connection.disconnect();
             }
+
+            view.getEditSchedCalendar().repaint();
         }
 
-        private void initHomeProfile() {
-            // placeholders first
-            setHomeUI("-", "-", "-", "-", "-");
-
-            try {
-                if (!connection.connect()) return;
-
-                String req = "<request type=\"GET_DOCTORS\"/>";
-                connection.send(req);
-
-                String res = connection.receive();
-
-                String data = extractTagValue(res, "data"); // <doctors>...</doctors>
-                if (data == null || data.isBlank()) return;
-
-                DoctorProfile p = parseDoctorFromDoctorsXml(data, drID);
-                if (p == null) return;
-
-                setHomeUI(p.id, p.name, p.specialization, p.status, drID);
-
-            } catch (Exception ex) {
-                ex.printStackTrace();
-            } finally {
-                connection.disconnect();
-            }
-        }
-
-        private void setHomeUI(String id, String name, String specialization, String status, String doctorId) {
+        private void setHomeUI(String id, String name, String specialization, String status) {
             // Welcome label (optional)
             if (view.getWelcomeMsg() != null) {
                 view.getWelcomeMsg().setText("Welcome Dr. " + safe(name));
@@ -355,85 +377,71 @@
             return (s == null || s.isBlank()) ? "-" : s;
         }
 
-        private DoctorProfile parseDoctorFromDoctorsXml(String doctorsXml, String targetDoctorId) {
-            try {
-                DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-                DocumentBuilder builder = factory.newDocumentBuilder();
-
-                Document doc = builder.parse(new InputSource(new StringReader(doctorsXml)));
-
-                NodeList list = doc.getElementsByTagName("doctor");
-                for (int i = 0; i < list.getLength(); i++) {
-                    Element d = (Element) list.item(i);
-
-                    String id = d.getAttribute("id");
-                    if (!targetDoctorId.equals(id)) continue;
-
-                    String first = getChildText(d, "firstname");
-                    String last  = getChildText(d, "lastname");
-                    String spec  = getChildText(d, "specialization");
-                    String status = getChildText(d, "status"); // included in GET_DOCTORS
-
-                    DoctorProfile p = new DoctorProfile();
-                    p.id = id;
-                    p.name = (first + " " + last).trim();
-                    p.specialization = spec;
-                    p.status = status;
-
-                    return p;
-                }
-                return null;
-
-            } catch (Exception e) {
-                e.printStackTrace();
-                return null;
-            }
-        }
-
         private String getChildText(Element parent, String tag) {
             NodeList nodes = parent.getElementsByTagName(tag);
             if (nodes.getLength() == 0 || nodes.item(0) == null) return "";
             return nodes.item(0).getTextContent().trim();
         }
 
-        private static class DoctorProfile {
-            String id;
-            String name;
-            String specialization;
-            String status;
-        }
-
         private void editDoctorName() {
-            String newFirst = JOptionPane.showInputDialog(view, "Enter new First Name:");
-            if (newFirst == null) return; // cancelled
-            newFirst = newFirst.trim();
-            if (newFirst.isEmpty()) {
-                JOptionPane.showMessageDialog(view, "First name cannot be empty.");
-                return;
-            }
-
-            String newLast = JOptionPane.showInputDialog(view, "Enter new Last Name:");
-            if (newLast == null) return;
-            newLast = newLast.trim();
-
             try {
+                // Confirm and get First Name
+                int confirmFirst = JOptionPane.showConfirmDialog(view, "Do you want to change your First Name?", "Edit Name", JOptionPane.YES_NO_OPTION);
+                String newFirst = null;
+                if (confirmFirst == JOptionPane.YES_OPTION) {
+                    newFirst = JOptionPane.showInputDialog(view, "Enter new First Name:");
+                    if (newFirst != null) newFirst = newFirst.trim();
+                    if (newFirst == null || newFirst.isEmpty()) {
+                        JOptionPane.showMessageDialog(view, "First name cannot be empty.", "Warning", JOptionPane.WARNING_MESSAGE);
+                        return;
+                    }
+                }
+
+                // Confirm and get Last Name
+                int confirmLast = JOptionPane.showConfirmDialog(view, "Do you want to change your Last Name?", "Edit Name", JOptionPane.YES_NO_OPTION);
+                String newLast = null;
+                if (confirmLast == JOptionPane.YES_OPTION) {
+                    newLast = JOptionPane.showInputDialog(view, "Enter new Last Name:");
+                    if (newLast != null) newLast = newLast.trim();
+                    if (newLast == null || newLast.isEmpty()) {
+                        JOptionPane.showMessageDialog(view, "Last name cannot be empty.", "Warning", JOptionPane.WARNING_MESSAGE);
+                        return;
+                    }
+                }
+
+                // Confirm and get Middle Name
+                int confirmMiddle = JOptionPane.showConfirmDialog(view, "Do you want to change your Middle Name?", "Edit Name", JOptionPane.YES_NO_OPTION);
+                String newMiddle = null;
+                if (confirmMiddle == JOptionPane.YES_OPTION) {
+                    newMiddle = JOptionPane.showInputDialog(view, "Enter new Middle Name:");
+                    if (newMiddle != null) newMiddle = newMiddle.trim();
+                }
+
+                // If nothing to update, skip
+                if (newFirst == null && newLast == null && newMiddle == null) {
+                    return;
+                }
+
+                // Connect and send update
                 if (!connection.connect()) {
                     JOptionPane.showMessageDialog(view, "Unable to connect to server.", "Connection Error", JOptionPane.ERROR_MESSAGE);
                     return;
                 }
 
-                String req = xmlHandler.buildUpdateDoctorNameRequest(drID, newFirst, newLast);
+                // Build request with only the parts that changed
+                String req = xmlRequestHandler.buildUpdateDoctorNameRequest(drID, newFirst, newLast, newMiddle);
                 connection.send(req);
 
                 String res = connection.receive();
-                boolean ok = responseSuccess(res);
+                boolean ok = xmlResponseHandler.isSuccess(res);
 
                 JOptionPane.showMessageDialog(view,
                         ok ? "Name updated successfully!" : "Failed to update name.",
                         ok ? "Success" : "Error",
                         ok ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.ERROR_MESSAGE);
 
-                if (ok) initHomeProfile(); // refresh infoDoc
+                // Refresh home UI with new info
+                if (ok) fetchDoctor();
 
             } catch (Exception ex) {
                 ex.printStackTrace();
@@ -442,93 +450,19 @@
                 connection.disconnect();
             }
         }
-
-        private void editDoctorSpecialization() {
-            String newSpec = JOptionPane.showInputDialog(view, "Enter new Specialization:");
-            if (newSpec == null) return;
-            newSpec = newSpec.trim();
-
-            if (newSpec.isEmpty()) {
-                JOptionPane.showMessageDialog(view, "Specialization cannot be empty.");
-                return;
-            }
-
-            try {
-                if (!connection.connect()) {
-                    JOptionPane.showMessageDialog(view, "Unable to connect to server.", "Connection Error", JOptionPane.ERROR_MESSAGE);
-                    return;
-                }
-
-                String req = xmlHandler.buildUpdateDoctorSpecializationRequest(drID, newSpec);
-                connection.send(req);
-
-                String res = connection.receive();
-                boolean ok = responseSuccess(res);
-
-                JOptionPane.showMessageDialog(view,
-                        ok ? "Specialization updated successfully!" : "Failed to update specialization.",
-                        ok ? "Success" : "Error",
-                        ok ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.ERROR_MESSAGE);
-
-                if (ok) initHomeProfile(); // refresh infoDoc
-
-            } catch (Exception ex) {
-                ex.printStackTrace();
-                JOptionPane.showMessageDialog(view, "Error updating specialization.", "Error", JOptionPane.ERROR_MESSAGE);
-            } finally {
-                connection.disconnect();
-            }
-        }
-
-        //
-        private String extractTagValue(String xml, String tag) {
-            if (xml == null) return null;
-            String open = "<" + tag + ">";
-            String close = "</" + tag + ">";
-            int s = xml.indexOf(open);
-            int e = xml.indexOf(close);
-            if (s == -1 || e == -1) return null;
-            return xml.substring(s + open.length(), e).trim();
-        }
     
         private boolean doctorHasScheduleForMonth(int year, int month) {
-            try {
-                if (!connection.connect()) return false;
-    
-                String req = xmlHandler.getDoctorScheduleEntries(drID);
-                connection.send(req);
-                String res = connection.receive();
-    
-                String data = extractTagValue(res, "data"); // "2026-03-05,2026-03-12,..."
-                if (data == null || data.isBlank()) return false;
-    
-                String[] dates = data.split(",");
-                for (String d : dates) {
-                    d = d.trim();
-                    if (d.isEmpty()) continue;
-    
-                    String[] parts = d.split("-");
-                    if (parts.length != 3) continue;
-    
-                    int y = Integer.parseInt(parts[0]);
-                    int m = Integer.parseInt(parts[1]);
-    
-                    if (y == year && m == month) {
-                        return true;
-                    }
-                }
-                return false;
-    
-            } catch (Exception ex) {
-                ex.printStackTrace();
-                return false;
-            } finally {
-                connection.disconnect();
+            List<Appointment> appointments = appointmentManager.getDoctorScheduledAppointments();
+            if(appointments == null || appointments.isEmpty()) return false;
+
+            for (Appointment a : appointments) {
+                if (a.getDate().getYear() == year && a.getDate().getMonthValue() == month) return true;
             }
+            return false;
         }
 
         private void updateSchedule() {
-
+            // null check if user didn't select a day in edit schedule
             if (editDays.isEmpty()) {
                 JOptionPane.showMessageDialog(view,
                         "Please select at least one available day",
@@ -545,28 +479,56 @@
                             JOptionPane.ERROR_MESSAGE);
                     return;
                 }
-
-                int monthIndex = view.getEditDate().getSelectedIndex() + 1;
-
-                List<String> daysList = new ArrayList<>(editDays);
-                Collections.sort(daysList);
+                YearMonth ym = (YearMonth) view.getEditScheduleAppointmentComboBox().getSelectedItem();
+                int year = ym.getYear();
+                int monthIndex = ym.getMonthValue();
 
                 boolean allOk = true;
-
-                for (String dayStr : daysList) {
-
+                for (String dayStr : editDays) {
                     int day = Integer.parseInt(dayStr);
+                    String dateStr = String.format("%04d-%02d-%02d", year, monthIndex, day);
 
-                    String date = String.format("2026-%02d-%02d", monthIndex, day);
+                    Set<String> existingTimes = new HashSet<>();
+                    for (String key : editAppointmentsMap.keySet()) {
+                        if (key.startsWith(dateStr+"|")) {
+                            String slotLabel = key.split("\\|")[1];
+                            existingTimes.add(slotLabel);
+                        }
+                    }
 
-                    String xmlRequest = xmlHandler.updateDoctorSchedule(drID, 2026, monthIndex, daysList);
+                    Set<String> userSelectedTimes = new HashSet<>();
+                    for (JCheckBox box : view.getEditSchedTimeCheckBoxes()) {
+                        if (box.isSelected()) {
+                            userSelectedTimes.add(box.getText());
+                        }
+                    }
 
-                    connection.send(xmlRequest);
+// CREATE new appointments (selected but not existing)
+                    for (String slotLabel : userSelectedTimes) {
+                        if (!existingTimes.contains(slotLabel)) {
+                            String xmlRequest = xmlRequestHandler.buildCreateAppointmentScheduleRequest(
+                                    drID,
+                                    view.getWelcomeMsg().getText().replace("Welcome Dr. ", "").trim(),
+                                    dateStr,
+                                    slotLabel
+                            );
+                            connection.send(xmlRequest);
+                            String response = connection.receive();
+                            if (!xmlResponseHandler.isSuccess(response)) allOk = false;
+                        }
+                    }
 
-                    String response = connection.receive();
-
-                    if (!responseSuccess(response)) {
-                        allOk = false;
+// DELETE removed appointments (existing but no longer selected)
+                    for (String slotLabel : existingTimes) {
+                        if (!userSelectedTimes.contains(slotLabel)) {
+                            String xmlRequest = xmlRequestHandler
+                                    .buildDeleteAppointmentScheduleRequest(
+                                            editAppointmentsMap.get(slotLabel)
+                            );
+                            connection.send(xmlRequest);
+                            String response = connection.receive();
+                            if (!xmlResponseHandler.isSuccess(response)) allOk = false;
+                        }
                     }
                 }
 
@@ -586,40 +548,6 @@
                 e.printStackTrace();
             } finally {
                 connection.disconnect();
-            }
-        }
-    
-        //Helper method for successful response
-        private boolean responseSuccess(String responseXml) {
-            if (responseXml == null) return false;
-            try {
-                DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-                DocumentBuilder builder = factory.newDocumentBuilder();
-                Document doc = builder.parse(new InputSource(new StringReader(responseXml)));
-    
-                String successText = doc.getElementsByTagName("success")
-                        .item(0).getTextContent();
-    
-                return Boolean.parseBoolean(successText.trim());
-            } catch (Exception e) {
-                e.printStackTrace();
-                return false;
-            }
-        }
-    
-        private String responseData(String responseXml) {
-            if (responseXml == null) return null;
-            try {
-                DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-                DocumentBuilder builder = factory.newDocumentBuilder();
-                Document doc = builder.parse(new InputSource(new StringReader(responseXml)));
-    
-                NodeList data = doc.getElementsByTagName("data");
-                if (data.getLength() == 0) return null;
-                return data.item(0).getTextContent().trim();
-            } catch (Exception e) {
-                e.printStackTrace();
-                return null;
             }
         }
     
@@ -643,7 +571,7 @@
             SwingUtilities.invokeLater(() -> {
                 LoginForm loginView = new LoginForm();
     
-                ClientConnection loginConn = new ClientConnection("localhost", 6767);
+                ClientConnection loginConn = new ClientConnection(6767);
                 XMLRequestHandler xmlHandler = new XMLRequestHandler();
     
                 new LoginController(loginView, loginConn, xmlHandler);
@@ -653,12 +581,6 @@
                 loginView.setVisible(true);
             });
         }
-        private void toggleCreate(JTable table, String day) {
-            if (!createDays.add(day)) createDays.remove(day);
-            table.repaint();
-        }
-
-
 
         private void toggleEdit(JTable table, String day) {
             if (!editDays.add(day)) editDays.remove(day);
@@ -667,7 +589,7 @@
 
         private void goToEditScheduleMonth(int monthIndex1to12) {
             view.getScheduleTabs().setSelectedIndex(1); // Edit tab
-            view.getEditDate().setSelectedIndex(monthIndex1to12 - 1);
+            view.getEditScheduleAppointmentComboBox().setSelectedIndex(monthIndex1to12 - 1);
         }
     
     }

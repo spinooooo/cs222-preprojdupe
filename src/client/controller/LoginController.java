@@ -2,8 +2,7 @@ package client.controller;
 
 import client.connection.ClientConnection;
 import client.modelmanager.AdminManager;
-import client.modelmanager.ScheduleManager;
-import client.modelmanager.XMLRequestHandler;
+import client.xml.XMLRequestHandler;
 import client.view.LoginForm;
 import client.view.MainFrameClient;
 import client.view.Admin.MainFrameAdmin;
@@ -137,7 +136,6 @@ public class LoginController {
 
                         new DoctorsScheduleController(
                                 doctorView,
-                                new ScheduleManager(),
                                 connection,
                                 xmlHandler,
                                 id

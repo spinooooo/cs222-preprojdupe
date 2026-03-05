@@ -1,8 +1,8 @@
 package client.controller;
 
 import client.connection.ClientConnection;
-import client.modelmanager.XMLRequestHandler;
-import client.modelmanager.XMLResponseHandler;
+import client.xml.XMLRequestHandler;
+import client.xml.XMLResponseHandler;
 import client.view.Admin.EditAccountsDoctor;
 
 import javax.swing.*;
