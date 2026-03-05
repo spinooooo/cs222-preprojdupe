@@ -2,7 +2,7 @@ package client;
 
 import client.connection.ClientConnection;
 import client.controller.LoginController;
-import client.modelmanager.XMLRequestHandler;
+import client.xml.XMLRequestHandler;
 import client.view.LoginForm;
 
 import javax.swing.*;
@@ -18,7 +18,7 @@ public class ClientMain {
 
             LoginForm loginView = new LoginForm();
 
-            ClientConnection connection = new ClientConnection("127.0.0.1", 6767); // change port if needed
+            ClientConnection connection = new ClientConnection(6767); // change port if needed
             XMLRequestHandler xmlHandler = new XMLRequestHandler();
 
             new LoginController(loginView, connection, xmlHandler);
