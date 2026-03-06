@@ -2,9 +2,9 @@ package client.controller;
 
 import client.connection.ClientConnection;
 import client.modelmanager.AppointmentManager;
+import client.view.MainFrameDoctor;
 import client.xml.XMLRequestHandler;
 import client.xml.XMLResponseHandler;
-import client.view.MainFrameDoctor.MainFrameDoctor;
 import model.Appointment;
 
 import javax.swing.*;

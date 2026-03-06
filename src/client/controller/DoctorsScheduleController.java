@@ -4,8 +4,8 @@
     import client.modelmanager.AppointmentManager;
     import client.xml.XMLRequestHandler;
     import client.xml.XMLResponseHandler;
-    import client.view.MainFrameDoctor.AvailabilityCellMarker;
-    import client.view.MainFrameDoctor.MainFrameDoctor;
+    import client.view.AvailabilityCellMarker;
+    import client.view.MainFrameDoctor;
     import client.view.LoginForm;
     import model.Appointment;
     import model.Doctor;
