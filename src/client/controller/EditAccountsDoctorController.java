@@ -11,21 +11,24 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.List;
 
-public class EditAccountsDoctorController extends JFrame {
+public class EditAccountsDoctorController {
 
     private final EditAccountsDoctor view;
     private final ClientConnection connection;
     private final XMLRequestHandler xmlHandler;
     private final XMLResponseHandler xmlResponseHandler;
+    private final Runnable onChangeCallBack;
 
     public EditAccountsDoctorController(EditAccountsDoctor view,
                                         ClientConnection connection,
                                         XMLRequestHandler xmlHandler,
-                                        XMLResponseHandler xmlResponseHandler) {
+                                        XMLResponseHandler xmlResponseHandler,
+                                        Runnable onChangeCallBack) {
         this.view = view;
         this.connection = connection;
         this.xmlHandler = xmlHandler;
         this.xmlResponseHandler = xmlResponseHandler;
+        this.onChangeCallBack = onChangeCallBack;
 
         // Connect once for this window (same style as your AdminController)
         if (!connection.connect()) {
@@ -61,6 +64,7 @@ public class EditAccountsDoctorController extends JFrame {
 
         view.getGoBackBtn().addActionListener(e -> {
             // windowClosing will handle disconnect
+            try { connection.disconnect(); } catch (Exception ignored) {}
             view.dispose();
         });
     }
@@ -128,7 +132,11 @@ public class EditAccountsDoctorController extends JFrame {
                         JOptionPane.INFORMATION_MESSAGE
                 );
                 refreshDoctorsTable();
-            } else {
+                if (onChangeCallBack != null) {
+                    onChangeCallBack.run();
+                }
+            }
+            else {
                 String msg = xmlResponseHandler.getMessage(response);
                 JOptionPane.showMessageDialog(
                         view,

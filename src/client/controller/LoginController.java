@@ -6,7 +6,7 @@ import client.xml.XMLRequestHandler;
 import client.view.LoginForm;
 import client.view.MainFrameClient;
 import client.view.Admin.MainFrameAdmin;
-import client.view.MainFrameDoctor.MainFrameDoctor;
+import client.view.MainFrameDoctor;
 import client.view.RegisterResident;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;

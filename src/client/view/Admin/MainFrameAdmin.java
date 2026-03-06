@@ -56,6 +56,10 @@ public class MainFrameAdmin extends JFrame{
         resList.setModel(new javax.swing.table.DefaultTableModel(
                 new Object[]{"Resident ID", "Name", "Status"}, 0
         ));
+
+        penUsersList.setModel(new javax.swing.table.DefaultTableModel(
+                new Object[]{"User Type", "ID", "Name", "Specialization", "Status"}, 0
+        ));
     }
 
     public JTable getDoctorsTable() {
@@ -104,5 +108,12 @@ public class MainFrameAdmin extends JFrame{
 
     public JButton getLogoutbtn() {
         return logoutbtn;
+    }
+    public JTable getPendingUsersTable() {
+        return penUsersList;
+    }
+
+    public JButton getApproveBtn() {
+        return approveBtn;
     }
 }

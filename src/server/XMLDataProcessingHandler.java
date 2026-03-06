@@ -41,7 +41,7 @@ public class XMLDataProcessingHandler {
 
     public synchronized List<Admin> loadAdmins() {
         List<Admin> admins = new ArrayList<>();
-        Document doc = loadDocument(adminXML); // Points to admins.xml
+        Document doc = loadDocument(adminXML); // Points to admins.xmlZX
         NodeList nodes = doc.getElementsByTagName("admin");
 
         for (int i = 0; i < nodes.getLength(); i++) {
