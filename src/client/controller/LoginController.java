@@ -61,9 +61,6 @@ public class LoginController {
     private void doLogin() {
         String id = view.getUserId().trim();
         String pass = view.getPassword().trim();
-        String ip = view.getIp().trim();
-
-        connection.setHostIP(ip);
 
         if (id.isEmpty() || pass.isEmpty()) {
             JOptionPane.showMessageDialog(null,

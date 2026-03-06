@@ -572,6 +572,7 @@
                 LoginForm loginView = new LoginForm();
     
                 ClientConnection loginConn = new ClientConnection(6767);
+                loginConn.setHostIP(connection.getHostIP());
                 XMLRequestHandler xmlHandler = new XMLRequestHandler();
     
                 new LoginController(loginView, loginConn, xmlHandler);

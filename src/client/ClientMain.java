@@ -16,9 +16,23 @@ public class ClientMain {
                 e.printStackTrace();
             }
 
-            LoginForm loginView = new LoginForm();
-
             ClientConnection connection = new ClientConnection(6767); // change port if needed
+
+            boolean connected = false;
+            while (!connected) {
+                String ip = JOptionPane.showInputDialog("Enter server ip: ");
+                if (ip == null) System.exit(0);
+
+                connection.setHostIP(ip);
+                connected = connection.connect();
+                JOptionPane.showMessageDialog(
+                        null,
+                        connected ? "Client connection success." : "Client connection failed.",
+                        "Connection Status",
+                        connected ? JOptionPane.INFORMATION_MESSAGE : JOptionPane.ERROR_MESSAGE);
+            }
+
+            LoginForm loginView = new LoginForm();
             XMLRequestHandler xmlHandler = new XMLRequestHandler();
 
             new LoginController(loginView, connection, xmlHandler);

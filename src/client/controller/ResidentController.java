@@ -77,6 +77,7 @@ public class ResidentController {
             LoginForm loginView = new LoginForm();
 
             ClientConnection loginConn = new ClientConnection(6767);
+            loginConn.setHostIP(connection.getHostIP());
 
             new LoginController(loginView, loginConn, xmlHandler);
 

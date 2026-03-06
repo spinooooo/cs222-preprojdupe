@@ -424,6 +424,7 @@ public class AdminController {
 
             ClientConnection loginConn =
                     new ClientConnection(connection.getPort());
+            loginConn.setHostIP(connection.getHostIP());
 
             XMLRequestHandler loginXmlHandler = new XMLRequestHandler();
 

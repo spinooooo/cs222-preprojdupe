@@ -330,7 +330,7 @@
             <properties/>
             <border type="none"/>
             <children>
-              <component id="6a053" class="javax.swing.JButton" binding="logoutButton" default-binding="true">
+              <component id="6a053" class="javax.swing.JButton" binding="logoutButton">
                 <constraints border-constraint="East"/>
                 <properties>
                   <background color="-1"/>

@@ -11,7 +11,6 @@ public class LoginForm extends JFrame {
     private JTextField textField1;
     private JPasswordField passwordField1;
     private JButton registerDoctorButton;
-    private JTextField ipField;
 
     public LoginForm() {
         super();
@@ -33,9 +32,6 @@ public class LoginForm extends JFrame {
 
     public String getPassword() {
         return new String(passwordField1.getPassword());
-    }
-    public String getIp() {
-        return ipField.getText();
     }
 
     public JButton getLoginButton() {
