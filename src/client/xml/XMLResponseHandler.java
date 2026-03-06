@@ -267,6 +267,35 @@ public class XMLResponseHandler {
             return null;
         }
     }
+
+    public String getDoctorId(String xmlResponse) {
+        try {
+            DocumentBuilder builder = DocumentBuilderFactory.newInstance().newDocumentBuilder();
+            Document doc = builder.parse(new InputSource(new StringReader(xmlResponse)));
+            doc.getDocumentElement().normalize();
+            NodeList nl = doc.getElementsByTagName("doctorId");
+            if (nl.getLength() == 0) return null;
+            return nl.item(0).getTextContent();
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    public String getAdminId(String xmlResponse) {
+        try {
+            Document doc = DocumentBuilderFactory
+                    .newInstance()
+                    .newDocumentBuilder()
+                    .parse(new InputSource(
+                            new StringReader(xmlResponse)));
+            doc.getDocumentElement().normalize();
+            NodeList nl = doc.getElementsByTagName("adminId");
+            if (nl.getLength() == 0) return null;
+            return nl.item(0).getTextContent();
+        } catch (Exception e) {
+            return null;
+        }
+    }
     //parse <message>...</message> if present
 
     public String getMessage(String xmlResponse) {

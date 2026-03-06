@@ -113,7 +113,7 @@ public class RegisterDoctorController {
             System.out.println("[REGISTER] Request = " + xmlRequest);
 
             if (xmlResponseHandler.isSuccess(response)) {
-                String residentId = xmlResponseHandler.getResidentId(response); // optional
+                String residentId = xmlResponseHandler.getDoctorId(response); // optional
                 String msg = "Registration Successful!\n\n"
                         + "Your ID: " + residentId + "\n"
                         + "Your Permanent Password: " + password + "\n\n";

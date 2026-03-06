@@ -15,12 +15,7 @@ public class AdminService {
     /**
      * Adds a new admin by splitting the name and generating a server ID.
      */
-    public Admin addAdmin(String fullName,String password) {
-
-        String[] nameParts = fullName.split(" ", 2);
-        String firstName = nameParts[0];
-        String lastName = (nameParts.length > 1) ? nameParts[1] : "";
-
+    public Admin addAdmin(String firstName, String lastName,String password) {
 
         Admin admin = new Admin(
                 IdGenerator.generateAdminId(),

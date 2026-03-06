@@ -1,5 +1,6 @@
 package server;
 
+import model.Admin;
 import model.Appointment;
 import model.Doctor;
 import model.Resident;
@@ -319,6 +320,7 @@ public class ClientHandler implements Runnable{
                     String contactDoc = (String) request.getData().get("contact");
                     String specialtyDoc = (String) request.getData().get("specialty");
                     String passwordDoc = (String) request.getData().get("password");
+
                     Doctor newDoctor = doctorService.addDoctor(newDoctorName, passwordDoc, "INACTIVE", genderDoc, addressDoc, contactDoc, dobDoc, specialtyDoc);
                     if (newDoctorName == null || newDoctorName.isBlank()
                             || dobDoc == null || genderDoc == null
@@ -328,10 +330,23 @@ public class ClientHandler implements Runnable{
 
                     //Return password + ID inside data
                     String dataDoc =
-                            "<residentId>" + newDoctor.getID() + "</residentId>";
+                            "<doctorId>" + newDoctor.getID() + "</doctorId>";
 
                     logger.log("SYSTEM", "REGISTER_RESIDENT_ACCOUNT", "New resident registered: " + newDoctorName);
                     return new Response(true, "Account Registered Successfully", dataDoc);
+
+                case "REGISTER_ADMIN_ACCOUNT":
+                    String newAdminFirstName = (String) request.getData().get("firstName");
+                    String newAdminLastName = (String) request.getData().get("lastName");
+                    String newAdminPassword = (String) request.getData().get("password");
+
+                    Admin admin = adminService.addAdmin(newAdminFirstName, newAdminLastName, newAdminPassword);
+
+                    String dataAdmin = "<adminId>" + admin.getAdminID() + "</adminId>";
+
+                    logger.log("SYSTEM", "REGISTER_ADMIN_ACCOUNT", newAdminFirstName+ " " + newAdminLastName);
+                    return new Response(true, "Account Registered Successfully", dataAdmin);
+
 
                 case "ACTIVATE_ACCOUNT":
                     String resIdToActivate = (String) request.getData().get("residentId");

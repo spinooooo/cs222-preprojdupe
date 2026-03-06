@@ -754,6 +754,35 @@ public class XMLRequestHandler {
         }
     }
 
+    public String buildRegisterAdminRequest(String firstName, String lastName, String password) {
+        try {
+            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
+            DocumentBuilder builder = dbFactory.newDocumentBuilder();
+            Document doc = builder.newDocument();
+
+            Element root = doc.createElement("request");
+            root.setAttribute("type", "REGISTER_ADMIN_ACCOUNT");
+            doc.appendChild(root);
+
+            // IMPORTANT: direct children of <request>
+            addNode(doc, root, "firstName", firstName);
+            addNode(doc, root, "lastName", lastName);
+            addNode(doc, root, "password", password);
+
+
+            Transformer transformer = TransformerFactory.newInstance().newTransformer();
+            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
+
+            StringWriter writer = new StringWriter();
+            transformer.transform(new DOMSource(doc), new StreamResult(writer));
+
+            return writer.toString().replaceAll("\n|\r", "");
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
     public String buildPromoteToAdminRequest(String residentId) {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
