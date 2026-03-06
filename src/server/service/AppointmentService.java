@@ -81,8 +81,6 @@ public class AppointmentService {
 
             if (apptOpt.isEmpty()) return false;
 
-            Appointment appt = apptOpt.get();
-
             // 1. Remove from local repo/database
             repository.delete(appointmentId);
 

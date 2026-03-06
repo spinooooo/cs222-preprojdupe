@@ -2,23 +2,19 @@ package server;
 
 import model.*;
 import org.w3c.dom.*;
-import org.xml.sax.InputSource;
-import org.xml.sax.SAXException;
 import javax.xml.parsers.*;
 import javax.xml.transform.*;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 import java.io.*;
 import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
 public class XMLDataProcessingHandler {
     private final String BASE = System.getProperty("user.dir") + File.separator + "res" + File.separator;
 
-    private String healthCenterXML = BASE + "healthcenter.xml"; // Shared: Sched/Appt/Docs
+    private String healthCenterXML = BASE + "appointments.xml"; // Shared: Sched/Appt/Docs
     private String resXML = BASE + "resUsers.xml";              // Private: Residents
     private String adminXML = BASE + "admins.xml";              // Private: Admins
     private String docXML = BASE + "docUsers.xml";
@@ -68,9 +64,9 @@ public class XMLDataProcessingHandler {
         for (int i = 0; i < nodes.getLength(); i++) {
             Element e = (Element) nodes.item(i);
             Doctor d = new Doctor(
-                    getText(e, "firstname"),
-                    getText(e, "lastname"),
-                    getText(e, "middlename"),
+                    getText(e, "firstName"),
+                    getText(e, "lastName"),
+                    getText(e, "middleName"),
                     e.getAttribute("id"),
                     getText(e, "specialization"),
                     getText(e, "status"),
@@ -95,49 +91,26 @@ public class XMLDataProcessingHandler {
             Element e = (Element) nodes.item(i);
             try {
                 // FIX: Ensure tag names match your XML ("starttime" vs "startTime")
-                String startStr = getText(e, "starttime").isEmpty() ? getText(e, "startTime") : getText(e, "starttime");
-                String endStr = getText(e, "endtime").isEmpty() ? getText(e, "endTime") : getText(e, "endtime");
+                String startStr = getText(e, "startTime").isEmpty() ? getText(e, "startTime") : getText(e, "starttime");
+                String endStr = getText(e, "endTime").isEmpty() ? getText(e, "endTime") : getText(e, "endtime");
 
                 Appointment a = new Appointment(
                         e.getAttribute("id"),
                         LocalDate.parse(getText(e, "date")),
                         getText(e, "residentId"),
-                        getText(e, "doctorId"),
                         getText(e, "doctorName"),
-                        getText(e, "status"),
-                        LocalTime.parse(startStr),
-                        LocalTime.parse(endStr)
+                        getText(e, "doctorId"),
+                        getText(e, "serviceType"),
+                        TimeParser.parse(startStr),
+                        TimeParser.parse(endStr),
+                        Boolean.parseBoolean(getText(e, "isTaken"))
                 );
-                a.setCancelled(Boolean.parseBoolean(getText(e, "cancelled")));
                 // Add this to help filtering:
                 // a.setTaken(Boolean.parseBoolean(getText(e, "isTaken")));
                 list.add(a);
             } catch (Exception ex) { /* Skip malformed */ }
         }
         return list;
-    }
-
-    public synchronized boolean processBooking(String appointmentId, String residentId, String purpose) {
-        try {
-            Document doc = loadDocument(healthCenterXML);
-            NodeList appointments = doc.getElementsByTagName("appointment");
-
-            for (int i = 0; i < appointments.getLength(); i++) {
-                Element apptEl = (Element) appointments.item(i);
-
-                // Find the specific slot by ID
-                if (apptEl.getAttribute("id").equals(appointmentId)) {
-                    // Update existing tags
-                    updateTag(apptEl, "residentId", residentId);
-                    updateTag(apptEl, "status", purpose);
-                    updateTag(apptEl, "isTaken", "true"); // It is now booked!
-
-                    saveDoc(doc, healthCenterXML);
-                    return true;
-                }
-            }
-        } catch (Exception e) { e.printStackTrace(); }
-        return false;
     }
 
     // Helper method
@@ -200,9 +173,9 @@ public class XMLDataProcessingHandler {
             Element e = (Element) nodes.item(i);
             residents.add(new Resident(
                     e.getAttribute("id"),
-                    getText(e, "firstname"),
-                    getText(e, "lastname"),
-                    getText(e, "middlename"),
+                    getText(e, "firstName"),
+                    getText(e, "lastName"),
+                    getText(e, "middleName"),
                     getText(e, "password"),
                     getText(e, "status"),
                     getText(e, "gender"),
@@ -230,10 +203,15 @@ public class XMLDataProcessingHandler {
         for (Resident r : residents) {
             Element user = doc.createElement("resident");
             user.setAttribute("id", r.getID());
-            addNode(doc, user, "firstname", r.getFirstName());
-            addNode(doc, user, "lastname", r.getLastName());
+            addNode(doc, user, "firstName", r.getFirstName());
+            addNode(doc, user, "lastName", r.getLastName());
+            addNode(doc, user, "middleName", r.getMiddleName());
             addNode(doc, user, "password", r.getPassword());
             addNode(doc, user, "status", r.getStatus());
+            addNode(doc, user, "gender", r.getGender());
+            addNode(doc, user, "address", r.getAddress());
+            addNode(doc, user, "phone", r.getPhone());
+            addNode(doc, user, "dob", r.getDob().toString());
             root.appendChild(user);
         }
         saveDoc(doc, resXML);
@@ -253,59 +231,19 @@ public class XMLDataProcessingHandler {
         for (Doctor d : doctors) {
             Element docEl = doc.createElement("doctor");
             docEl.setAttribute("id", d.getID());
-            addNode(doc, docEl, "firstname", d.getFirstName());
-            addNode(doc, docEl, "lastname", d.getLastName());
+            addNode(doc, docEl, "firstName", d.getFirstName());
+            addNode(doc, docEl, "lastName", d.getLastName());
+            addNode(doc, docEl, "middleName", d.getMiddleName());
             addNode(doc, docEl, "specialization", d.getSpecialization());
             addNode(doc, docEl, "status", d.getStatus());
             addNode(doc, docEl, "password", d.getPassword());
+            addNode(doc, docEl, "gender", d.getGender());
+            addNode(doc, docEl, "address", d.getAddress());
+            addNode(doc, docEl, "phone", d.getPhone());
+            addNode(doc, docEl, "dob", d.getDob().toString());
             root.appendChild(docEl);
         }
         saveDoc(doc, docXML);
-    }
-
-    public synchronized boolean addDoctorSchedule(Document requestDoc) {
-        try {
-            Document doc = loadDocument(healthCenterXML);
-            Element root = doc.getDocumentElement();
-
-            // Pulling data sent from the Doctor's Client
-            String drId = getText(requestDoc.getDocumentElement(), "doctorId");
-            String drName = getText(requestDoc.getDocumentElement(), "doctorName");
-            String date = getText(requestDoc.getDocumentElement(), "date");
-            String start = getText(requestDoc.getDocumentElement(), "startTime");
-            String end = getText(requestDoc.getDocumentElement(), "endTime");
-
-            Element appt = doc.createElement("appointment");
-            appt.setAttribute("id", "APPT-" + System.currentTimeMillis() + "-" + (int)(Math.random()*1000));
-
-            addNode(doc, appt, "residentId", "");
-            addNode(doc, appt, "doctorId", drId);
-            addNode(doc, appt, "doctorName", drName);
-            addNode(doc, appt, "date", date);
-            addNode(doc, appt, "starttime", start); // Matches your loadAppointments fix
-            addNode(doc, appt, "endtime", end);
-            addNode(doc, appt, "status", "Available");
-            addNode(doc, appt, "cancelled", "false");
-            addNode(doc, appt, "isTaken", "false");
-
-            root.appendChild(appt);
-            saveDoc(doc, healthCenterXML);
-            return true;
-        } catch (Exception e) {
-            e.printStackTrace();
-            return false;
-        }
-    }
-
-    private void appendAppointmentNode(Document doc, Element parent, Appointment a) {
-        Element appt = doc.createElement("appointment");
-        appt.setAttribute("id", a.getAppointmentID());
-        addNode(doc, appt, "residentId", a.getResidentID());
-        addNode(doc, appt, "startTime", a.getStartTime().toString());
-        addNode(doc, appt, "endTime", a.getEndTime().toString());
-        addNode(doc, appt, "purpose", a.getServiceType());
-        addNode(doc, appt, "cancelled", String.valueOf(a.isCancelled()));
-        parent.appendChild(appt);
     }
 
     private void clearDirectChildren(Element root, String tagName) {
@@ -316,36 +254,6 @@ public class XMLDataProcessingHandler {
                 root.removeChild(n);
             }
         }
-    }
-
-    public synchronized List<Schedule> loadSchedules() {
-        List<Schedule> list = new ArrayList<>();
-        try {
-            Document doc = loadDocument(healthCenterXML);
-            NodeList nodes = doc.getElementsByTagName("schedule");
-            for (int i = 0; i < nodes.getLength(); i++) {
-                Element e = (Element) nodes.item(i);
-                String id = e.getAttribute("id");
-                LocalDate date = LocalDate.parse(getText(e, "date"));
-
-                List<Appointment> appts = new ArrayList<>();
-                NodeList apptNodes = e.getElementsByTagName("appointment");
-                for (int j = 0; j < apptNodes.getLength(); j++) {
-                    Element aEl = (Element) apptNodes.item(j);
-                    Appointment a = new Appointment(aEl.getAttribute("id"), date,
-                            getText(aEl, "residentId"), getText(e, "doctorId"),
-                            getText(e, "doctorName"), getText(aEl, "purpose"),
-                            LocalTime.parse(getText(aEl, "startTime")),
-                            LocalTime.parse(getText(aEl, "endTime")));
-                    a.setCancelled(Boolean.parseBoolean(getText(aEl, "cancelled")));
-                    appts.add(a);
-                }
-                Schedule s = new Schedule(id, getText(e, "doctorId"), date, appts);
-                s.setDoctorName(getText(e, "doctorName"));
-                list.add(s);
-            }
-        } catch (Exception ex) { ex.printStackTrace(); }
-        return list;
     }
 
     public synchronized void saveAppointments(List<Appointment> appointments) {
@@ -364,13 +272,14 @@ public class XMLDataProcessingHandler {
         for (Appointment a : appointments) {
             Element appt = doc.createElement("appointment");
             appt.setAttribute("id", a.getAppointmentID());
+            addNode(doc, appt, "date", String.valueOf(a.getDate()));
             addNode(doc, appt, "residentId", a.getResidentID());
             addNode(doc, appt, "doctorName", a.getDoctorName());
-            addNode(doc, appt, "date", String.valueOf(a.getDate()));
+            addNode(doc, appt, "doctorId", a.getDoctorID());
+            addNode(doc, appt, "serviceType", a.getServiceType());
             addNode(doc, appt, "startTime", String.valueOf(a.getStartTime()));
             addNode(doc, appt, "endTime", String.valueOf(a.getEndTime()));
-            addNode(doc, appt, "status", a.getServiceType());
-            addNode(doc, appt, "cancelled", String.valueOf(a.isCancelled()));
+            addNode(doc, appt, "isTaken", String.valueOf(a.isTaken()));
             root.appendChild(appt);
         }
         saveDoc(doc, healthCenterXML);
