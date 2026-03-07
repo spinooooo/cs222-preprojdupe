@@ -48,4 +48,16 @@
     <phone>09990551604</phone>
     <dob>2001-09-12</dob>
   </doctor>
+  <doctor id="d-0005">
+    <firstName>Jireh</firstName>
+    <lastName>Santos</lastName>
+    <middleName>A.</middleName>
+    <specialization>Doctor</specialization>
+    <status>ACTIVE</status>
+    <password>docquack123</password>
+    <gender>Male</gender>
+    <address>Baguio City</address>
+    <phone>09951702635</phone>
+    <dob>2000-01-01</dob>
+  </doctor>
 </records>

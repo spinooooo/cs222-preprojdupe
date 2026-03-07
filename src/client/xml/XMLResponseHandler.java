@@ -164,7 +164,6 @@ public class XMLResponseHandler {
             String dobStr = getTagValue(doctorEl, "dob");
 
             LocalDate dob = LocalDate.parse(dobStr);
-
             return new Doctor(
                     firstName,
                     lastName,

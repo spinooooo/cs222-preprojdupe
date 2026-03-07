@@ -229,7 +229,7 @@ public class ClientHandler implements Runnable{
 
                     StringBuilder doctorData = new StringBuilder();
 
-                    doctorData.append("<doctor id=").append(docId_getDoc).append("\">");
+                    doctorData.append("<doctor id='").append(docId_getDoc).append("'>");
                     doctorData.append("<firstName>").append(doctor.getFirstName()).append("</firstName>");
                     doctorData.append("<lastName>").append(doctor.getLastName()).append("</lastName>");
                     doctorData.append("<middleName>").append(doctor.getMiddleName()).append("</middleName>");

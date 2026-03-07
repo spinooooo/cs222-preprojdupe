@@ -75,8 +75,11 @@
                 // update ung laman ng editDays since naiba
                 editDays.clear();
                 YearMonth currentMonth = (YearMonth) view.getEditScheduleAppointmentComboBox().getSelectedItem();
-                if (currentMonth != null) {
-                    loadScheduleForEdit(currentMonth);
+                for (Appointment a : appointments) {
+                    if (a.getDate().getYear() == currentMonth.getYear()
+                            && a.getDate().getMonthValue() == currentMonth.getMonthValue()) {
+                        editDays.add(String.valueOf(a.getDate().getDayOfMonth()));
+                    }
                 }
                 view.getEditSchedCalendar().repaint();
             } catch (Exception e) {
@@ -129,18 +132,20 @@
             view.getLogoutButton().addActionListener(e -> logout());
 
             view.getCreateSchedDateComboBox().addActionListener(e -> {
-                int month = view.getCreateSchedDateComboBox().getSelectedIndex() + 1;
-                int year = java.time.Year.now().getValue();
-                YearMonth ym = YearMonth.of(year, month);
 
-                if (doctorHasScheduleForMonth(year, month)) {
+                YearMonth ym = (YearMonth) view.getCreateSchedDateComboBox().getSelectedItem();
+                if (ym == null) return;
+
+                int month = ym.getMonthValue();
+
+                if (doctorHasScheduleForMonth(ym)) {
                     JOptionPane.showMessageDialog(
                             view,
                             "A schedule already exists for this month.\nRedirecting to Edit Schedule...",
                             "Schedule Exists",
                             JOptionPane.INFORMATION_MESSAGE
                     );
-                    goToEditScheduleMonth(month);
+                    goToEditScheduleMonth(ym);
                     return;
                 }
 
@@ -256,8 +261,16 @@
                 // 2. Connect ONCE before the loops start
                 if (!connection.connect()) return;
 
-                int monthIndex = view.getCreateSchedDateComboBox().getSelectedIndex() + 1;
-                int year = java.time.Year.now().getValue();
+                YearMonth selectedMonth =
+                        (YearMonth) view.getCreateSchedDateComboBox().getSelectedItem();
+
+                if (selectedMonth == null) {
+                    JOptionPane.showMessageDialog(view, "Please select a month.");
+                    return;
+                }
+
+                int monthIndex = selectedMonth.getMonthValue();
+                int year = selectedMonth.getYear();
                 String dName = view.getWelcomeMsg().getText()
                         .replace("Welcome Dr. ", "")
                         .replace("Welcome ", "")
@@ -433,13 +446,15 @@
                 connection.disconnect();
             }
         }
-    
-        private boolean doctorHasScheduleForMonth(int year, int month) {
+
+        private boolean doctorHasScheduleForMonth(YearMonth ym) {
             List<Appointment> appointments = appointmentManager.getDoctorScheduledAppointments();
-            if(appointments == null || appointments.isEmpty()) return false;
+            if (appointments == null || appointments.isEmpty() || ym == null) return false;
 
             for (Appointment a : appointments) {
-                if (a.getDate().getYear() == year && a.getDate().getMonthValue() == month) return true;
+                if (YearMonth.from(a.getDate()).equals(ym)) {
+                    return true;
+                }
             }
             return false;
         }
@@ -565,9 +580,11 @@
             table.repaint();
         }
 
-        private void goToEditScheduleMonth(int monthIndex1to12) {
+        private void goToEditScheduleMonth(YearMonth ym) {
+            if (ym == null) return;
+
             view.getScheduleTabs().setSelectedIndex(1); // Edit tab
-            view.getEditScheduleAppointmentComboBox().setSelectedIndex(monthIndex1to12 - 1);
+            view.getEditScheduleAppointmentComboBox().setSelectedItem(ym);
         }
     
     }

@@ -251,7 +251,7 @@
                               <background color="-1"/>
                               <font name="Franklin Gothic Book" size="14"/>
                               <foreground color="-13947600"/>
-                              <text value="Please Click the Day/s you are Available"/>
+                              <text value="Please click the day/s and time you are available"/>
                             </properties>
                           </component>
                         </children>
@@ -400,7 +400,7 @@
                               <background color="-1"/>
                               <font name="Franklin Gothic Book" size="14"/>
                               <foreground color="-13947600"/>
-                              <text value="Please Click the Day/s you are not available"/>
+                              <text value="Please click the day/s and time you want to edit"/>
                             </properties>
                           </component>
                         </children>
