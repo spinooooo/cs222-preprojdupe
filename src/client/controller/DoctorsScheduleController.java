@@ -53,6 +53,8 @@
             fetchDoctor();
             fetchAppointments();
             initListeners();
+
+
         }
 
         private void fetchAppointments() {
@@ -73,11 +75,8 @@
                 // update ung laman ng editDays since naiba
                 editDays.clear();
                 YearMonth currentMonth = (YearMonth) view.getEditScheduleAppointmentComboBox().getSelectedItem();
-                for (Appointment a : appointments) {
-                    if (a.getDate().getYear() == currentMonth.getYear()
-                            && a.getDate().getMonthValue() == currentMonth.getMonthValue()) {
-                        editDays.add(String.valueOf(a.getDate().getDayOfMonth()));
-                    }
+                if (currentMonth != null) {
+                    loadScheduleForEdit(currentMonth);
                 }
                 view.getEditSchedCalendar().repaint();
             } catch (Exception e) {
@@ -258,7 +257,7 @@
                 if (!connection.connect()) return;
 
                 int monthIndex = view.getCreateSchedDateComboBox().getSelectedIndex() + 1;
-                int year = 2026;
+                int year = java.time.Year.now().getValue();
                 String dName = view.getWelcomeMsg().getText()
                         .replace("Welcome Dr. ", "")
                         .replace("Welcome ", "")
@@ -283,6 +282,13 @@
                 }
 
                 JOptionPane.showMessageDialog(view, "All schedules saved successfully!");
+                fetchAppointments();
+
+                YearMonth selectedEditMonth =
+                        (YearMonth) view.getEditScheduleAppointmentComboBox().getSelectedItem();
+                if (selectedEditMonth != null) {
+                    loadScheduleForEdit(selectedEditMonth);
+                }
 
                 // 4. Reset UI after everything is done
                 createDays.clear();

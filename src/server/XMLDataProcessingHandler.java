@@ -91,15 +91,15 @@ public class XMLDataProcessingHandler {
             Element e = (Element) nodes.item(i);
             try {
                 // FIX: Ensure tag names match your XML ("starttime" vs "startTime")
-                String startStr = getText(e, "startTime").isEmpty() ? getText(e, "startTime") : getText(e, "starttime");
-                String endStr = getText(e, "endTime").isEmpty() ? getText(e, "endTime") : getText(e, "endtime");
+                String startStr = !getText(e, "startTime").isEmpty() ? getText(e, "startTime") : getText(e, "starttime");
+                String endStr = !getText(e, "endTime").isEmpty() ? getText(e, "endTime") : getText(e, "endtime");
 
                 Appointment a = new Appointment(
                         e.getAttribute("id"),
                         LocalDate.parse(getText(e, "date")),
                         getText(e, "residentId"),
-                        getText(e, "doctorName"),
                         getText(e, "doctorId"),
+                        getText(e, "doctorName"),
                         getText(e, "serviceType"),
                         TimeParser.parse(startStr),
                         TimeParser.parse(endStr),
@@ -421,7 +421,7 @@ public class XMLDataProcessingHandler {
                     updateTag(a, "cancelled", "true");
                     updateTag(a, "isTaken", "false"); // Put it back on the market
                     updateTag(a, "residentId", "");   // Remove the resident
-                    updateTag(a, "status", "Available");
+                    updateTag(a, "serviceType", "Available");
 
                     saveDoc(doc, healthCenterXML);
                     return true;
