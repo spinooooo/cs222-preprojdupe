@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<records>
+  <appointment id="APPT-1772897636229">
+    <date>2026-03-16</date>
+    <residentId/>
+    <doctorName>d-0005</doctorName>
+    <doctorId>Dr. Jireh Santos</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>11:00</startTime>
+    <endTime>11:30</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772897636273">
+    <date>2026-03-17</date>
+    <residentId/>
+    <doctorName>d-0005</doctorName>
+    <doctorId>Dr. Jireh Santos</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>11:00</startTime>
+    <endTime>11:30</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772897636323">
+    <date>2026-03-09</date>
+    <residentId/>
+    <doctorName>d-0005</doctorName>
+    <doctorId>Dr. Jireh Santos</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>11:00</startTime>
+    <endTime>11:30</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772899049973">
+    <date>2026-03-02</date>
+    <residentId/>
+    <doctorName>Dr. Jireh Santos</doctorName>
+    <doctorId>d-0005</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>15:30</startTime>
+    <endTime>16:00</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772899049982">
+    <date>2026-03-03</date>
+    <residentId/>
+    <doctorName>d-0005</doctorName>
+    <doctorId>Dr. Jireh Santos</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>15:30</startTime>
+    <endTime>16:00</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772900029133">
+    <date>2026-03-16</date>
+    <residentId/>
+    <doctorName>Dr. Jireh Santos</doctorName>
+    <doctorId>d-0005</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>10:00</startTime>
+    <endTime>10:30</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772900029142">
+    <date>2026-03-16</date>
+    <residentId/>
+    <doctorName>d-0005</doctorName>
+    <doctorId>Dr. Jireh Santos</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>11:00</startTime>
+    <endTime>11:30</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772900032356">
+    <date>2026-03-16</date>
+    <residentId/>
+    <doctorName>Dr. Jireh Santos</doctorName>
+    <doctorId>d-0005</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>10:00</startTime>
+    <endTime>10:30</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772900032375">
+    <date>2026-03-17</date>
+    <residentId/>
+    <doctorName>Dr. Jireh Santos</doctorName>
+    <doctorId>d-0005</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>10:00</startTime>
+    <endTime>10:30</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772900043355">
+    <date>2026-03-11</date>
+    <residentId/>
+    <doctorName>Dr. Jireh Santos</doctorName>
+    <doctorId>d-0005</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>11:00</startTime>
+    <endTime>11:30</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772900043373">
+    <date>2026-03-13</date>
+    <residentId/>
+    <doctorName>Dr. Jireh Santos</doctorName>
+    <doctorId>d-0005</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>11:00</startTime>
+    <endTime>11:30</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772900043388">
+    <date>2026-03-16</date>
+    <residentId/>
+    <doctorName>Dr. Jireh Santos</doctorName>
+    <doctorId>d-0005</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>11:00</startTime>
+    <endTime>11:30</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772900043404">
+    <date>2026-03-17</date>
+    <residentId/>
+    <doctorName>Dr. Jireh Santos</doctorName>
+    <doctorId>d-0005</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>11:00</startTime>
+    <endTime>11:30</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772900043420">
+    <date>2026-03-09</date>
+    <residentId/>
+    <doctorName>Dr. Jireh Santos</doctorName>
+    <doctorId>d-0005</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>11:00</startTime>
+    <endTime>11:30</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772900043437">
+    <date>2026-03-10</date>
+    <residentId/>
+    <doctorName>Dr. Jireh Santos</doctorName>
+    <doctorId>d-0005</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>11:00</startTime>
+    <endTime>11:30</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772900070749">
+    <date>2026-03-16</date>
+    <residentId/>
+    <doctorName>Dr. Jireh Santos</doctorName>
+    <doctorId>d-0005</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>14:30</startTime>
+    <endTime>15:00</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772900070762">
+    <date>2026-03-16</date>
+    <residentId/>
+    <doctorName>Dr. Jireh Santos</doctorName>
+    <doctorId>d-0005</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>15:00</startTime>
+    <endTime>15:30</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772900097991">
+    <date>2026-03-09</date>
+    <residentId/>
+    <doctorName>Dr. Jireh Santos</doctorName>
+    <doctorId>d-0005</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>14:30</startTime>
+    <endTime>15:00</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772900098003">
+    <date>2026-03-09</date>
+    <residentId/>
+    <doctorName>Dr. Jireh Santos</doctorName>
+    <doctorId>d-0005</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>15:00</startTime>
+    <endTime>15:30</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772900098016">
+    <date>2026-03-09</date>
+    <residentId/>
+    <doctorName>Dr. Jireh Santos</doctorName>
+    <doctorId>d-0005</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>16:30</startTime>
+    <endTime>17:00</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772906283187">
+    <date>2026-03-11</date>
+    <residentId/>
+    <doctorName>d-0005</doctorName>
+    <doctorId>Dr. Jireh Santos</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>09:30</startTime>
+    <endTime>10:00</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772906283358">
+    <date>2026-03-12</date>
+    <residentId/>
+    <doctorName>d-0005</doctorName>
+    <doctorId>Dr. Jireh Santos</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>09:30</startTime>
+    <endTime>10:00</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772906283371">
+    <date>2026-03-13</date>
+    <residentId/>
+    <doctorName>Dr. Jireh Santos</doctorName>
+    <doctorId>d-0005</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>09:30</startTime>
+    <endTime>10:00</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772906283430">
+    <date>2026-03-16</date>
+    <residentId/>
+    <doctorName>Dr. Jireh Santos</doctorName>
+    <doctorId>d-0005</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>09:30</startTime>
+    <endTime>10:00</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772906283496">
+    <date>2026-03-17</date>
+    <residentId/>
+    <doctorName>d-0005</doctorName>
+    <doctorId>Dr. Jireh Santos</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>09:30</startTime>
+    <endTime>10:00</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772906283543">
+    <date>2026-03-09</date>
+    <residentId/>
+    <doctorName>d-0005</doctorName>
+    <doctorId>Dr. Jireh Santos</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>09:30</startTime>
+    <endTime>10:00</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+  <appointment id="APPT-1772906283615">
+    <date>2026-03-10</date>
+    <residentId/>
+    <doctorName>d-0005</doctorName>
+    <doctorId>Dr. Jireh Santos</doctorId>
+    <serviceType>Available</serviceType>
+    <startTime>09:30</startTime>
+    <endTime>10:00</endTime>
+    <isTaken>false</isTaken>
+  </appointment>
+</records>

@@ -15,6 +15,7 @@
     import javax.swing.table.DefaultTableModel;
     import java.awt.*;
     import java.awt.event.ActionListener;
+    import java.time.LocalDate;
     import java.time.YearMonth;
     import java.util.*;
     import java.util.List;
@@ -163,13 +164,20 @@
                     int col = table.columnAtPoint(e.getPoint());
 
                     if (col == 0 || col == 6) {
-                        Toolkit.getDefaultToolkit().beep();
                         return;
                     }
 
                     Object value = table.getValueAt(row, col);
                     if (value != null && !value.toString().isBlank()) {
-                        toggleEdit(table, value.toString());
+                        String dayStr = value.toString();
+
+                        YearMonth ym = (YearMonth) view.getEditScheduleAppointmentComboBox().getSelectedItem();
+                        if (isPastDate(ym, dayStr)) {
+                            showPastDateWarning();
+                            return;
+                        }
+
+                        toggleEdit(table, dayStr);
                     }
                 }
             });
@@ -181,16 +189,20 @@
                     int row = table.rowAtPoint(e.getPoint());
                     int col = table.columnAtPoint(e.getPoint());
 
-                    // Col 0 is Sunday, Col 6 is Saturday (standard calendar)
                     if (col == 0 || col == 6) {
-                        return; // Ignore weekend clicks if you want
+                        return;
                     }
 
                     Object value = table.getValueAt(row, col);
                     if (value != null && !value.toString().isBlank()) {
                         String dayStr = value.toString();
 
-                        // IMPORTANT: Use toggleAvailability here to turn it GREEN
+                        YearMonth ym = (YearMonth) view.getCreateSchedDateComboBox().getSelectedItem();
+                        if (isPastDate(ym, dayStr)) {
+                            showPastDateWarning();
+                            return;
+                        }
+
                         toggleAvailability(table, dayStr);
                     }
                 }
@@ -271,13 +283,29 @@
 
                 int monthIndex = selectedMonth.getMonthValue();
                 int year = selectedMonth.getYear();
+
+                List<String> validCreateDays = new ArrayList<>();
+                for (String day : createDays) {
+                    if (!isPastDate(selectedMonth, day)) {
+                        validCreateDays.add(day);
+                    }
+                }
+
+                if (validCreateDays.isEmpty()) {
+                    JOptionPane.showMessageDialog(view,
+                            "All selected dates are before today. Please choose today or a future date.",
+                            "Invalid Dates",
+                            JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+
                 String dName = view.getWelcomeMsg().getText()
                         .replace("Welcome Dr. ", "")
                         .replace("Welcome ", "")
                         .trim();
 
                 // 3. NESTED LOOPS: For every Day, send every Time
-                for (String day : createDays) {
+                for (String day : validCreateDays) {
                     String date = String.format("%04d-%02d-%02d", year, monthIndex, Integer.parseInt(day));
 
                     for (String timeRange : selectedTimes) {
@@ -329,19 +357,23 @@
             List<Appointment> docAppointments = appointmentManager.getDoctorScheduledAppointments();
             appointmentManager.setDoctorScheduledAppointments(docAppointments);
 
+            LocalDate today = LocalDate.now();
+
             for (Appointment a : docAppointments) {
-                if (a.getDate().getYear() == ym.getYear()
-                        &&  a.getDate().getMonthValue() == ym.getMonthValue()) {
+
+                if (YearMonth.from(a.getDate()).equals(ym)
+                        && !a.getDate().isBefore(today)) {
 
                     String dayStr = String.valueOf(a.getDate().getDayOfMonth());
                     editDays.add(dayStr);
 
                     String dateStr = a.getDate().toString();
-                    String timeStr = a.getStartTime().toString() + "-" + a.getEndTime().toString();
-                    editAppointmentsMap.put(dateStr+"|"+timeStr, a.getAppointmentID());
+                    String timeStr = a.getStartTime() + "-" + a.getEndTime();
+                    editAppointmentsMap.put(dateStr + "|" + timeStr, a.getAppointmentID());
                 }
             }
 
+            
             view.getEditSchedCalendar().repaint();
         }
 
@@ -476,64 +508,142 @@
                 }
 
                 YearMonth ym = (YearMonth) view.getEditScheduleAppointmentComboBox().getSelectedItem();
+
+                if (ym == null) return;
+
                 int year = ym.getYear();
                 int monthIndex = ym.getMonthValue();
-                String dName = view.getWelcomeMsg().getText().replace("Welcome Dr. ", "").trim();
+
+                String doctorName = view.getWelcomeMsg()
+                        .getText()
+                        .replace("Welcome Dr. ", "")
+                        .trim();
+
+                //Removes past dates
+                List<String> validDays = new ArrayList<>();
+
+                for (String day : editDays) {
+                    if (!isPastDate(ym, day)) {
+                        validDays.add(day);
+                    }
+                }
+
+                if (validDays.isEmpty()) {
+                    JOptionPane.showMessageDialog(view,
+                            "You cannot edit schedules for dates before today.",
+                            "Invalid Dates",
+                            JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+                if (validDays.isEmpty()) {
+                    JOptionPane.showMessageDialog(view,
+                            "You cannot edit schedules for dates before today.",
+                            "Invalid Dates",
+                            JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+
+                Set<String> selectedSlots = new HashSet<>();
+
+                for (JCheckBox box : view.getEditSchedTimeCheckBoxes()) {
+                    if (box.isSelected()) {
+                        selectedSlots.add(box.getText().replace(" ", "")); // HH:mm-HH:mm
+                    }
+                }
+
+                if (selectedSlots.isEmpty()) {
+                    JOptionPane.showMessageDialog(view,
+                            "Please select at least one time slot.",
+                            "Warning",
+                            JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
 
                 boolean allOk = true;
 
-                for (String dayStr : editDays) {
+                for (String dayStr : validDays) {
+
                     int day = Integer.parseInt(dayStr);
                     String dateStr = String.format("%04d-%02d-%02d", year, monthIndex, day);
 
-                    // Get slots currently in the XML for this specific day
-                    Set<String> existingTimesForThisDay = new HashSet<>();
+                    // Existing slots from XML
+                    Set<String> existingSlots = new HashSet<>();
+                    Map<String,String> slotToAppointmentId = new HashMap<>();
+
                     for (String key : editAppointmentsMap.keySet()) {
+
                         if (key.startsWith(dateStr + "|")) {
-                            String slotLabel = key.split("\\|")[1]; // e.g., "09:00-09:30"
-                            existingTimesForThisDay.add(slotLabel);
+
+                            String slot = key.split("\\|")[1];
+
+                            existingSlots.add(slot);
+                            slotToAppointmentId.put(slot, editAppointmentsMap.get(key));
                         }
                     }
 
-                    // Get slots currently selected in the UI
-                    Set<String> userSelectedTimes = new HashSet<>();
-                    for (JCheckBox box : view.getEditSchedTimeCheckBoxes()) {
-                        if (box.isSelected()) {
-                            userSelectedTimes.add(box.getText().replace(" ", "")); // Standardize format to HH:mm-HH:mm
+                    // creates new slots
+                    for (String slot : selectedSlots) {
+
+                        if (!existingSlots.contains(slot)) {
+
+                            String[] times = slot.split("-");
+
+                            String request =
+                                    xmlRequestHandler.buildCreateAppointmentScheduleRequest(
+                                            drID,
+                                            doctorName,
+                                            dateStr,
+                                            times[0],
+                                            times[1]
+                                    );
+
+                            connection.send(request);
+
+                            if (!xmlResponseHandler.isSuccess(connection.receive())) {
+                                allOk = false;
+                            }
                         }
                     }
 
-                    // ACTION A: CREATE new appointments (Selected in UI but NOT in XML)
-                    for (String slotLabel : userSelectedTimes) {
-                        if (!existingTimesForThisDay.contains(slotLabel)) {
-                            String[] times = slotLabel.split("-");
-                            String xmlRequest = xmlRequestHandler.buildCreateAppointmentScheduleRequest(
-                                    drID, dName, dateStr, times[0], times[1]);
+                    // deletes removed slots
+                    for (String slot : existingSlots) {
 
-                            connection.send(xmlRequest);
-                            if (!xmlResponseHandler.isSuccess(connection.receive())) allOk = false;
-                        }
-                    }
+                        if (!selectedSlots.contains(slot)) {
 
-                    // ACTION B: DELETE removed appointments (In XML but NOT selected in UI)
-                    for (String slotLabel : existingTimesForThisDay) {
-                        if (!userSelectedTimes.contains(slotLabel)) {
-                            String appointmentId = editAppointmentsMap.get(dateStr + "|" + slotLabel);
+                            String appointmentId = slotToAppointmentId.get(slot);
 
-                            // We use the specific Appointment ID to delete the slot
-                            String xmlRequest = xmlRequestHandler.buildDeleteAppointmentScheduleRequest(appointmentId);
+                            if (appointmentId == null) continue;
 
-                            connection.send(xmlRequest);
-                            if (!xmlResponseHandler.isSuccess(connection.receive())) allOk = false;
+                            String request =
+                                    xmlRequestHandler.buildDeleteAppointmentScheduleRequest(
+                                            appointmentId
+                                    );
+
+                            connection.send(request);
+
+                            if (!xmlResponseHandler.isSuccess(connection.receive())) {
+                                allOk = false;
+                            }
                         }
                     }
                 }
 
+                // 5. Result message
                 if (allOk) {
-                    JOptionPane.showMessageDialog(view, "Schedule updated successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
-                    fetchAppointments(); // Refresh local data and map
+
+                    JOptionPane.showMessageDialog(view,
+                            "Schedule updated successfully!",
+                            "Success",
+                            JOptionPane.INFORMATION_MESSAGE);
+
+                    fetchAppointments(); // refresh UI
+
                 } else {
-                    JOptionPane.showMessageDialog(view, "Some changes could not be saved.", "Partial Error", JOptionPane.WARNING_MESSAGE);
+
+                    JOptionPane.showMessageDialog(view,
+                            "Some schedule changes could not be saved.",
+                            "Warning",
+                            JOptionPane.WARNING_MESSAGE);
                 }
 
             } catch (Exception e) {
@@ -586,5 +696,28 @@
             view.getScheduleTabs().setSelectedIndex(1); // Edit tab
             view.getEditScheduleAppointmentComboBox().setSelectedItem(ym);
         }
-    
+
+        //helper methods for selecting past date
+        private boolean isPastDate(YearMonth ym, String dayStr) {
+            try {
+                if (ym == null || dayStr == null || dayStr.isBlank()) return false;
+
+                int day = Integer.parseInt(dayStr.trim());
+                java.time.LocalDate selectedDate = ym.atDay(day);
+
+                return selectedDate.isBefore(java.time.LocalDate.now());
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+
+        private void showPastDateWarning() {
+            JOptionPane.showMessageDialog(
+                    view,
+                    "You cannot create or edit a schedule for a date before today.",
+                    "Invalid Date",
+                    JOptionPane.WARNING_MESSAGE
+            );
+        }
     }

@@ -400,7 +400,7 @@
                               <background color="-1"/>
                               <font name="Franklin Gothic Book" size="14"/>
                               <foreground color="-13947600"/>
-                              <text value="Please click the day/s and time you want to edit"/>
+                              <text value="Click a highlighted date to edit its available time slots."/>
                             </properties>
                           </component>
                         </children>
