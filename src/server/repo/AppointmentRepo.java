@@ -23,28 +23,30 @@ public class AppointmentRepo {
                 .findFirst();
     }
 
-    public void save(Appointment appointment){
-        List<Appointment> appointments = getAppointments();
-        appointments.add(appointment);
-        xmlManager.saveAppointments(appointments);
+    public void save(Appointment appointment) {
+        // 1. Load the EXISTING appointments first so we don't delete them
+        List<Appointment> currentList = getAppointments();
+
+        // 2. Add the NEW appointment to that list
+        currentList.add(appointment);
+
+        // 3. Save the WHOLE list (Old + New) back to the XML
+        xmlManager.saveAppointments(currentList);
     }
 
     public void update(Appointment updated){
         List<Appointment> appointments = getAppointments();
-
         for(int i = 0; i < appointments.size(); i++){
             if(appointments.get(i).getAppointmentID().equals(updated.getAppointmentID())){
                 appointments.set(i, updated);
                 break;
             }
         }
-
         xmlManager.saveAppointments(appointments);
     }
 
     public boolean update(String appointmentID, String residentID, String serviceType){
         List<Appointment> appointments = getAppointments();
-
         for(int i = 0; i < appointments.size(); i++){
             if(appointments.get(i).getAppointmentID().equals(appointmentID)){
                 Appointment appointment = appointments.get(i);
@@ -56,7 +58,6 @@ public class AppointmentRepo {
             }
         }
         return false;
-
     }
 
     public void delete(String id){
@@ -65,4 +66,3 @@ public class AppointmentRepo {
         xmlManager.saveAppointments(appointments);
     }
 }
-

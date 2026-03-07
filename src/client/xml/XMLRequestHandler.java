@@ -205,18 +205,15 @@ public class XMLRequestHandler {
     }
 
 
-    public String buildCreateAppointmentScheduleRequest(String doctorId, String doctorName, String date, String timeRange) {
+    public String buildCreateAppointmentScheduleRequest(String doctorId, String doctorName, String date, String startTime, String endTime) {
         try {
-            String[] timeParts = timeRange.split("-");
-            String startTime = timeParts[0];
-            String endTime = timeParts[1];
-
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
             Document doc = builder.newDocument();
 
             Element root = doc.createElement("request");
-            root.setAttribute("type", "CREATE_SCHEDULE");
+            // THIS IS THE KEY: It matches the 'case' in your Server's ClientHandler
+            root.setAttribute("type", "CREATE_APPOINTMENT_SLOT");
             doc.appendChild(root);
 
             addNode(doc, root, "date", date);

@@ -161,26 +161,54 @@ public class ClientHandler implements Runnable{
 
                 //  DoctorScheduleControllerRequests
 
-                case "CREATE_SCHEDULE": // used
+                // Inside processRequest(Request request) switch block
+
+                case "CREATE_SCHEDULE":
+                case "CREATE_APPOINTMENT_SLOT":
+                    // 1. Extract data from the XML request map
                     String date_create = (String) request.getData().get("date");
                     String doc_name_create = (String) request.getData().get("doctorName");
                     String docId_create = (String) request.getData().get("doctorId");
                     String start_time_create = (String) request.getData().get("startTime");
                     String end_time_create = (String) request.getData().get("endTime");
 
+                    // 2. Call the service (this will now show "1 usage")
                     boolean createSchedSuccess = appointmentService.createAppointmentSchedule(
                             date_create,
                             doc_name_create,
                             docId_create,
                             start_time_create,
-                            end_time_create);
+                            end_time_create
+                    );
 
-                    logger.log("ADMIN", "CREATE_SCHEDULE",
-                            "Doctor: " + docId_create + ", Date: " + date_create + ", Time: " + start_time_create + "-" + end_time_create);
+                    // 3. Log and return a single Response
+                    logger.log(docId_create, "CREATE_SCHEDULE",
+                            "Status: " + (createSchedSuccess ? "SUCCESS" : "FAILED"));
+
                     return new Response(
                             createSchedSuccess,
-                            createSchedSuccess ? "Schedule Created":"Cannot Create Schedule",
-                            null);
+                            createSchedSuccess ? "Schedule Created" : "Cannot Create Schedule",
+                            null
+                    );
+
+                case "DELETE_SCHEDULE":
+                    String idToRemove = (String) request.getData().get("appointmentId");
+
+                    if (idToRemove == null) {
+                        return new Response(false, "Error: Missing appointmentId", null);
+                    }
+
+                    // Call service to delete the specific slot (This creates the 'Usage' in your screenshot)
+                    boolean isRemoved = appointmentService.deleteAppointmentSchedule(idToRemove);
+
+                    logger.log("SYSTEM", "DELETE_SCHEDULE",
+                            "Appt ID: " + idToRemove + " | Status: " + (isRemoved ? "SUCCESS" : "FAILED"));
+
+                    return new Response(
+                            isRemoved,
+                            isRemoved ? "Schedule slot removed" : "Cannot delete slot (might be already booked)",
+                            null
+                    );
 
                 case "GET_DOCTOR_SCHEDULED": // used
                     String docId_getSched = (String) request.getData().get("doctorId");
@@ -219,22 +247,6 @@ public class ClientHandler implements Runnable{
                     logger.log(docId_getDoc, "GET_DOCTOR", "Retrieved doctor: " + docId_getDoc);
                     return new Response(true, "Doctor Retrieved", doctorStr);
 
-                case "DELETE_SCHEDULE":
-                    // 1. Pull BOTH IDs from the request data map
-                    String idToRemove = (String) request.getData().get("appointmentId");
-
-                    // 2. Safety check: ensure neither is null
-                    if (idToRemove == null) {
-                        return new Response(false, "Error: Missing appointmentId or residentId", null);
-                    }
-
-                    // 3. Delete using BOTH arguments to match your Service's requirements
-                    boolean isRemoved = appointmentService.deleteAppointmentSchedule(idToRemove);
-
-                    logger.log("SYSTEM", "REMOVE_APPOINTMENT",
-                            "Appt ID: " + idToRemove + " | Status: " + (isRemoved ? "SUCCESS" : "FAILED"));
-
-                    return new Response(isRemoved, isRemoved ? "Appointment Removed" : "Remove Failed", null);
 
                 // LOGIN OPERATIONS
                 case "LOGIN_RESIDENT": // used

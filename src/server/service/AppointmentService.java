@@ -4,14 +4,16 @@ import model.Appointment;
 import server.*;
 import server.repo.AppointmentRepo;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 public class AppointmentService {
-    private AppointmentRepo repository;
-    private ServerLogger logger;
+    private AppointmentRepo repository = new AppointmentRepo();
+    private ServerLogger logger = ServerLogger.getInstance();
 
-    // SINGLE LOCK for booking
-    private Object bookingLock = new Object();
+    // THIS LINE FIXES THE RED ERROR IN YOUR SCREENSHOT
+    private final Object bookingLock = new Object();
 
     public AppointmentService() {
         this.repository = new AppointmentRepo();
@@ -75,47 +77,37 @@ public class AppointmentService {
         }
     }
 
-    public boolean deleteAppointmentSchedule(String appointmentId) {
-        synchronized (bookingLock) {
-            var apptOpt = repository.getAppointmentById(appointmentId);
-
-            if (apptOpt.isEmpty()) return false;
-
-            // 1. Remove from local repo/database
-            repository.delete(appointmentId);
-
-            // 2. FIX: Reset the slot in appointments.xml
-            // This makes the time slot available for others to book again
-            XMLDataProcessingHandler xmlHandler = new XMLDataProcessingHandler();
-            boolean success = xmlHandler.cancelAndRestoreSlot(appointmentId);
-
-            if (success) {
-                return true;
-            }
-            return false;
-        }
-    }
-
     public boolean createAppointmentSchedule(String date, String doctorName, String docID, String startTime, String endTime) {
         synchronized (bookingLock) {
             try {
+                // Creates object using the 6-parameter constructor in your Model
                 Appointment appt = new Appointment(
-                        IdGenerator.generateAppointmentId(),
-                        DateParser.parse(date),
+                        "APPT-" + System.currentTimeMillis(),
+                        LocalDate.parse(date),
                         docID,
                         doctorName,
-                        TimeParser.parse(startTime),
-                        TimeParser.parse(endTime)
+                        LocalTime.parse(startTime),
+                        LocalTime.parse(endTime)
                 );
-                repository.save(appt);
-                logger.log(docID, "CREATE_SCHEDULE_APPOINTMENT_SUCCESS", appt.getAppointmentID());
 
+                repository.save(appt); // Repo handles the XML saving
+                logger.log(docID, "CREATE_SCHEDULE_SUCCESS", appt.getAppointmentID());
                 return true;
             } catch (Exception e) {
-                System.err.println("Error during creating appointment schedule for doctor: " + e.getMessage());
                 e.printStackTrace();
                 return false;
             }
+        }
+    }
+
+    public boolean deleteAppointmentSchedule(String appointmentId) {
+        synchronized (bookingLock) {
+            var apptOpt = repository.getAppointmentById(appointmentId);
+            if (apptOpt.isEmpty() || apptOpt.get().isTaken()) {
+                return false; // Slot doesn't exist or is already booked
+            }
+            repository.delete(appointmentId); // Repo handles the XML removal
+            return true;
         }
     }
 

@@ -313,6 +313,89 @@ public class XMLDataProcessingHandler {
         saveDoc(doc, adminXML);
     }
 
+    public synchronized boolean addDoctorSchedule(Document requestDoc) {
+        try {
+            Document doc = loadDocument(healthCenterXML); // appointments.xml
+            Element root = doc.getDocumentElement();
+
+            // Extract data sent from the Doctor's client
+            String drId = getText(requestDoc.getDocumentElement(), "doctorId");
+            String drName = getText(requestDoc.getDocumentElement(), "doctorName");
+            String date = getText(requestDoc.getDocumentElement(), "date");
+            String start = getText(requestDoc.getDocumentElement(), "startTime");
+            String end = getText(requestDoc.getDocumentElement(), "endTime");
+
+            Element appt = doc.createElement("appointment");
+            // Generate a unique ID for this specific time slot
+            appt.setAttribute("id", "APPT-" + System.currentTimeMillis() + "-" + (int)(Math.random() * 999));
+
+            addNode(doc, appt, "date", date);
+            addNode(doc, appt, "residentId", ""); // New slots have no resident yet
+            addNode(doc, appt, "doctorName", drName);
+            addNode(doc, appt, "doctorId", drId);
+            addNode(doc, appt, "serviceType", "Available");
+            addNode(doc, appt, "startTime", start);
+            addNode(doc, appt, "endTime", end);
+            addNode(doc, appt, "isTaken", "false");
+
+            root.appendChild(appt);
+            saveDoc(doc, healthCenterXML);
+            return true;
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
+    public synchronized boolean deleteAppointmentById(String appointmentId) {
+        try {
+            Document doc = loadDocument(healthCenterXML);
+            NodeList nodes = doc.getElementsByTagName("appointment");
+
+            for (int i = 0; i < nodes.getLength(); i++) {
+                Element e = (Element) nodes.item(i);
+                if (e.getAttribute("id").equals(appointmentId)) {
+                    // Safety check: Don't delete if a resident already booked it!
+                    if ("true".equals(getText(e, "isTaken"))) {
+                        return false;
+                    }
+                    e.getParentNode().removeChild(e);
+                    saveDoc(doc, healthCenterXML);
+                    return true;
+                }
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+        return false;
+    }
+
+    public synchronized boolean processBooking(String appointmentId, String residentId, String serviceType) {
+        try {
+            Document doc = loadDocument(healthCenterXML);
+            NodeList appointments = doc.getElementsByTagName("appointment");
+
+            for (int i = 0; i < appointments.getLength(); i++) {
+                Element apptEl = (Element) appointments.item(i);
+
+                if (apptEl.getAttribute("id").equals(appointmentId)) {
+                    // Prevent double-booking if two people click at once
+                    if ("true".equals(getText(apptEl, "isTaken"))) return false;
+
+                    updateTag(apptEl, "residentId", residentId);
+                    updateTag(apptEl, "serviceType", serviceType);
+                    updateTag(apptEl, "isTaken", "true");
+
+                    saveDoc(doc, healthCenterXML);
+                    return true;
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return false;
+    }
+
     private void removeEmptyTextNodes(Element element) {
         NodeList children = element.getChildNodes();
         for (int i = children.getLength() - 1; i >= 0; i--) {
