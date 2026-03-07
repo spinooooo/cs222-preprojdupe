@@ -13,7 +13,6 @@ public class MainFrameAdmin extends JFrame{
     private JPanel listContainer;
     private JTextPane totalUsers;
     private JTable doctorsList;
-    private JTable resList;
     private JPanel actionsDrContainer;
     public JButton editDoctor;
     public JButton deleteDr;
@@ -43,6 +42,16 @@ public class MainFrameAdmin extends JFrame{
         setContentPane(mainPanel);
         pack();
 
+        // Initialize missing buttons if not created by form designer
+        if (editRes == null) {
+            editRes = new JButton("Edit Account");
+            editRes.setBackground(new java.awt.Color(-10197916));
+        }
+        if (deleteRes == null) {
+            deleteRes = new JButton("Delete Account");
+            deleteRes.setBackground(new java.awt.Color(-5762034));
+        }
+
         setVisible(true);
 
         initTables();
@@ -53,7 +62,7 @@ public class MainFrameAdmin extends JFrame{
                 new Object[]{"Doctor ID", "Name", "Specialization", "Status"}, 0
         ));
 
-        resList.setModel(new javax.swing.table.DefaultTableModel(
+        residenstList.setModel(new javax.swing.table.DefaultTableModel(
                 new Object[]{"Resident ID", "Name", "Status"}, 0
         ));
 
@@ -67,7 +76,7 @@ public class MainFrameAdmin extends JFrame{
     }
 
     public JTable getResidentsTable() {
-        return resList;
+        return residenstList;
     }
 
     public JTextPane getTotalUsersPane() {
@@ -83,7 +92,7 @@ public class MainFrameAdmin extends JFrame{
     }
 
     public JTable getResList() {
-        return resList;
+        return residenstList;
     }
 
     public JTextPane getTotalUsers() {

@@ -32,7 +32,7 @@ public class IdGenerator {
             next = num + 1;
         }
 
-        return String.format("r-%04d", next);
+        return String.format("d-%04d", next);
     }
 
     public static synchronized String generateAdminId() {
@@ -44,7 +44,7 @@ public class IdGenerator {
             next = num + 1;
         }
 
-        return String.format("r-%04d", next);
+        return String.format("a-%04d", next);
     }
 
     public static synchronized String generateAppointmentId() {

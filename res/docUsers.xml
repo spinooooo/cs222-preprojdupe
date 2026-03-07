@@ -1,24 +1,51 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <records>
-    <doctor id="d-1">
-        <firstname>Charles</firstname>
-        <lastname>M Leclerc</lastname>
-        <specialization>Dentist</specialization>
-        <status>ACTIVE</status>
-        <password>doc-2MTA2</password>
-    </doctor>
-    <doctor id="d-2">
-        <firstname>Lando</firstname>
-        <lastname>M Norris</lastname>
-        <specialization>General</specialization>
-        <status>ACTIVE</status>
-        <password>doc-43B8S</password>
-    </doctor>
-    <doctor id="d-3">
-        <firstname>Oscar</firstname>
-        <lastname>J Piastri</lastname>
-        <specialization>General</specialization>
-        <status>ACTIVE</status>
-        <password>doc-ORCV2</password>
-    </doctor>
+  <doctor id="d-1">
+    <firstName/>
+    <lastName/>
+    <middleName/>
+    <specialization>Dentist</specialization>
+    <status>ACTIVE</status>
+    <password>doc-2MTA2</password>
+    <gender/>
+    <address/>
+    <phone/>
+    <dob/>
+  </doctor>
+  <doctor id="d-2">
+    <firstName/>
+    <lastName/>
+    <middleName/>
+    <specialization>General</specialization>
+    <status>ACTIVE</status>
+    <password>doc-43B8S</password>
+    <gender/>
+    <address/>
+    <phone/>
+    <dob/>
+  </doctor>
+  <doctor id="d-3">
+    <firstName/>
+    <lastName/>
+    <middleName/>
+    <specialization>General</specialization>
+    <status>ACTIVE</status>
+    <password>doc-ORCV2</password>
+    <gender/>
+    <address/>
+    <phone/>
+    <dob/>
+  </doctor>
+  <doctor id="r-0004">
+    <firstName>Carlos</firstName>
+    <lastName>Sainz</lastName>
+    <middleName>V</middleName>
+    <specialization>Doctor</specialization>
+    <status>INACTIVE</status>
+    <password>cs55ln04</password>
+    <gender>Male</gender>
+    <address>Bakakeng Norte</address>
+    <phone>09990551604</phone>
+    <dob>2001-09-12</dob>
+  </doctor>
 </records>

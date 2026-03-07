@@ -1,15 +1,47 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <records>
-    <resident id="r-00001">
-        <firstname>Em</firstname>
-        <lastname>Kenzhi C Elayda</lastname>
-        <password>res-0D6EB</password>
-        <status>ACTIVE</status>
-    </resident>
-    <resident id="r-00002">
-        <firstname>Fernando</firstname>
-        <lastname>D Alonso</lastname>
-        <password>res-L8HAI</password>
-        <status>ACTIVE</status>
-    </resident>
+  <resident id="r-00001">
+    <firstName/>
+    <lastName/>
+    <middleName/>
+    <password>res-0D6EB</password>
+    <status>ACTIVE</status>
+    <gender/>
+    <address/>
+    <phone/>
+    <dob/>
+  </resident>
+  <resident id="r-00002">
+    <firstName/>
+    <lastName/>
+    <middleName/>
+    <password>res-L8HAI</password>
+    <status>ACTIVE</status>
+    <gender/>
+    <address/>
+    <phone/>
+    <dob/>
+  </resident>
+  <resident id="r-0003">
+    <firstName>George</firstName>
+    <lastName>Russell</lastName>
+    <middleName>W</middleName>
+    <password>gr63aa23</password>
+    <status>ACTIVE</status>
+    <gender>Male</gender>
+    <address>Baguio City</address>
+    <phone>09980632304</phone>
+    <dob>2005-09-01</dob>
+  </resident>
+  <resident id="r-0004">
+    <firstName>Alex</firstName>
+    <lastName>Albon</lastName>
+    <middleName>T</middleName>
+    <password>aa23gr63</password>
+    <status>INACTIVE</status>
+    <gender>Male</gender>
+    <address>Baguio City</address>
+    <phone>09980230423</phone>
+    <dob>2003-02-01</dob>
+  </resident>
 </records>

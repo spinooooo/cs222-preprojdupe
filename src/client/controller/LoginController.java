@@ -8,6 +8,7 @@ import client.view.MainFrameClient;
 import client.view.Admin.MainFrameAdmin;
 import client.view.MainFrameDoctor;
 import client.view.RegisterResident;
+import client.view.RegisterDoctor;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 
@@ -45,8 +46,8 @@ public class LoginController {
         });
 
         view.getRegisterDoctorButton().addActionListener(e -> {
-            RegisterResident registerView = new RegisterResident();
-            new RegisterResidentController(registerView, this.connection, view);
+            RegisterDoctor registerView = new RegisterDoctor();
+            new RegisterDoctorController(registerView, this.connection, view);
 
             registerView.pack();
             registerView.setLocationRelativeTo(view);

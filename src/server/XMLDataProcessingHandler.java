@@ -211,7 +211,7 @@ public class XMLDataProcessingHandler {
             addNode(doc, user, "gender", r.getGender());
             addNode(doc, user, "address", r.getAddress());
             addNode(doc, user, "phone", r.getPhone());
-            addNode(doc, user, "dob", r.getDob().toString());
+            addNode(doc, user, "dob", r.getDob() != null ? r.getDob().toString() : "");
             root.appendChild(user);
         }
         saveDoc(doc, resXML);
@@ -240,7 +240,7 @@ public class XMLDataProcessingHandler {
             addNode(doc, docEl, "gender", d.getGender());
             addNode(doc, docEl, "address", d.getAddress());
             addNode(doc, docEl, "phone", d.getPhone());
-            addNode(doc, docEl, "dob", d.getDob().toString());
+            addNode(doc, docEl, "dob", d.getDob() != null ? d.getDob().toString() : "");
             root.appendChild(docEl);
         }
         saveDoc(doc, docXML);
