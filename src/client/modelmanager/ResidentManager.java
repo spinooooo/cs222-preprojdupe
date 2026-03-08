@@ -1,6 +1,6 @@
 package client.modelmanager;
 
-import model.Resident;
+import client.model.Resident;
 
 import java.util.ArrayList;
 import java.util.List;

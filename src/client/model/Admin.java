@@ -1,4 +1,4 @@
-package model;
+package client.model;
 
 public class Admin {
     private String adminID;

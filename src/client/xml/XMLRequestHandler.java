@@ -1,6 +1,6 @@
 package client.xml;
 
-import model.Appointment;
+import client.model.Appointment;
 import org.w3c.dom.Document;
 import org.w3c.dom.Element;
 import javax.xml.parsers.DocumentBuilder;

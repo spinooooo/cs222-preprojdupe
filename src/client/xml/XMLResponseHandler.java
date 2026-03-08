@@ -1,7 +1,7 @@
 package client.xml;
 
-import model.Appointment;
-import model.Doctor;
+import client.model.Appointment;
+import client.model.Doctor;
 import org.w3c.dom.*;
 import org.xml.sax.InputSource;
 import server.DateParser;

@@ -2,7 +2,7 @@ package client.controller;
 
 import client.connection.ClientConnection;
 import client.modelmanager.AppointmentManager;
-import model.Appointment;
+import client.model.Appointment;
 import client.xml.XMLRequestHandler;
 import client.xml.XMLResponseHandler;
 import client.view.MainFrameClient;

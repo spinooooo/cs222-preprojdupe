@@ -1,9 +1,9 @@
 package server;
 
-import model.Admin;
-import model.Appointment;
-import model.Doctor;
-import model.Resident;
+import client.model.Admin;
+import client.model.Appointment;
+import client.model.Doctor;
+import client.model.Resident;
 import org.w3c.dom.NodeList;
 import server.service.*;
 import org.w3c.dom.Document;

@@ -7,16 +7,13 @@
     import client.view.AvailabilityCellMarker;
     import client.view.MainFrameDoctor;
     import client.view.LoginForm;
-    import model.Appointment;
-    import model.Doctor;
+    import client.model.Appointment;
+    import client.model.Doctor;
     import org.w3c.dom.Element;
     import org.w3c.dom.NodeList;
     import javax.swing.*;
     import javax.swing.table.DefaultTableModel;
-    import java.awt.*;
-    import java.awt.event.ActionListener;
     import java.time.LocalDate;
-    import java.time.Year;
     import java.time.YearMonth;
     import java.util.*;
     import java.util.List;

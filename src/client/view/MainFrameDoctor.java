@@ -240,7 +240,7 @@ public class MainFrameDoctor extends JFrame {
             }
         };
 
-        // Attach the model to the JTable component
+        // Attach the client.model to the JTable component
         doctorAppointments.setModel(doctorAppointmentsModel);
 
         // Optional: Adjust column widths to give more space to the "Purpose"

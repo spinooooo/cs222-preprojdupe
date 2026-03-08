@@ -1,7 +1,6 @@
 package server.service;
 
-import model.Doctor;
-import model.Resident;
+import client.model.Doctor;
 import server.DateParser;
 import server.IdGenerator;
 import server.repo.DoctorRepo;

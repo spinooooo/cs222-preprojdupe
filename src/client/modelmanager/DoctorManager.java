@@ -1,8 +1,7 @@
 package client.modelmanager;
 
-import model.Doctor;
+import client.model.Doctor;
 
-import java.io.File;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;

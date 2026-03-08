@@ -1,6 +1,6 @@
 package server.repo;
 
-import model.Appointment;
+import client.model.Appointment;
 import server.XMLDataProcessingHandler;
 import java.util.List;
 import java.util.Optional;

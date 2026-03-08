@@ -1,6 +1,6 @@
 package server.service;
 
-import model.Admin;
+import client.model.Admin;
 import server.IdGenerator;
 import server.repo.AdminRepo;
 import java.util.List;

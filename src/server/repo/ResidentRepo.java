@@ -1,6 +1,6 @@
 package server.repo;
 
-import model.Resident;
+import client.model.Resident;
 import server.XMLDataProcessingHandler;
 import java.util.List;
 import java.util.Optional;

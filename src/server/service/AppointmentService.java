@@ -1,6 +1,6 @@
 package server.service;
 
-import model.Appointment;
+import client.model.Appointment;
 import server.*;
 import server.repo.AppointmentRepo;
 

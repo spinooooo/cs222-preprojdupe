@@ -4,12 +4,11 @@ import client.connection.ClientConnection;
 import client.modelmanager.*;
 import client.xml.XMLRequestHandler;
 import client.xml.XMLResponseHandler;
-import model.Appointment;
+import client.model.Appointment;
 import client.view.MainFrameClient;
 
 import javax.swing.table.DefaultTableModel;
 import java.time.LocalDate;
-import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 

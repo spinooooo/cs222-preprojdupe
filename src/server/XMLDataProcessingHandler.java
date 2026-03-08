@@ -1,6 +1,6 @@
 package server;
 
-import model.*;
+import client.model.*;
 import org.w3c.dom.*;
 import javax.xml.parsers.*;
 import javax.xml.transform.*;

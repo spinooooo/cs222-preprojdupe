@@ -155,7 +155,7 @@
                                   <editable value="false"/>
                                   <font name="Franklin Gothic Book" size="16"/>
                                   <foreground color="-13947600"/>
-                                  <model/>
+                                  <client.model/>
                                 </properties>
                               </component>
                             </children>
@@ -333,7 +333,7 @@
                                   <background color="-1"/>
                                   <font name="Franklin Gothic Book" size="16"/>
                                   <foreground color="-13947600"/>
-                                  <model/>
+                                  <client.model/>
                                 </properties>
                               </component>
                             </children>
@@ -492,7 +492,7 @@
                           <background color="-1"/>
                           <editable value="true"/>
                           <font name="Franklin Gothic Book" size="16"/>
-                          <model/>
+                          <client.model/>
                         </properties>
                       </component>
                     </children>

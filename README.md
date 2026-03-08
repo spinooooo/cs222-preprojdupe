@@ -4,13 +4,13 @@
 
 ### Server Computer
 ```bash
-javac -d . src/model/*.java src/server/*.java
+javac -d . src/client.model/*.java src/server/*.java
 java -cp . server.ServerMain
 ```
 
 ### Client Computer
 ```bash
-javac -d . src/model/*.java src/client/*.java src/client/*/*.java
+javac -d . src/client.model/*.java src/client/*.java src/client/*/*.java
 java -cp . client.ClientMain
 ```
 

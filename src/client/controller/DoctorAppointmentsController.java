@@ -5,7 +5,7 @@ import client.modelmanager.AppointmentManager;
 import client.view.MainFrameDoctor;
 import client.xml.XMLRequestHandler;
 import client.xml.XMLResponseHandler;
-import model.Appointment;
+import client.model.Appointment;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;

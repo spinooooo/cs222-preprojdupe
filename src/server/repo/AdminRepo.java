@@ -1,6 +1,6 @@
 package server.repo;
 
-import model.Admin;
+import client.model.Admin;
 import server.XMLDataProcessingHandler;
 import java.util.List;
 import java.util.Optional;
