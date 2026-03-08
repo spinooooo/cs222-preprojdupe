@@ -130,4 +130,8 @@ public class MainFrameAdmin extends JFrame{
     public JButton getCreateNewAdminAccountButton() {
         return createNewAdminAccountButton;
     }
+
+    public JTabbedPane getPannedUsers() {
+        return PannedUsers;
+    }
 }

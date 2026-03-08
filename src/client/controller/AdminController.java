@@ -51,9 +51,10 @@ public class AdminController {
             }
         });
 
-        view.getEditDoctor().addActionListener(e -> openEditDoctorsWindow());
+        // Make the edit/delete buttons context-aware based on active tab
+        view.getEditDoctor().addActionListener(e -> handleEditButtonClick());
+        view.getDeleteDr().addActionListener(e -> handleDeleteButtonClick());
         view.getEditRes().addActionListener(e -> openEditResidentsWindow());
-        view.getDeleteDr().addActionListener(e -> deleteDoctorAction());
         view.getDeleteRes().addActionListener(e -> deleteResidentAction());
         view.getLogoutbtn().addActionListener(e -> logout());
         view.getApproveBtn().addActionListener(e -> approveSelectedPending());
@@ -151,6 +152,36 @@ public class AdminController {
         );
     }
 
+    private void handleEditButtonClick() {
+        // Check which inner tab is active in PannedUsers (0=Doctors, 1=Residents)
+        int activeTab = view.getPannedUsers().getSelectedIndex();
+
+        if (activeTab == 0) {
+            // Doctors tab is active
+            openEditDoctorsWindow();
+        } else if (activeTab == 1) {
+            // Residents tab is active
+            openEditResidentsWindow();
+        } else {
+            // Default to doctors if unclear
+            openEditDoctorsWindow();
+        }
+    }
+
+    private void handleDeleteButtonClick() {
+        // Check which inner tab is active in PannedUsers (0=Doctors, 1=Residents)
+        int activeTab = view.getPannedUsers().getSelectedIndex();
+
+        if (activeTab == 0) {
+            // Doctors tab is active
+            deleteDoctorAction();
+        } else if (activeTab == 1) {
+            // Residents tab is active
+            deleteResidentAction();
+        } else {
+            JOptionPane.showMessageDialog(view, "Please select a tab and record to delete.", "No Selection", JOptionPane.WARNING_MESSAGE);
+        }
+    }
 
     public boolean deleteDoctor(String doctorId) {
         try {
