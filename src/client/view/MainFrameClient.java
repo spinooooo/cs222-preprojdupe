@@ -20,8 +20,6 @@ public class MainFrameClient extends JFrame {
 
     // book appointments components
     private JComboBox<String> purposeDropdown;
-    private JComboBox<String> dayDropdown;
-    private JComboBox<String> timeslotDropdown;
     private JTable schedulesTable;
     private JButton submitBookingButton;
     private JButton logoutButton;
@@ -30,6 +28,9 @@ public class MainFrameClient extends JFrame {
     private JTextPane infoRes;
     private JButton editName;
     private JButton refreshSchedulesButton;
+    private JButton refreshAppointmentButton;
+    private JComboBox<String> dayDropdown;
+    private JComboBox<String> timeslotDropdown;
 
     public MainFrameClient(String residentID) {
         super();
@@ -60,35 +61,23 @@ public class MainFrameClient extends JFrame {
 
     private void initDropdowns() {
         columnFilterAppointmentsDropdown.setModel(new DefaultComboBoxModel<>(new String[]{
-                "ID",
-                "Date",
-                "Time",
-                "Doctor",
-                "Service type"
+                "ID", "Date", "Time", "Doctor", "Service type"
         }));
         purposeDropdown.setModel(new DefaultComboBoxModel<>(new String[]{
-                "General Checkup",
-                "Vaccination",
-                "Medical Certificate",
-                "Prenatal Checkup",
-                "Consultation"
+                "General Checkup", "Vaccination", "Medical Certificate", "Prenatal Checkup", "Consultation"
         }));
+
+        // Populate the Day Sorter
         dayDropdown.setModel(new DefaultComboBoxModel<>(new String[]{
-                "Monday",
-                "Tuesday",
-                "Wednesday",
-                "Thursday",
-                "Friday",
-                "Saturday"
+                "All Days", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"
         }));
+
+        // Populate the Time Sorter
         timeslotDropdown.setModel(new DefaultComboBoxModel<>(new String[]{
-                "9:00-10:00",
-                "10:00-11:00",
-                "11:00-12:00",
-                "13:00-14:00",
-                "14:00-15:00",
-                "15:00-16:00",
-                "16:00-17:00"
+                "All Times", "08:00 - 08:30", "08:30 - 09:00", "09:00 - 09:30",
+                "09:30 - 10:00", "10:00 - 10:30", "10:30 - 11:00", "11:00 - 11:30",
+                "13:00 - 13:30", "13:30 - 14:00", "14:00 - 14:30", "14:30 - 15:00",
+                "15:00 - 15:30", "15:30 - 16:00", "16:00 - 16:30", "16:30 - 17:00"
         }));
     }
 
@@ -110,7 +99,7 @@ public class MainFrameClient extends JFrame {
         // This array defines your headers.
         // We added "Seats" back so people can see the available spots.
         // Match the controller: exactly 3 headers
-        String[] columnsSchedulesTable = {"ID", "Date", "Timeslot", "Doctor"};
+        String[] columnsSchedulesTable = {"ID", "Date", "Timeslot", "Doctor", "Purpose"}; // Added Purpose
 
         schedulesTableModel = new DefaultTableModel(columnsSchedulesTable, 0) {
             @Override
@@ -159,25 +148,37 @@ public class MainFrameClient extends JFrame {
     }
 
     public boolean showConfirmPrompt(String message) {
-        int choice = JOptionPane.showConfirmDialog(mainPanel, message);
-        if (choice == JOptionPane.OK_OPTION) {
-            return true;
-        } else {
-            return false;
-        }
+        int choice = JOptionPane.showConfirmDialog(this, message, "Confirm", JOptionPane.YES_NO_OPTION);
+        return choice == JOptionPane.YES_OPTION;
     }
 
     public void resetBookingFields() {
-        // This sets all your dropdowns back to the first item (usually blank or "Select...")
         purposeDropdown.setSelectedIndex(0);
+        // Add these back so the UI stays in sync with the 'All Days' logic
         dayDropdown.setSelectedIndex(0);
         timeslotDropdown.setSelectedIndex(0);
 
-        // If you have a table, you might want to clear that too
         if (schedulesTableModel != null) {
             schedulesTableModel.setRowCount(0);
         }
     }
+
+    public JButton getRefreshAppointmentsButton() {
+        return refreshAppointmentButton;
+    }
+
+    public JComboBox<String> getDayDropdown() {
+        return dayDropdown;
+    }
+
+    public JComboBox<String> getPurposeDropdown() {
+        return purposeDropdown;
+    }
+
+    public JComboBox<String> getTimeslotDropdown() {
+        return timeslotDropdown;
+    }
+
 
     public String getResidentID() {
         return residentID;
@@ -220,22 +221,6 @@ public class MainFrameClient extends JFrame {
 
     public String getPurposeDropdownText() {
         return purposeDropdown.getSelectedItem().toString();
-    }
-
-    public String getDayDropdownText() {
-        return dayDropdown.getSelectedItem().toString();
-    }
-
-    public String getTimeslotDropdownText() {
-        return timeslotDropdown.getSelectedItem().toString();
-    }
-
-    public JComboBox<String> getDayDropdown() {
-        return dayDropdown;
-    }
-
-    public JComboBox<String> getTimeslotDropdown() {
-        return timeslotDropdown;
     }
 
     public JComboBox<String> getColumnFilterAppointmentsDropdown() {

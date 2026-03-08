@@ -173,12 +173,16 @@ public class ClientHandler implements Runnable{
                     String end_time_create = (String) request.getData().get("endTime");
 
                     // 2. Call the service (this will now show "1 usage")
+                    // Inside your switch case in the Server handler
+                    String serviceType_create = (String) request.getData().get("serviceType"); // Add this
+
                     boolean createSchedSuccess = appointmentService.createAppointmentSchedule(
                             date_create,
                             doc_name_create,
                             docId_create,
                             start_time_create,
-                            end_time_create
+                            end_time_create,
+                            serviceType_create // Pass it here
                     );
 
                     // 3. Log and return a single Response

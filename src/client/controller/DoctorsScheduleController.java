@@ -256,7 +256,7 @@
         }
 
         private void saveSchedule() {
-            // 1. Get all selected times first
+            // 1. Get all selected times and the SELECTED SERVICE TYPE
             List<String> selectedTimes = new ArrayList<>();
             for (JCheckBox box : view.getCreateSchedTimeCheckBoxes()) {
                 if (box.isSelected()) {
@@ -264,18 +264,18 @@
                 }
             }
 
+            // Get the purpose/service type from your new dropdown
+            String selectedService = (String) view.getServiceTypeDropdown().getSelectedItem();
+
             if (createDays.isEmpty() || selectedTimes.isEmpty()) {
                 JOptionPane.showMessageDialog(view, "Select days and time slots!");
                 return;
             }
 
             try {
-                // 2. Connect ONCE before the loops start
                 if (!connection.connect()) return;
 
-                YearMonth selectedMonth =
-                        (YearMonth) view.getCreateSchedDateComboBox().getSelectedItem();
-
+                YearMonth selectedMonth = (YearMonth) view.getCreateSchedDateComboBox().getSelectedItem();
                 if (selectedMonth == null) {
                     JOptionPane.showMessageDialog(view, "Please select a month.");
                     return;
@@ -292,10 +292,7 @@
                 }
 
                 if (validCreateDays.isEmpty()) {
-                    JOptionPane.showMessageDialog(view,
-                            "All selected dates are before today. Please choose today or a future date.",
-                            "Invalid Dates",
-                            JOptionPane.WARNING_MESSAGE);
+                    JOptionPane.showMessageDialog(view, "All selected dates are before today.", "Invalid Dates", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
 
@@ -304,34 +301,40 @@
                         .replace("Welcome ", "")
                         .trim();
 
-                // 3. NESTED LOOPS: For every Day, send every Time
+                // 3. NESTED LOOPS: Pass the 6th parameter (selectedService) here
                 for (String day : validCreateDays) {
                     String date = String.format("%04d-%02d-%02d", year, monthIndex, Integer.parseInt(day));
 
                     for (String timeRange : selectedTimes) {
                         String[] parts = timeRange.split(" - ");
 
+
+                        String selectedPurpose = view.getServiceTypeDropdown().getSelectedItem().toString(); //
+
                         String xmlRequest = xmlRequestHandler.buildCreateAppointmentScheduleRequest(
-                                drID, dName, date, parts[0].trim(), parts[1].trim());
+                                drID,
+                                dName,
+                                date,
+                                parts[0].trim(),
+                                parts[1].trim(),
+                                selectedPurpose // This is the 6th missing parameter!
+                        );
 
                         connection.send(xmlRequest);
-                        String response = connection.receive(); // Wait for server to finish one before sending next
+                        connection.receive();
 
-                        // log to console so you can see it working multiple times
-                        System.out.println("Saved slot: " + date + " " + timeRange);
+                        System.out.println("Saved slot: " + date + " " + timeRange + " (" + selectedService + ")");
                     }
                 }
 
                 JOptionPane.showMessageDialog(view, "All schedules saved successfully!");
                 fetchAppointments();
 
-                YearMonth selectedEditMonth =
-                        (YearMonth) view.getEditScheduleAppointmentComboBox().getSelectedItem();
+                YearMonth selectedEditMonth = (YearMonth) view.getEditScheduleAppointmentComboBox().getSelectedItem();
                 if (selectedEditMonth != null) {
                     loadScheduleForEdit(selectedEditMonth);
                 }
 
-                // 4. Reset UI after everything is done
                 createDays.clear();
                 uncheckTimeSlots();
                 view.getCreateSchedCalendar().repaint();
@@ -339,7 +342,6 @@
             } catch (Exception e) {
                 e.printStackTrace();
             } finally {
-                // 5. Disconnect ONLY when all loops are finished
                 connection.disconnect();
             }
         }
@@ -494,12 +496,12 @@
         private void updateSchedule() {
             // 1. Validation
             if (editDays.isEmpty()) {
-                JOptionPane.showMessageDialog(view,
-                        "Please select at least one available day",
-                        "Warning",
-                        JOptionPane.WARNING_MESSAGE);
+                JOptionPane.showMessageDialog(view, "Please select at least one available day", "Warning", JOptionPane.WARNING_MESSAGE);
                 return;
             }
+
+            // GET THE SERVICE TYPE FROM THE UI
+            String selectedService = (String) view.getServiceTypeDropdown().getSelectedItem();
 
             try {
                 if (!connection.connect()) {
@@ -508,20 +510,18 @@
                 }
 
                 YearMonth ym = (YearMonth) view.getEditScheduleAppointmentComboBox().getSelectedItem();
-
                 if (ym == null) return;
 
                 int year = ym.getYear();
                 int monthIndex = ym.getMonthValue();
 
-                String doctorName = view.getWelcomeMsg()
-                        .getText()
+                String doctorName = view.getWelcomeMsg().getText()
                         .replace("Welcome Dr. ", "")
+                        .replace("Welcome ", "")
                         .trim();
 
-                //Removes past dates
+                // Filter valid days
                 List<String> validDays = new ArrayList<>();
-
                 for (String day : editDays) {
                     if (!isPastDate(ym, day)) {
                         validDays.add(day);
@@ -529,98 +529,69 @@
                 }
 
                 if (validDays.isEmpty()) {
-                    JOptionPane.showMessageDialog(view,
-                            "You cannot edit schedules for dates before today.",
-                            "Invalid Dates",
-                            JOptionPane.WARNING_MESSAGE);
-                    return;
-                }
-                if (validDays.isEmpty()) {
-                    JOptionPane.showMessageDialog(view,
-                            "You cannot edit schedules for dates before today.",
-                            "Invalid Dates",
-                            JOptionPane.WARNING_MESSAGE);
+                    JOptionPane.showMessageDialog(view, "You cannot edit schedules for dates before today.", "Invalid Dates", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
 
                 Set<String> selectedSlots = new HashSet<>();
-
                 for (JCheckBox box : view.getEditSchedTimeCheckBoxes()) {
                     if (box.isSelected()) {
-                        selectedSlots.add(box.getText().replace(" ", "")); // HH:mm-HH:mm
+                        selectedSlots.add(box.getText().replace(" ", "")); // Format: HH:mm-HH:mm
                     }
                 }
 
                 if (selectedSlots.isEmpty()) {
-                    JOptionPane.showMessageDialog(view,
-                            "Please select at least one time slot.",
-                            "Warning",
-                            JOptionPane.WARNING_MESSAGE);
+                    JOptionPane.showMessageDialog(view, "Please select at least one time slot.", "Warning", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
 
                 boolean allOk = true;
 
                 for (String dayStr : validDays) {
-
                     int day = Integer.parseInt(dayStr);
                     String dateStr = String.format("%04d-%02d-%02d", year, monthIndex, day);
 
-                    // Existing slots from XML
                     Set<String> existingSlots = new HashSet<>();
                     Map<String,String> slotToAppointmentId = new HashMap<>();
 
                     for (String key : editAppointmentsMap.keySet()) {
-
                         if (key.startsWith(dateStr + "|")) {
-
                             String slot = key.split("\\|")[1];
-
                             existingSlots.add(slot);
                             slotToAppointmentId.put(slot, editAppointmentsMap.get(key));
                         }
                     }
 
-                    // creates new slots
+                    // --- FIXED: Creates new slots with the 6th parameter ---
                     for (String slot : selectedSlots) {
-
                         if (!existingSlots.contains(slot)) {
-
                             String[] times = slot.split("-");
 
-                            String request =
-                                    xmlRequestHandler.buildCreateAppointmentScheduleRequest(
-                                            drID,
-                                            doctorName,
-                                            dateStr,
-                                            times[0],
-                                            times[1]
-                                    );
+                            // PASSING selectedService AS THE 6th ARGUMENT
+                            String request = xmlRequestHandler.buildCreateAppointmentScheduleRequest(
+                                    drID,
+                                    doctorName,
+                                    dateStr,
+                                    times[0],
+                                    times[1],
+                                    selectedService
+                            );
 
                             connection.send(request);
-
                             if (!xmlResponseHandler.isSuccess(connection.receive())) {
                                 allOk = false;
                             }
                         }
                     }
 
-                    // deletes removed slots
+                    // Deletes removed slots (Logic remains the same)
                     for (String slot : existingSlots) {
-
                         if (!selectedSlots.contains(slot)) {
-
                             String appointmentId = slotToAppointmentId.get(slot);
-
                             if (appointmentId == null) continue;
 
-                            String request =
-                                    xmlRequestHandler.buildDeleteAppointmentScheduleRequest(
-                                            appointmentId
-                                    );
-
+                            String request = xmlRequestHandler.buildDeleteAppointmentScheduleRequest(appointmentId);
                             connection.send(request);
-
                             if (!xmlResponseHandler.isSuccess(connection.receive())) {
                                 allOk = false;
                             }
@@ -628,22 +599,11 @@
                     }
                 }
 
-                // 5. Result message
                 if (allOk) {
-
-                    JOptionPane.showMessageDialog(view,
-                            "Schedule updated successfully!",
-                            "Success",
-                            JOptionPane.INFORMATION_MESSAGE);
-
-                    fetchAppointments(); // refresh UI
-
+                    JOptionPane.showMessageDialog(view, "Schedule updated successfully!", "Success", JOptionPane.INFORMATION_MESSAGE);
+                    fetchAppointments();
                 } else {
-
-                    JOptionPane.showMessageDialog(view,
-                            "Some schedule changes could not be saved.",
-                            "Warning",
-                            JOptionPane.WARNING_MESSAGE);
+                    JOptionPane.showMessageDialog(view, "Some schedule changes could not be saved.", "Warning", JOptionPane.WARNING_MESSAGE);
                 }
 
             } catch (Exception e) {

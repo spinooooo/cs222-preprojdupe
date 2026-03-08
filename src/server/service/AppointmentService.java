@@ -46,41 +46,25 @@ public class AppointmentService {
     }
 
     // UPDATE
+    // Inside AppointmentService.java
     public boolean cancelAppointment(String appointmentId) {
         synchronized (bookingLock) {
-            // 1. Check if the appointment exists in your local repository/DB
             var apptOpt = repository.getAppointmentById(appointmentId);
-            if (apptOpt.isEmpty()) return false;
+            if (apptOpt.isPresent()) {
+                Appointment appt = apptOpt.get();
+                appt.setIsTaken(false);           // MUST be false
+                appt.setResidentID("");           // MUST be empty
 
-            Appointment appt = apptOpt.get();
-
-            appt.setIsTaken(false);
-            appt.setServiceType("Available");
-            appt.setResidentID("");
-
-            // 2. Update local state
-            repository.update(appt);
-
-            // 3. FIX: Update the XML (appointments.xml)
-            // We call the method that resets 'isTaken' to false and clears 'residentId'
-            XMLDataProcessingHandler xmlHandler = new XMLDataProcessingHandler();
-            boolean xmlUpdated = xmlHandler.cancelAndRestoreSlot(appointmentId);
-
-            if (xmlUpdated) {
-                logger.log(appt.getResidentID(), "CANCEL_APPOINTMENT_SUCCESS", appointmentId);
+                repository.update(appt);          // MUST save back to XML
                 return true;
-            } else {
-                // Log a warning if the XML didn't update, but the repo did
-                System.err.println("Warning: Appt cancelled in repo but XML update failed for ID: " + appointmentId);
-                return false;
             }
+            return false;
         }
     }
 
-    public boolean createAppointmentSchedule(String date, String doctorName, String docID, String startTime, String endTime) {
+    public boolean createAppointmentSchedule(String date, String doctorName, String docID, String startTime, String endTime, String serviceType) {
         synchronized (bookingLock) {
             try {
-                // Creates object using the 6-parameter constructor in your Model
                 Appointment appt = new Appointment(
                         "APPT-" + System.currentTimeMillis(),
                         LocalDate.parse(date),
@@ -89,14 +73,11 @@ public class AppointmentService {
                         LocalTime.parse(startTime),
                         LocalTime.parse(endTime)
                 );
+                appt.setServiceType(serviceType); // SET THE DOCTOR'S CHOSEN PURPOSE
 
-                repository.save(appt); // Repo handles the XML saving
-                logger.log(docID, "CREATE_SCHEDULE_SUCCESS", appt.getAppointmentID());
+                repository.save(appt);
                 return true;
-            } catch (Exception e) {
-                e.printStackTrace();
-                return false;
-            }
+            } catch (Exception e) { return false; }
         }
     }
 

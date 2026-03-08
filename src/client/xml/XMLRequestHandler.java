@@ -168,51 +168,20 @@ public class XMLRequestHandler {
         }
     }
 
-
-    /*
-    <request type="CANCEL_APPOINTMENT">
-        <appointmentId>A-1234</appointmentId>
-    </request>
-     */
-    public String buildCancelAppointmentRequest(String appointmentID) {
-        try {
-            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
-            Document doc = dBuilder.newDocument();
-
-            Element root = doc.createElement("request");
-            root.setAttribute("type", "CANCEL_APPOINTMENT");
-            doc.appendChild(root);
-
-            addNode(doc, root, "appointmentId", appointmentID);
-
-            TransformerFactory transformerFactory = TransformerFactory.newInstance();
-            Transformer transformer = transformerFactory.newTransformer();
-
-            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
-            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
-            transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
-
-
-            StringWriter writer = new StringWriter();
-            transformer.transform(new DOMSource(doc), new StreamResult(writer));
-
-            return writer.toString().replaceAll("[\\r\\n]+", "");
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
+    public String buildCancelAppointmentRequest(String appointmentId) {
+        return "<request type='CANCEL_APPOINTMENT'>" +
+                "<appointmentId>" + appointmentId + "</appointmentId>" +
+                "</request>";
     }
 
 
-    public String buildCreateAppointmentScheduleRequest(String doctorId, String doctorName, String date, String startTime, String endTime) {
+    public String buildCreateAppointmentScheduleRequest(String doctorId, String doctorName, String date, String startTime, String endTime, String serviceType) {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
             Document doc = builder.newDocument();
 
             Element root = doc.createElement("request");
-            // THIS IS THE KEY: It matches the 'case' in your Server's ClientHandler
             root.setAttribute("type", "CREATE_APPOINTMENT_SLOT");
             doc.appendChild(root);
 
@@ -221,6 +190,7 @@ public class XMLRequestHandler {
             addNode(doc, root, "doctorName", doctorName);
             addNode(doc, root, "startTime", startTime);
             addNode(doc, root, "endTime", endTime);
+            addNode(doc, root, "serviceType", serviceType);
 
             Transformer transformer = TransformerFactory.newInstance().newTransformer();
             transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");

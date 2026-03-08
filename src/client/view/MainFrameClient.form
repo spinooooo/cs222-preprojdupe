@@ -129,13 +129,13 @@
                         </constraints>
                         <properties/>
                       </component>
-                      <component id="870" class="javax.swing.JComboBox" binding="dayDropdown">
+                      <component id="c1d7f" class="javax.swing.JComboBox" binding="dayDropdown">
                         <constraints>
                           <grid row="1" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="2" anchor="8" fill="1" indent="0" use-parent-layout="false"/>
                         </constraints>
                         <properties/>
                       </component>
-                      <component id="2f2c2" class="javax.swing.JComboBox" binding="timeslotDropdown">
+                      <component id="92cc0" class="javax.swing.JComboBox" binding="timeslotDropdown">
                         <constraints>
                           <grid row="2" column="0" row-span="1" col-span="1" vsize-policy="0" hsize-policy="2" anchor="8" fill="1" indent="0" use-parent-layout="false"/>
                         </constraints>
@@ -302,6 +302,12 @@
                         <constraints/>
                         <properties>
                           <text value="Cancel an Appoinment"/>
+                        </properties>
+                      </component>
+                      <component id="653e4" class="javax.swing.JButton" binding="refreshAppointmentButton">
+                        <constraints/>
+                        <properties>
+                          <text value="Refresh List"/>
                         </properties>
                       </component>
                     </children>
