@@ -60,4 +60,28 @@
     <phone>09951702635</phone>
     <dob>2000-01-01</dob>
   </doctor>
+  <doctor id="d-0006">
+    <firstName>John</firstName>
+    <lastName>J Regis</lastName>
+    <middleName>Kacey</middleName>
+    <specialization>Doctor</specialization>
+    <status>ACTIVE</status>
+    <password>kcpass123</password>
+    <gender>Male</gender>
+    <address>Bataan</address>
+    <phone>09676767676</phone>
+    <dob>2005-10-09</dob>
+  </doctor>
+  <doctor id="d-0005">
+    <firstName>Maria</firstName>
+    <lastName>Dela Rosa</lastName>
+    <middleName>S</middleName>
+    <specialization>Dentist</specialization>
+    <status>INACTIVE</status>
+    <password>kcpass123</password>
+    <gender>Female</gender>
+    <address>Balanga City</address>
+    <phone>09270927092</phone>
+    <dob>2006-09-17</dob>
+  </doctor>
 </records>

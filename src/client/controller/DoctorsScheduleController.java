@@ -16,6 +16,7 @@
     import java.awt.*;
     import java.awt.event.ActionListener;
     import java.time.LocalDate;
+    import java.time.Year;
     import java.time.YearMonth;
     import java.util.*;
     import java.util.List;
@@ -178,6 +179,14 @@
                         }
 
                         toggleEdit(table, dayStr);
+
+                        YearMonth selectedYm = (YearMonth) view.getEditScheduleAppointmentComboBox().getSelectedItem();
+                        LocalDate selectedDate = selectedYm.atDay(Integer.parseInt(dayStr));
+                        String selectedDateString = selectedDate.toString();
+
+                        view.getSelectedDayLabel().setText("Selected Date to Edit: " + selectedDateString);
+
+                        loadTimeslotsForEdit(selectedDate);
                     }
                 }
             });
@@ -230,8 +239,10 @@
             view.getEditSaveBtn().addActionListener(e -> updateSchedule());
     
             view.getEditCancelBtn().addActionListener(e -> {
-                editDays.clear();
-                view.getEditSchedCalendar().repaint();
+                YearMonth ym = (YearMonth) view.getEditScheduleAppointmentComboBox().getSelectedItem();
+                if (ym != null) {
+                    loadScheduleForEdit(ym);
+                }
             });
 
             // calendar properties setup
@@ -375,8 +386,29 @@
                 }
             }
 
-            
+
             view.getEditSchedCalendar().repaint();
+        }
+
+        private void loadTimeslotsForEdit(LocalDate date) {
+            // uncheck muna lahat ng timeslots
+            for (JCheckBox box : view.getEditSchedTimeCheckBoxes()) {
+                box.setSelected(false);
+            }
+
+            List<Appointment> appointments = appointmentManager.getDoctorScheduledAppointments();
+
+            for (Appointment a : appointments) {
+                if (a.getDate().equals(date)) {
+                    String slot = a.getStartTime() + " - " + a.getEndTime();
+
+                    for (JCheckBox box : view.getEditSchedTimeCheckBoxes()) {
+                        if (box.getText().equals(slot)) {
+                            box.setSelected(true);
+                        }
+                    }
+                }
+            }
         }
 
         private void setHomeUI(String id, String name, String specialization, String status) {

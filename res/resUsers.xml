@@ -44,4 +44,15 @@
     <phone>09980230423</phone>
     <dob>2003-02-01</dob>
   </resident>
+  <resident id="r-0005">
+    <firstName>Althea</firstName>
+    <lastName>Dela Rosa</lastName>
+    <middleName>S</middleName>
+    <password>kcpass123</password>
+    <status>ACTIVE</status>
+    <gender>Female</gender>
+    <address>Bataan</address>
+    <phone>09696969696</phone>
+    <dob>2006-09-17</dob>
+  </resident>
 </records>

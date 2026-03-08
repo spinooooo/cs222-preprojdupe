@@ -45,6 +45,7 @@ public class MainFrameDoctor extends JFrame {
     private JButton refreshAppointmentsButton;
     private JPanel timeslotEditPanel;
     private JComboBox serviceTypeDropdown;
+    private JLabel selectedDayLabel;
     private JTextPane details;
     private JLabel appointmentListLabel;
 
@@ -200,8 +201,18 @@ public class MainFrameDoctor extends JFrame {
         // 1. Calendar Headers (Existing)
         String[] columns = {"Sun","Mon","Tue","Wed","Thu","Fri","Sat"};
 
-        DefaultTableModel model1 = new DefaultTableModel(columns, 0);
-        DefaultTableModel model2 = new DefaultTableModel(columns, 0);
+        DefaultTableModel model1 = new DefaultTableModel(columns, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+        DefaultTableModel model2 = new DefaultTableModel(columns, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
 
         createSchedCalendar.setModel(model1);
         editSchedCalendar.setModel(model2);
@@ -358,6 +369,9 @@ public class MainFrameDoctor extends JFrame {
     }
 
 
+    public JLabel getSelectedDayLabel() {
+        return selectedDayLabel;
+    }
 }
 
 
