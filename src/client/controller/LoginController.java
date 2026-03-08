@@ -52,15 +52,6 @@ public class LoginController {
             view.setVisible(false);
         });
 
-        view.getRegisterAsAdminButton().addActionListener(e -> {
-            RegisterAdmin registerView = new RegisterAdmin();
-            new RegisterAdminController(this.connection, registerView, view);
-
-            registerView.pack();
-            registerView.setLocationRelativeTo(view);
-            registerView.setVisible(true);
-        });
-
 
     }
 

@@ -40,12 +40,6 @@
               <text value="Register as Doctor"/>
             </properties>
           </component>
-          <component id="afe17" class="javax.swing.JButton" binding="registerAsAdminButton" default-binding="true">
-            <constraints/>
-            <properties>
-              <text value="Register as Admin"/>
-            </properties>
-          </component>
         </children>
       </grid>
       <grid id="598f3" layout-manager="GridLayoutManager" row-count="2" column-count="2" same-size-horizontally="false" same-size-vertically="false" hgap="-1" vgap="-1">

@@ -94,12 +94,22 @@ public class XMLDataProcessingHandler {
                 String startStr = !getText(e, "startTime").isEmpty() ? getText(e, "startTime") : getText(e, "starttime");
                 String endStr = !getText(e, "endTime").isEmpty() ? getText(e, "endTime") : getText(e, "endtime");
 
+                String doctorId = getText(e, "doctorId");
+                String doctorName = getText(e, "doctorName");
+
+                if (doctorName.startsWith("d-")) {
+                    String temp = doctorId;
+                    doctorId = doctorName;
+                    doctorName = temp;
+                }
+
+
                 Appointment a = new Appointment(
                         e.getAttribute("id"),
                         LocalDate.parse(getText(e, "date")),
                         getText(e, "residentId"),
-                        getText(e, "doctorId"),
-                        getText(e, "doctorName"),
+                        doctorName,
+                        doctorId,
                         getText(e, "serviceType"),
                         TimeParser.parse(startStr),
                         TimeParser.parse(endStr),

@@ -152,13 +152,6 @@
                 <properties/>
                 <border type="none"/>
                 <children>
-                  <component id="79164" class="javax.swing.JTable" binding="schedulesTable">
-                    <constraints border-constraint="Center"/>
-                    <properties>
-                      <maximumSize width="2147483647" height="150"/>
-                      <minimumSize width="30" height="150"/>
-                    </properties>
-                  </component>
                   <grid id="1a5e5" layout-manager="FlowLayout" hgap="5" vgap="5" flow-align="2">
                     <constraints border-constraint="South"/>
                     <properties/>
@@ -178,6 +171,20 @@
                       </component>
                     </children>
                   </grid>
+                  <scrollpane id="e6797">
+                    <constraints border-constraint="Center"/>
+                    <properties/>
+                    <border type="none"/>
+                    <children>
+                      <component id="79164" class="javax.swing.JTable" binding="schedulesTable">
+                        <constraints/>
+                        <properties>
+                          <maximumSize width="2147483647" height="150"/>
+                          <minimumSize width="30" height="150"/>
+                        </properties>
+                      </component>
+                    </children>
+                  </scrollpane>
                 </children>
               </grid>
               <component id="163e0" class="javax.swing.JLabel">
@@ -286,13 +293,6 @@
                 <properties/>
                 <border type="none"/>
                 <children>
-                  <component id="48fd7" class="javax.swing.JTable" binding="appointmentsTable">
-                    <constraints border-constraint="Center"/>
-                    <properties>
-                      <maximumSize width="2147483647" height="150"/>
-                      <minimumSize width="30" height="150"/>
-                    </properties>
-                  </component>
                   <grid id="ba3c4" layout-manager="FlowLayout" hgap="5" vgap="5" flow-align="2">
                     <constraints border-constraint="South"/>
                     <properties/>
@@ -312,6 +312,20 @@
                       </component>
                     </children>
                   </grid>
+                  <scrollpane id="e605a">
+                    <constraints border-constraint="Center"/>
+                    <properties/>
+                    <border type="none"/>
+                    <children>
+                      <component id="48fd7" class="javax.swing.JTable" binding="appointmentsTable">
+                        <constraints/>
+                        <properties>
+                          <maximumSize width="2147483647" height="150"/>
+                          <minimumSize width="30" height="150"/>
+                        </properties>
+                      </component>
+                    </children>
+                  </scrollpane>
                 </children>
               </grid>
             </children>
