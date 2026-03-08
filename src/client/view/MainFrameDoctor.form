@@ -524,10 +524,6 @@
                             </properties>
                             <border type="none"/>
                             <children>
-                              <component id="230c1" class="javax.swing.JTable" binding="doctorAppointments">
-                                <constraints border-constraint="Center"/>
-                                <properties/>
-                              </component>
                               <grid id="c862d" layout-manager="FlowLayout" hgap="5" vgap="5" flow-align="2">
                                 <constraints border-constraint="South"/>
                                 <properties/>
@@ -541,6 +537,17 @@
                                   </component>
                                 </children>
                               </grid>
+                              <scrollpane id="82ecc">
+                                <constraints border-constraint="Center"/>
+                                <properties/>
+                                <border type="none"/>
+                                <children>
+                                  <component id="230c1" class="javax.swing.JTable" binding="doctorAppointments">
+                                    <constraints/>
+                                    <properties/>
+                                  </component>
+                                </children>
+                              </scrollpane>
                             </children>
                           </grid>
                         </children>

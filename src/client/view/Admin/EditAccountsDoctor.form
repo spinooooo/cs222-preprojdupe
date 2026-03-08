@@ -44,12 +44,6 @@
               <text value="Doctor Accounts List"/>
             </properties>
           </component>
-          <component id="89024" class="javax.swing.JTable" binding="doctorsListTable">
-            <constraints border-constraint="Center"/>
-            <properties>
-              <background color="-1"/>
-            </properties>
-          </component>
           <grid id="dc7f" binding="actionContainer" layout-manager="BorderLayout" hgap="0" vgap="0">
             <constraints border-constraint="South"/>
             <properties>
@@ -73,6 +67,19 @@
               </component>
             </children>
           </grid>
+          <scrollpane id="6c225">
+            <constraints border-constraint="Center"/>
+            <properties/>
+            <border type="none"/>
+            <children>
+              <component id="89024" class="javax.swing.JTable" binding="doctorsListTable">
+                <constraints/>
+                <properties>
+                  <background color="-1"/>
+                </properties>
+              </component>
+            </children>
+          </scrollpane>
         </children>
       </grid>
       <component id="506f1" class="javax.swing.JButton" binding="goBackBtn">

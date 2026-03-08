@@ -144,13 +144,20 @@
                     </properties>
                     <border type="none"/>
                     <children>
-                      <component id="c58ea" class="javax.swing.JTable" binding="doctorsList">
+                      <scrollpane id="9efa2">
                         <constraints border-constraint="Center"/>
-                        <properties>
-                          <autoCreateRowSorter value="false"/>
-                          <background color="-1"/>
-                        </properties>
-                      </component>
+                        <properties/>
+                        <border type="none"/>
+                        <children>
+                          <component id="c58ea" class="javax.swing.JTable" binding="doctorsList">
+                            <constraints/>
+                            <properties>
+                              <autoCreateRowSorter value="false"/>
+                              <background color="-1"/>
+                            </properties>
+                          </component>
+                        </children>
+                      </scrollpane>
                     </children>
                   </grid>
                   <grid id="71887" binding="ResidentUsers" layout-manager="BorderLayout" hgap="0" vgap="0">
@@ -162,12 +169,19 @@
                     </properties>
                     <border type="none"/>
                     <children>
-                      <component id="2ef8d" class="javax.swing.JTable" binding="residenstList">
+                      <scrollpane id="13b6c">
                         <constraints border-constraint="Center"/>
-                        <properties>
-                          <background color="-1"/>
-                        </properties>
-                      </component>
+                        <properties/>
+                        <border type="none"/>
+                        <children>
+                          <component id="2ef8d" class="javax.swing.JTable" binding="residenstList">
+                            <constraints/>
+                            <properties>
+                              <background color="-1"/>
+                            </properties>
+                          </component>
+                        </children>
+                      </scrollpane>
                     </children>
                   </grid>
                 </children>
