@@ -2,6 +2,7 @@ package client.controller;
 
 import client.connection.ClientConnection;
 import client.modelmanager.AdminManager;
+import client.view.RegisterAdmin;
 import client.xml.XMLRequestHandler;
 import client.xml.XMLResponseHandler;
 import client.view.Admin.EditAccountsDoctor;
@@ -56,6 +57,7 @@ public class AdminController {
         view.getDeleteRes().addActionListener(e -> deleteResidentAction());
         view.getLogoutbtn().addActionListener(e -> logout());
         view.getApproveBtn().addActionListener(e -> approveSelectedPending());
+        view.getCreateNewAdminAccountButton().addActionListener(e -> registerAdmin());
 
     }
 
@@ -434,6 +436,16 @@ public class AdminController {
             loginView.setLocationRelativeTo(null);
             loginView.setVisible(true);
         });
+    }
+
+    private void registerAdmin() {
+        RegisterAdmin registerView = new RegisterAdmin();
+        new RegisterAdminController(this.connection, registerView);
+
+        registerView.pack();
+        registerView.setLocationRelativeTo(null);
+        registerView.setVisible(true);
+
     }
 
 }

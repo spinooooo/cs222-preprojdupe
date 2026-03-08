@@ -89,7 +89,7 @@
     <lastName>Dizon</lastName>
     <middleName>A</middleName>
     <specialization>Dentist</specialization>
-    <status>INACTIVE</status>
+    <status>ACTIVE</status>
     <password>kcpass123</password>
     <gender>Male</gender>
     <address>Village Yan</address>

@@ -1,6 +1,7 @@
 package client.controller;
 
 import client.connection.ClientConnection;
+import client.view.Admin.MainFrameAdmin;
 import client.view.LoginForm;
 import client.view.RegisterAdmin;
 import client.xml.XMLRequestHandler;
@@ -11,14 +12,12 @@ import javax.swing.*;
 public class RegisterAdminController {
     private ClientConnection connection;
     private RegisterAdmin view;
-    private LoginForm loginForm;
     private XMLRequestHandler requestHandler;
     private XMLResponseHandler responseHandler;
 
-    public RegisterAdminController(ClientConnection connection, RegisterAdmin view, LoginForm loginForm) {
+    public RegisterAdminController(ClientConnection connection, RegisterAdmin view) {
         this.connection = connection;
         this.view = view;
-        this.loginForm = loginForm;
         this.requestHandler = new XMLRequestHandler();
         this.responseHandler = new XMLResponseHandler();
 
@@ -26,10 +25,6 @@ public class RegisterAdminController {
     }
 
     public void initListeners() {
-        view.getLoginButton().addActionListener(e -> {
-            this.view.dispose();
-            this.loginForm.setVisible(true);
-        });
         view.getSubmitRegistrationButton().addActionListener(e -> submitRegistration());
     }
 
@@ -40,7 +35,7 @@ public class RegisterAdminController {
     public void submitRegistration() {
         try {
             if (!connection.connect()) {
-                JOptionPane.showMessageDialog(loginForm, "Connection error", "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(view, "Connection error", "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
 
@@ -50,7 +45,7 @@ public class RegisterAdminController {
 
             // null check
             if (fName.isEmpty() || lName.isEmpty() || pass.isEmpty()) {
-                JOptionPane.showMessageDialog(loginForm, "Please fill all the required fields.", "Error", JOptionPane.ERROR_MESSAGE);
+                JOptionPane.showMessageDialog(view, "Please fill all the required fields.", "Error", JOptionPane.ERROR_MESSAGE);
                 return;
             }
 
@@ -71,7 +66,6 @@ public class RegisterAdminController {
                 );
 
                 view.dispose();
-                loginForm.setVisible(true);
             } else {
                 String serverMsg = responseHandler.getMessage(response);
 

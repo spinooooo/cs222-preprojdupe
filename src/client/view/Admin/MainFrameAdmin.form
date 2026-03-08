@@ -81,6 +81,19 @@
                   </component>
                 </children>
               </grid>
+              <grid id="e8600" layout-manager="FlowLayout" hgap="5" vgap="5" flow-align="0">
+                <constraints border-constraint="South"/>
+                <properties/>
+                <border type="none"/>
+                <children>
+                  <component id="36546" class="javax.swing.JButton" binding="createNewAdminAccountButton" default-binding="true">
+                    <constraints/>
+                    <properties>
+                      <text value="Create new Admin Account"/>
+                    </properties>
+                  </component>
+                </children>
+              </grid>
             </children>
           </grid>
           <grid id="3772c" binding="UsersPane" layout-manager="BorderLayout" hgap="0" vgap="0">

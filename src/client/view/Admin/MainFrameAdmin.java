@@ -27,6 +27,7 @@ public class MainFrameAdmin extends JFrame{
     private JTable penUsersList;
     private JButton approveBtn;
     private JTextPane adminName;
+    private JButton createNewAdminAccountButton;
 
 
     public MainFrameAdmin() {
@@ -124,5 +125,9 @@ public class MainFrameAdmin extends JFrame{
 
     public JButton getApproveBtn() {
         return approveBtn;
+    }
+
+    public JButton getCreateNewAdminAccountButton() {
+        return createNewAdminAccountButton;
     }
 }

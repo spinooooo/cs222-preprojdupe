@@ -5,7 +5,6 @@ import javax.swing.*;
 public class RegisterAdmin extends JFrame {
     private JPanel panel1;
     private JButton submitRegistrationButton;
-    private JButton loginButton;
     private JPasswordField passwordField1;
     private JTextField surnameField;
     private JTextField givenNameField;
@@ -23,10 +22,6 @@ public class RegisterAdmin extends JFrame {
 
     public JButton getSubmitRegistrationButton() {
         return submitRegistrationButton;
-    }
-
-    public JButton getLoginButton() {
-        return loginButton;
     }
 
     public JPasswordField getPasswordField1() {
