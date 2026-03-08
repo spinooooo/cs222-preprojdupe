@@ -63,6 +63,18 @@ public class AppointmentManager {
                 }).toList();
     }
 
+    public List<Appointment> filterByDayName(List<Appointment> list, String dayName) {
+        if (dayName.equals("All Days")) return list;
+
+        return list.stream()
+                .filter(a -> {
+                    // Converts "2026-03-02" to "MONDAY"
+                    String dayOfWeek = a.getDate().getDayOfWeek().name();
+                    return dayOfWeek.equalsIgnoreCase(dayName);
+                })
+                .collect(Collectors.toList());
+    }
+
     public void setResidentAvailableAppointments(List<Appointment> residentAvailableAppointments) {
         this.residentAvailableAppointments = residentAvailableAppointments;
     }

@@ -29,6 +29,8 @@ public class MainFrameClient extends JFrame {
     private JButton editName;
     private JButton refreshSchedulesButton;
     private JButton refreshAppointmentButton;
+    private JComboBox<String> dayDropdown;
+    private JComboBox<String> timeslotDropdown;
 
     public MainFrameClient(String residentID) {
         super();
@@ -65,7 +67,18 @@ public class MainFrameClient extends JFrame {
                 "General Checkup", "Vaccination", "Medical Certificate", "Prenatal Checkup", "Consultation"
         }));
 
-        // REMOVE the dayDropdown and timeslotDropdown models from here
+        // Populate the Day Sorter
+        dayDropdown.setModel(new DefaultComboBoxModel<>(new String[]{
+                "All Days", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"
+        }));
+
+        // Populate the Time Sorter
+        timeslotDropdown.setModel(new DefaultComboBoxModel<>(new String[]{
+                "All Times", "08:00 - 08:30", "08:30 - 09:00", "09:00 - 09:30",
+                "09:30 - 10:00", "10:00 - 10:30", "10:30 - 11:00", "11:00 - 11:30",
+                "13:00 - 13:30", "13:30 - 14:00", "14:00 - 14:30", "14:30 - 15:00",
+                "15:00 - 15:30", "15:30 - 16:00", "16:00 - 16:30", "16:30 - 17:00"
+        }));
     }
 
     private void initTables() {
@@ -141,7 +154,10 @@ public class MainFrameClient extends JFrame {
 
     public void resetBookingFields() {
         purposeDropdown.setSelectedIndex(0);
-        // REMOVE dayDropdown and timeslotDropdown reset lines
+        // Add these back so the UI stays in sync with the 'All Days' logic
+        dayDropdown.setSelectedIndex(0);
+        timeslotDropdown.setSelectedIndex(0);
+
         if (schedulesTableModel != null) {
             schedulesTableModel.setRowCount(0);
         }
@@ -149,6 +165,18 @@ public class MainFrameClient extends JFrame {
 
     public JButton getRefreshAppointmentsButton() {
         return refreshAppointmentButton;
+    }
+
+    public JComboBox<String> getDayDropdown() {
+        return dayDropdown;
+    }
+
+    public JComboBox<String> getPurposeDropdown() {
+        return purposeDropdown;
+    }
+
+    public JComboBox<String> getTimeslotDropdown() {
+        return timeslotDropdown;
     }
 
     public String getResidentID() {
