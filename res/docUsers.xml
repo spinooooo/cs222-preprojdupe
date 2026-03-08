@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
 <records>
-  <doctor id="d-1">
+  <doctor id="d-0001">
     <firstName/>
     <lastName/>
     <middleName/>
@@ -12,7 +12,7 @@
     <phone/>
     <dob/>
   </doctor>
-  <doctor id="d-2">
+  <doctor id="d-0002">
     <firstName/>
     <lastName/>
     <middleName/>
@@ -24,7 +24,7 @@
     <phone/>
     <dob/>
   </doctor>
-  <doctor id="d-3">
+  <doctor id="d-0003">
     <firstName/>
     <lastName/>
     <middleName/>
@@ -36,7 +36,7 @@
     <phone/>
     <dob/>
   </doctor>
-  <doctor id="r-0004">
+  <doctor id="d-0004">
     <firstName>Carlos</firstName>
     <lastName>Sainz</lastName>
     <middleName>V</middleName>
@@ -72,7 +72,7 @@
     <phone>09676767676</phone>
     <dob>2005-10-09</dob>
   </doctor>
-  <doctor id="d-0005">
+  <doctor id="d-0007">
     <firstName>Maria</firstName>
     <lastName>Dela Rosa</lastName>
     <middleName>S</middleName>
@@ -83,5 +83,17 @@
     <address>Balanga City</address>
     <phone>09270927092</phone>
     <dob>2006-09-17</dob>
+  </doctor>
+  <doctor id="d-0008">
+    <firstName>Jepoy</firstName>
+    <lastName>Dizon</lastName>
+    <middleName>A</middleName>
+    <specialization>Dentist</specialization>
+    <status>INACTIVE</status>
+    <password>kcpass123</password>
+    <gender>Male</gender>
+    <address>Village Yan</address>
+    <phone>09121231234</phone>
+    <dob>2000-01-01</dob>
   </doctor>
 </records>

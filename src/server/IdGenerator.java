@@ -46,16 +46,4 @@ public class IdGenerator {
 
         return String.format("a-%04d", next);
     }
-
-    public static synchronized String generateAppointmentId() {
-        String lastId = appointmentService.getLastAppointmentId();
-
-        int next = 1;
-        if (lastId != null) {
-            int num = Integer.parseInt(lastId.substring(2));
-            next = num + 1;
-        }
-
-        return String.format("r-%04d", next);
-    }
 }

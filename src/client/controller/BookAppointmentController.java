@@ -8,6 +8,7 @@ import model.Appointment;
 import client.view.MainFrameClient;
 
 import javax.swing.table.DefaultTableModel;
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
@@ -141,6 +142,17 @@ public class BookAppointmentController {
                 return;
             }
 
+            fetchResidentBookedAppointments(); // new fetch
+            List<Appointment> residentAppointments = appointmentManager.getResidentBookedAppointments();
+            LocalDate selectedDate = LocalDate.parse(dateStr);
+            boolean hasAppointmentSameDay = residentAppointments.stream()
+                    .anyMatch(a -> a.getDate().equals(selectedDate));
+
+            if (hasAppointmentSameDay) {
+                frame.showMessage("You already have an appointment on " + dateStr + ". You cannot book another one on the same day.");
+                return;
+            }
+
             if (!frame.showConfirmPrompt("Confirm booking with " + doctorName + " on " + dateStr + "?")) {
                 return;
             }
@@ -173,6 +185,19 @@ public class BookAppointmentController {
             connection.send(request);
             String response = connection.receive();
             appointmentManager.setResidentAvailableAppointments(xmlResponseHandler.parseListOfAppointments(response));
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    private void fetchResidentBookedAppointments() {
+        try {
+            if (!connection.connect()) return;
+            String request = xmlRequestHandler.buildGetResidentAppointmentsRequest(frame.getResidentID());
+            connection.send(request);
+            String response = connection.receive();
+            appointmentManager.setResidentBookedAppointments(
+                    xmlResponseHandler.parseListOfAppointments(response));
         } finally {
             connection.disconnect();
         }
