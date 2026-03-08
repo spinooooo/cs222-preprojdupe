@@ -44,6 +44,7 @@ public class MainFrameDoctor extends JFrame {
     private JTable doctorAppointments;
     private JButton refreshAppointmentsButton;
     private JPanel timeslotEditPanel;
+    private JComboBox serviceTypeDropdown;
     private JTextPane details;
     private JLabel appointmentListLabel;
 
@@ -89,6 +90,10 @@ public class MainFrameDoctor extends JFrame {
         appointmentMonthComboBox.setModel(createMonthModel());
         createSchedDateComboBox.setModel(createMonthModel());
         editScheduleAppointmentComboBox.setModel(createMonthModel());
+
+        // ADD THIS: Define the purposes/services available
+        String[] services = {"General Checkup", "Vaccination", "Medical Certificate", "Prenatal Checkup", "Consultation"};
+        serviceTypeDropdown.setModel(new DefaultComboBoxModel<>(services));
 
         formatComboBox(appointmentMonthComboBox);
         formatComboBox(createSchedDateComboBox);
@@ -192,12 +197,11 @@ public class MainFrameDoctor extends JFrame {
     }
 
     private void initializeTables() {
-
+        // 1. Calendar Headers (Existing)
         String[] columns = {"Sun","Mon","Tue","Wed","Thu","Fri","Sat"};
 
         DefaultTableModel model1 = new DefaultTableModel(columns, 0);
         DefaultTableModel model2 = new DefaultTableModel(columns, 0);
-
 
         createSchedCalendar.setModel(model1);
         editSchedCalendar.setModel(model2);
@@ -209,15 +213,27 @@ public class MainFrameDoctor extends JFrame {
         createSchedCalendar.getTableHeader().setVisible(true);
         editSchedCalendar.getTableHeader().setReorderingAllowed(false);
 
-        generateCalendar(
-                model1,
-                (YearMonth) createSchedDateComboBox.getSelectedItem()
-        );
+        generateCalendar(model1, (YearMonth) createSchedDateComboBox.getSelectedItem());
+        generateCalendar(model2, (YearMonth) editScheduleAppointmentComboBox.getSelectedItem());
 
-        generateCalendar(
-                model2,
-                (YearMonth) editScheduleAppointmentComboBox.getSelectedItem()
-        );
+        // --- ADD THE SECTION BELOW TO HANDLE THE PURPOSE OF VISIT ---
+
+        // 2. Appointment List Headers (New)
+        // Adding "Purpose" so the doctor knows why the resident booked the slot
+        String[] appointmentColumns = {"ID", "Date", "Timeslot", "Resident ID", "Purpose"};
+
+        doctorAppointmentsModel = new DefaultTableModel(appointmentColumns, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false; // Keep it read-only
+            }
+        };
+
+        // Attach the model to the JTable component
+        doctorAppointments.setModel(doctorAppointmentsModel);
+
+        // Optional: Adjust column widths to give more space to the "Purpose"
+        doctorAppointments.getColumnModel().getColumn(4).setPreferredWidth(150);
     }
 
 
@@ -248,6 +264,15 @@ public class MainFrameDoctor extends JFrame {
             }
             model.addRow(week);
         }
+    }
+
+    public JComboBox getServiceTypeDropdown() {
+        return serviceTypeDropdown;
+    }
+
+    // Helper to get the actual String value directly
+    public String getSelectedServiceType() {
+        return (String) serviceTypeDropdown.getSelectedItem();
     }
 
     public JComboBox<YearMonth> getCreateSchedDateComboBox() {
@@ -331,6 +356,8 @@ public class MainFrameDoctor extends JFrame {
     public DefaultTableModel getDoctorAppointmentsModel() {
         return (DefaultTableModel) doctorAppointments.getModel();
     }
+
+
 }
 
 

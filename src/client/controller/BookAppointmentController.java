@@ -26,42 +26,29 @@ public class BookAppointmentController {
         this.xmlRequestHandler = new XMLRequestHandler();
         this.xmlResponseHandler = new XMLResponseHandler();
 
-        fetchAvailableAppointmentSchedules(); // Get data from server first
+        fetchAvailableAppointmentSchedules();
         initListeners();
-        applySorters(); // This will handle the initial table population
+        applySorters(); // Use applySorters instead of populateTable for the initial view
     }
-
-
 
     private void populateTable(List<Appointment> list) {
         DefaultTableModel model = frame.getSchedulesTableModel();
         model.setRowCount(0);
 
+        String selectedPurpose = (String) frame.getPurposeDropdown().getSelectedItem();
+
         for (Appointment appt : list) {
+            // If the XML says "Available", display the purpose the user is looking for
+            String displayPurpose = appt.getServiceType().equalsIgnoreCase("Available")
+                    ? (selectedPurpose.equals("All Purposes") ? "General" : selectedPurpose)
+                    : appt.getServiceType();
+
             model.addRow(new Object[]{
                     appt.getAppointmentID(),
-                    appt.getDate().toString(),        // The XML date
+                    appt.getDate().toString(),
                     appt.getStartTime() + " - " + appt.getEndTime(),
-                    appt.getDoctorName()               // Ensure this shows the Name, not ID
-            });
-        }
-    }
-
-    private void populateCell(List<Appointment> appointmentList) {
-        DefaultTableModel model = frame.getSchedulesTableModel();
-        model.setRowCount(0);
-
-        for (Appointment appointment : appointmentList) {
-            String apptId = appointment.getAppointmentID();
-            String date = appointment.getDate().toString();
-            String timeslot = appointment.getStartTime().toString()+"-"+appointment.getEndTime().toString();
-            String doctorName = appointment.getDoctorName();
-
-            model.addRow(new Object[]{
-                    apptId,
-                    date,
-                    timeslot,
-                    doctorName
+                    appt.getDoctorName(),
+                    displayPurpose // Now shows Vaccination, etc., instead of "Available"
             });
         }
     }
@@ -70,58 +57,63 @@ public class BookAppointmentController {
         // 1. Submit Booking
         frame.getSubmitBookingButton().addActionListener(e -> bookAppointment());
 
-        // 2. The "Sorter" - Filter by Day
-        frame.getDayDropdown().addActionListener(e -> {
-            applySorters();
-        });
+        // 2. Dropdown Listeners
+        frame.getDayDropdown().addActionListener(e -> applySorters());
+        frame.getPurposeDropdown().addActionListener(e -> applySorters());
+        frame.getTimeslotDropdown().addActionListener(e -> applySorters());
 
-        // 3. The "Sorter" - Filter by Time
-        frame.getTimeslotDropdown().addActionListener(e -> {
-            applySorters();
-        });
-
-        // 4. Refresh Button
+        // 3. Refresh Button
         frame.getRefreshSchedulesButton().addActionListener(e -> {
-            fetchAvailableAppointmentSchedules(); // Get fresh data from server
-            applySorters(); // Re-apply the Day/Time filters
+            fetchAvailableAppointmentSchedules();
+            applySorters();
         });
 
-        // 5. Clear Button (Fixing the "Multiple UI" issue)
+        // 4. Clear Selection/Cancel Button
         frame.getCancelAnAppointmentButton().addActionListener(e -> {
-            // Change the message to be clearer than "Clear selection?"
             if (frame.showConfirmPrompt("Reset filters and clear selection?")) {
-                frame.getDayDropdown().setSelectedIndex(0); // Reset to "All Days"
-                frame.getTimeslotDropdown().setSelectedIndex(0); // Reset to "All Times"
+                frame.getDayDropdown().setSelectedIndex(0);
+                frame.getTimeslotDropdown().setSelectedIndex(0);
+                frame.getPurposeDropdown().setSelectedIndex(0);
                 frame.getSchedulesTable().clearSelection();
                 frame.resetBookingFields();
-                applySorters(); // Show the full list again
+                applySorters();
             }
         });
     }
 
-    private void applySorters() {
+    public void applySorters() {
         String selectedDay = (String) frame.getDayDropdown().getSelectedItem();
         String selectedTime = (String) frame.getTimeslotDropdown().getSelectedItem();
+        String selectedPurpose = (String) frame.getPurposeDropdown().getSelectedItem();
 
-        // 1. Get the full list of available appointments
         List<Appointment> list = appointmentManager.getResidentAvailableAppointments();
+        if (list == null) return;
 
-        // 2. Filter by Day Name (Monday-Friday)
+        // --- FILTER 1: Day ---
         if (selectedDay != null && !selectedDay.equals("All Days")) {
             list = list.stream()
                     .filter(a -> a.getDate().getDayOfWeek().name().equalsIgnoreCase(selectedDay))
                     .toList();
         }
 
-        // 3. Filter by Time Slot
+        // --- FILTER 2: Time Slot ---
         if (selectedTime != null && !selectedTime.equals("All Times")) {
-            DateTimeFormatter formatter = DateTimeFormatter.ofPattern("HH:mm"); // Add this
+            String startTimeToMatch = selectedTime.split(" - ")[0].trim();
+            DateTimeFormatter timeFormatter = DateTimeFormatter.ofPattern("HH:mm");
             list = list.stream()
-                    .filter(a -> a.getStartTime().format(formatter).equals(selectedTime.split(" - ")[0]))
+                    .filter(a -> a.getStartTime().format(timeFormatter).equals(startTimeToMatch))
                     .toList();
         }
 
-        // 4. Draw the filtered list to the table
+        // --- FILTER 3: Purpose (Smart Filter) ---
+        // This ensures the table isn't blank by showing specific matches OR "Available" slots
+        // Remove the "Available" check to only show exact matches
+        if (selectedPurpose != null && !selectedPurpose.equals("All Purposes")) {
+            list = list.stream()
+                    .filter(a -> a.getServiceType().equalsIgnoreCase(selectedPurpose))
+                    .toList();
+        }
+
         populateTable(list);
     }
 
@@ -140,20 +132,19 @@ public class BookAppointmentController {
 
             String apptId = frame.getSchedulesTable().getValueAt(selectedRow, 0).toString();
             String dateStr = frame.getSchedulesTable().getValueAt(selectedRow, 1).toString();
-            String timeslot = frame.getSchedulesTable().getValueAt(selectedRow, 2).toString(); // Get from table row
+            String timeslot = frame.getSchedulesTable().getValueAt(selectedRow, 2).toString();
             String doctorName = frame.getSchedulesTable().getValueAt(selectedRow, 3).toString();
-            String purpose = frame.getPurposeDropdownText();
+            String purpose = (String) frame.getPurposeDropdown().getSelectedItem();
 
-            if (purpose == null || purpose.isEmpty()) {
-                frame.showMessage("Please select a purpose for your visit.");
+            if (purpose == null || purpose.equals("All Purposes")) {
+                frame.showMessage("Please select a valid purpose for your visit.");
                 return;
             }
 
-            if (!frame.showConfirmPrompt("Confirm booking on " + dateStr + " at " + timeslot + "?")) {
+            if (!frame.showConfirmPrompt("Confirm booking with " + doctorName + " on " + dateStr + "?")) {
                 return;
             }
 
-            // Use the specific builder we added to xmlRequestHandler
             String xmlRequest = xmlRequestHandler.buildBookAppointmentRequest(
                     apptId,
                     frame.getResidentID(),
@@ -162,27 +153,22 @@ public class BookAppointmentController {
 
             connection.send(xmlRequest);
             String response = connection.receive();
-            boolean success = xmlResponseHandler.isSuccess(response);
 
-
-
-            frame.showMessage(xmlResponseHandler.getMessage(response));
-            if (success) {
+            if (xmlResponseHandler.isSuccess(response)) {
+                frame.showMessage("Booking successful!");
                 fetchAvailableAppointmentSchedules();
-                applySorters(); // Use applySorters to refresh the table with current filters
+                applySorters();
+            } else {
+                frame.showMessage(xmlResponseHandler.getMessage(response));
             }
         } finally {
             connection.disconnect();
         }
-
     }
 
     private void fetchAvailableAppointmentSchedules() {
         try {
-            if (!connection.connect()) {
-                frame.showMessage("Cannot connect to server");
-                return;
-            }
+            if (!connection.connect()) return;
             String request = xmlRequestHandler.buildGetAvailableSchedulesRequest();
             connection.send(request);
             String response = connection.receive();
@@ -192,4 +178,8 @@ public class BookAppointmentController {
         }
     }
 
+    // This allows the Refresh button to be triggered from other controllers (like Cancel)
+    public javax.swing.JButton getRefreshSchedulesButton() {
+        return frame.getRefreshSchedulesButton();
+    }
 }

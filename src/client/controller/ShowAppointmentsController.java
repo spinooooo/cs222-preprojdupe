@@ -150,12 +150,15 @@ public class ShowAppointmentsController {
             String response = connection.receive();
 
             if (response != null && xmlResponseHandler.isSuccess(response)) {
-                // 3. Final single success message
                 frame.showMessage("Appointment cancelled successfully.");
 
-                // Refresh logic to make it disappear
+                // 1. Refresh the "My Appointments" tab (current controller)
                 fetchAppointmentsFromServer();
                 applyFilters();
+
+                // 2. THE FIX: Force the "Book Appointment" tab to refresh too
+                // This triggers the fetch and the sorter logic in the other controller
+                frame.getRefreshSchedulesButton().doClick();
             }
         } catch (Exception e) {
             e.printStackTrace();

@@ -54,7 +54,7 @@ public class AppointmentService {
                 Appointment appt = apptOpt.get();
                 appt.setIsTaken(false);           // MUST be false
                 appt.setResidentID("");           // MUST be empty
-                appt.setServiceType("Available"); // Optional: reset purpose
+
                 repository.update(appt);          // MUST save back to XML
                 return true;
             }
@@ -62,26 +62,22 @@ public class AppointmentService {
         }
     }
 
-    public boolean createAppointmentSchedule(String date, String doctorName, String docID, String startTime, String endTime) {
+    public boolean createAppointmentSchedule(String date, String doctorName, String docID, String startTime, String endTime, String serviceType) {
         synchronized (bookingLock) {
             try {
-                // Creates object using the 6-parameter constructor in your Model
                 Appointment appt = new Appointment(
                         "APPT-" + System.currentTimeMillis(),
                         LocalDate.parse(date),
-                        doctorName, // Change the order here
-                        docID,      // Change the order here
+                        docID,
+                        doctorName,
                         LocalTime.parse(startTime),
                         LocalTime.parse(endTime)
                 );
+                appt.setServiceType(serviceType); // SET THE DOCTOR'S CHOSEN PURPOSE
 
-                repository.save(appt); // Repo handles the XML saving
-                logger.log(docID, "CREATE_SCHEDULE_SUCCESS", appt.getAppointmentID());
+                repository.save(appt);
                 return true;
-            } catch (Exception e) {
-                e.printStackTrace();
-                return false;
-            }
+            } catch (Exception e) { return false; }
         }
     }
 
