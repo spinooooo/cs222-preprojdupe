@@ -99,7 +99,7 @@ public class MainFrameClient extends JFrame {
         // This array defines your headers.
         // We added "Seats" back so people can see the available spots.
         // Match the controller: exactly 3 headers
-        String[] columnsSchedulesTable = {"ID", "Date", "Timeslot", "Doctor"};
+        String[] columnsSchedulesTable = {"ID", "Date", "Timeslot", "Doctor", "Purpose"}; // Added Purpose
 
         schedulesTableModel = new DefaultTableModel(columnsSchedulesTable, 0) {
             @Override
@@ -178,6 +178,7 @@ public class MainFrameClient extends JFrame {
     public JComboBox<String> getTimeslotDropdown() {
         return timeslotDropdown;
     }
+
 
     public String getResidentID() {
         return residentID;

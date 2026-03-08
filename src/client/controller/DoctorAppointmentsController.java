@@ -57,20 +57,18 @@ public class DoctorAppointmentsController {
                 appointmentManager.getDoctorBookedAppointments();
 
         for (Appointment appointment : appointments) {
-
             LocalDate date = appointment.getDate();
 
-            // add appointment if they match selected month
             if (!YearMonth.from(date).equals(selectedMonth))
                 continue;
 
+            // Add the Purpose (serviceType) to the row
             model.addRow(new Object[]{
                     appointment.getAppointmentID(),
                     date,
-                    appointment.getStartTime()
-                            + "-" +
-                            appointment.getEndTime(),
-                    appointment.getDoctorName()
+                    appointment.getStartTime() + " - " + appointment.getEndTime(),
+                    appointment.getResidentID(), // Show who is coming
+                    appointment.getServiceType()  // THE PURPOSE OF VISIT
             });
         }
     }

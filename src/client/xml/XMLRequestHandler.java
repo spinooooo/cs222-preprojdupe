@@ -175,14 +175,13 @@ public class XMLRequestHandler {
     }
 
 
-    public String buildCreateAppointmentScheduleRequest(String doctorId, String doctorName, String date, String startTime, String endTime) {
+    public String buildCreateAppointmentScheduleRequest(String doctorId, String doctorName, String date, String startTime, String endTime, String serviceType) {
         try {
             DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
             DocumentBuilder builder = dbFactory.newDocumentBuilder();
             Document doc = builder.newDocument();
 
             Element root = doc.createElement("request");
-            // THIS IS THE KEY: It matches the 'case' in your Server's ClientHandler
             root.setAttribute("type", "CREATE_APPOINTMENT_SLOT");
             doc.appendChild(root);
 
@@ -191,6 +190,7 @@ public class XMLRequestHandler {
             addNode(doc, root, "doctorName", doctorName);
             addNode(doc, root, "startTime", startTime);
             addNode(doc, root, "endTime", endTime);
+            addNode(doc, root, "serviceType", serviceType);
 
             Transformer transformer = TransformerFactory.newInstance().newTransformer();
             transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
