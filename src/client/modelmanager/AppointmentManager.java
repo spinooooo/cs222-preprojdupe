@@ -21,19 +21,6 @@ public class AppointmentManager {
         this.doctorScheduledAppointments = new ArrayList<>();
     }
 
-    public List<Appointment> getAppointmentsByDayAndTimeslot(String day, LocalTime start, LocalTime end) {
-        return residentAvailableAppointments.stream()
-                .filter(a ->
-                        a.getDate()
-                                .getDayOfWeek()
-                                .name()
-                                .equalsIgnoreCase(day))
-                .filter(a ->
-                        a.getStartTime().equals(start)
-                        && a.getEndTime().equals(end))
-                .collect(Collectors.toList());
-    }
-
     public List<Appointment> filterResidentAppointment(String searchText, String selectedColumn, String statusFilter) {
         return residentBookedAppointments.stream()
                 .filter(a -> {

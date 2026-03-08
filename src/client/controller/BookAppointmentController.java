@@ -36,22 +36,7 @@ public class BookAppointmentController {
 
     private void populateTable() {
         List<Appointment> appointments = appointmentManager.getResidentAvailableAppointments();
-        DefaultTableModel model = frame.getSchedulesTableModel();
-        model.setRowCount(0);
-
-        if (appointments.isEmpty()) {
-            return;
-        }
-
-        String day = frame.getDayDropdownText();
-        String[] time = frame.getTimeslotDropdownText().split("-");
-        LocalTime startTime = LocalTime.parse(time[0], DateTimeFormatter.ofPattern("HH:mm"));
-        LocalTime endTime = LocalTime.parse(time[1], DateTimeFormatter.ofPattern("HH:mm"));
-
-        List<Appointment> result =
-                appointmentManager.getAppointmentsByDayAndTimeslot(day, startTime, endTime);
-
-        populateCell(result);
+        populateCell(appointments);
     }
 
     private void populateCell(List<Appointment> appointmentList) {
@@ -74,24 +59,20 @@ public class BookAppointmentController {
     }
 
     private void initListeners() {
-        frame.getDayDropdown()
-                .addActionListener(e -> populateTable());
-        frame.getTimeslotDropdown()
-                .addActionListener(e -> populateTable());
-        frame.getSubmitBookingButton()
-                .addActionListener(e -> bookAppointment());
-        frame.getCancelAnAppointmentButton()
-                .addActionListener(e -> {
-            if (frame.showConfirmPrompt("Clear all selections?")) {
-                frame.resetBookingFields();
-            }
-        });
+        frame.getSubmitBookingButton().addActionListener(e -> bookAppointment());
 
         frame.getRefreshSchedulesButton().addActionListener(e -> {
             fetchAvailableAppointmentSchedules();
             populateTable();
         });
 
+        // Updated cancel button logic (resets the purpose only)
+        frame.getCancelAnAppointmentButton().addActionListener(e -> {
+            if (frame.showConfirmPrompt("Clear selection?")) {
+                frame.getSchedulesTable().clearSelection();
+                frame.resetBookingFields();
+            }
+        });
     }
 
     private void bookAppointment() {
@@ -102,27 +83,23 @@ public class BookAppointmentController {
             }
 
             int selectedRow = frame.getSchedulesTable().getSelectedRow();
-
             if (selectedRow < 0) {
-                frame.showMessage("Please select a doctor and date from the table below.");
+                frame.showMessage("Please select a slot from the table.");
                 return;
             }
 
-            // get values from mainframeclient
             String apptId = frame.getSchedulesTable().getValueAt(selectedRow, 0).toString();
             String dateStr = frame.getSchedulesTable().getValueAt(selectedRow, 1).toString();
+            String timeslot = frame.getSchedulesTable().getValueAt(selectedRow, 2).toString(); // Get from table row
             String doctorName = frame.getSchedulesTable().getValueAt(selectedRow, 3).toString();
-            String timeslotText = frame.getTimeslotDropdownText();
             String purpose = frame.getPurposeDropdownText();
 
-            // null checks
-            if (timeslotText == null || timeslotText.isEmpty() || purpose == null || purpose.isEmpty()) {
-                frame.showMessage("Please select both a timeslot and a purpose.");
+            if (purpose == null || purpose.isEmpty()) {
+                frame.showMessage("Please select a purpose for your visit.");
                 return;
             }
 
-            // confirm prompt
-            if (!frame.showConfirmPrompt("Confirm booking with " + doctorName + " on " + dateStr + "?")) {
+            if (!frame.showConfirmPrompt("Confirm booking on " + dateStr + " at " + timeslot + "?")) {
                 return;
             }
 

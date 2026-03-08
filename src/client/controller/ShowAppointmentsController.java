@@ -94,23 +94,29 @@ public class ShowAppointmentsController {
                 .addActionListener(e -> applyFilters());
         frame.getUpcomingAppointmentsCheckBox()
                 .addActionListener(e -> applyFilters());
-        frame.getClickToApplyFiltersButton()
-                .addActionListener(e -> applyFilters());
-        frame.getCancelAnAppointmentButton()
-                .addActionListener(e -> cancelSelectedAppointment());
+        frame.getClickToApplyFiltersButton().addActionListener(e -> applyFilters());
+        frame.getCancelAnAppointmentButton().addActionListener(e -> cancelSelectedAppointment());
+
+        // New Refresh Button Listener
+        frame.getRefreshAppointmentsButton().addActionListener(e -> {
+            fetchAppointmentsFromServer(); // Pull fresh XML
+            applyFilters();                // Re-run search/filters to hide the cancelled one
+        });
     }
 
+    // Inside ShowAppointmentsController.java
     private void applyFilters() {
         String searchText = frame.getSearchAppointmentField().getText().trim().toLowerCase();
-        String selectedColumn = frame.getColumnFilterAppointmentsDropdown()
-                .getSelectedItem().toString();
+        String selectedColumn = frame.getColumnFilterAppointmentsDropdown().getSelectedItem().toString();
         String statusFilter = getSelectedStatus();
 
+        // This pulls from the manager's list (which was updated by fetchAppointmentsFromServer)
         List<Appointment> filtered = appointmentManager.filterResidentAppointment(
                 searchText,
                 selectedColumn,
                 statusFilter);
 
+        // This draws the new filtered list to the UI
         populateAppointments(filtered);
     }
 
@@ -122,44 +128,37 @@ public class ShowAppointmentsController {
         return null;
     }
 
+    // Inside ShowAppointmentsController.java
     private void cancelSelectedAppointment() {
+        // 1. Check selection FIRST (No pop-up unless empty)
+        int selectedRow = frame.getAppointmentsTable().getSelectedRow();
+        if (selectedRow < 0) {
+            frame.showMessage("Please select an appointment first."); //
+            return;
+        }
+
+        // 2. ONLY ONE confirmation prompt
+        boolean confirm = frame.showConfirmPrompt("Are you sure you want to cancel this appointment?");
+        if (!confirm) return;
+
         try {
-            if (!connection.connect()) {
-                frame.showMessage("Could not connect to server");
-                return;
-            }
+            if (!connection.connect()) return;
 
-            String selected = getSelectedAppointment();
-            if (selected == null) {
-                frame.showMessage("Please select an appointment first.");
-                return;
-            }
-
-            boolean confirm = frame.showConfirmPrompt(
-                    "Are you sure you want to cancel this appointment?"
-            );
-            if (!confirm) return;
-
-            String xmlRequest = xmlHandler.buildCancelAppointmentRequest(selected);
-            if (xmlRequest == null) {
-                frame.showMessage("Failed to create cancel request.");
-                return;
-            }
-
+            String apptId = getSelectedAppointment();
+            String xmlRequest = xmlHandler.buildCancelAppointmentRequest(apptId);
             connection.send(xmlRequest);
             String response = connection.receive();
 
             if (response != null && xmlResponseHandler.isSuccess(response)) {
-                frame.showMessage("Appointment cancelled. The slot is now available for other residents.");
+                // 3. Final single success message
+                frame.showMessage("Appointment cancelled successfully.");
+
+                // Refresh logic to make it disappear
                 fetchAppointmentsFromServer();
                 applyFilters();
-            } else {
-                frame.showMessage("Failed to cancel appointment.");
             }
         } catch (Exception e) {
-            System.err.println("Error cancelling appointment: " + e.getMessage());
             e.printStackTrace();
-            frame.showMessage("Error: " + e.getMessage());
         } finally {
             connection.disconnect();
         }

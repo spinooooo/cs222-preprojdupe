@@ -46,34 +46,19 @@ public class AppointmentService {
     }
 
     // UPDATE
+    // Inside AppointmentService.java
     public boolean cancelAppointment(String appointmentId) {
         synchronized (bookingLock) {
-            // 1. Check if the appointment exists in your local repository/DB
             var apptOpt = repository.getAppointmentById(appointmentId);
-            if (apptOpt.isEmpty()) return false;
-
-            Appointment appt = apptOpt.get();
-
-            appt.setIsTaken(false);
-            appt.setServiceType("Available");
-            appt.setResidentID("");
-
-            // 2. Update local state
-            repository.update(appt);
-
-            // 3. FIX: Update the XML (appointments.xml)
-            // We call the method that resets 'isTaken' to false and clears 'residentId'
-            XMLDataProcessingHandler xmlHandler = new XMLDataProcessingHandler();
-            boolean xmlUpdated = xmlHandler.cancelAndRestoreSlot(appointmentId);
-
-            if (xmlUpdated) {
-                logger.log(appt.getResidentID(), "CANCEL_APPOINTMENT_SUCCESS", appointmentId);
+            if (apptOpt.isPresent()) {
+                Appointment appt = apptOpt.get();
+                appt.setIsTaken(false);           // MUST be false
+                appt.setResidentID("");           // MUST be empty
+                appt.setServiceType("Available"); // Optional: reset purpose
+                repository.update(appt);          // MUST save back to XML
                 return true;
-            } else {
-                // Log a warning if the XML didn't update, but the repo did
-                System.err.println("Warning: Appt cancelled in repo but XML update failed for ID: " + appointmentId);
-                return false;
             }
+            return false;
         }
     }
 
@@ -84,8 +69,8 @@ public class AppointmentService {
                 Appointment appt = new Appointment(
                         "APPT-" + System.currentTimeMillis(),
                         LocalDate.parse(date),
-                        docID,
-                        doctorName,
+                        doctorName, // Change the order here
+                        docID,      // Change the order here
                         LocalTime.parse(startTime),
                         LocalTime.parse(endTime)
                 );

@@ -20,8 +20,6 @@ public class MainFrameClient extends JFrame {
 
     // book appointments components
     private JComboBox<String> purposeDropdown;
-    private JComboBox<String> dayDropdown;
-    private JComboBox<String> timeslotDropdown;
     private JTable schedulesTable;
     private JButton submitBookingButton;
     private JButton logoutButton;
@@ -30,6 +28,7 @@ public class MainFrameClient extends JFrame {
     private JTextPane infoRes;
     private JButton editName;
     private JButton refreshSchedulesButton;
+    private JButton refreshAppointmentButton;
 
     public MainFrameClient(String residentID) {
         super();
@@ -60,36 +59,13 @@ public class MainFrameClient extends JFrame {
 
     private void initDropdowns() {
         columnFilterAppointmentsDropdown.setModel(new DefaultComboBoxModel<>(new String[]{
-                "ID",
-                "Date",
-                "Time",
-                "Doctor",
-                "Service type"
+                "ID", "Date", "Time", "Doctor", "Service type"
         }));
         purposeDropdown.setModel(new DefaultComboBoxModel<>(new String[]{
-                "General Checkup",
-                "Vaccination",
-                "Medical Certificate",
-                "Prenatal Checkup",
-                "Consultation"
+                "General Checkup", "Vaccination", "Medical Certificate", "Prenatal Checkup", "Consultation"
         }));
-        dayDropdown.setModel(new DefaultComboBoxModel<>(new String[]{
-                "Monday",
-                "Tuesday",
-                "Wednesday",
-                "Thursday",
-                "Friday",
-                "Saturday"
-        }));
-        timeslotDropdown.setModel(new DefaultComboBoxModel<>(new String[]{
-                "9:00-10:00",
-                "10:00-11:00",
-                "11:00-12:00",
-                "13:00-14:00",
-                "14:00-15:00",
-                "15:00-16:00",
-                "16:00-17:00"
-        }));
+
+        // REMOVE the dayDropdown and timeslotDropdown models from here
     }
 
     private void initTables() {
@@ -159,24 +135,20 @@ public class MainFrameClient extends JFrame {
     }
 
     public boolean showConfirmPrompt(String message) {
-        int choice = JOptionPane.showConfirmDialog(mainPanel, message);
-        if (choice == JOptionPane.OK_OPTION) {
-            return true;
-        } else {
-            return false;
-        }
+        int choice = JOptionPane.showConfirmDialog(this, message, "Confirm", JOptionPane.YES_NO_OPTION);
+        return choice == JOptionPane.YES_OPTION;
     }
 
     public void resetBookingFields() {
-        // This sets all your dropdowns back to the first item (usually blank or "Select...")
         purposeDropdown.setSelectedIndex(0);
-        dayDropdown.setSelectedIndex(0);
-        timeslotDropdown.setSelectedIndex(0);
-
-        // If you have a table, you might want to clear that too
+        // REMOVE dayDropdown and timeslotDropdown reset lines
         if (schedulesTableModel != null) {
             schedulesTableModel.setRowCount(0);
         }
+    }
+
+    public JButton getRefreshAppointmentsButton() {
+        return refreshAppointmentButton;
     }
 
     public String getResidentID() {
@@ -220,22 +192,6 @@ public class MainFrameClient extends JFrame {
 
     public String getPurposeDropdownText() {
         return purposeDropdown.getSelectedItem().toString();
-    }
-
-    public String getDayDropdownText() {
-        return dayDropdown.getSelectedItem().toString();
-    }
-
-    public String getTimeslotDropdownText() {
-        return timeslotDropdown.getSelectedItem().toString();
-    }
-
-    public JComboBox<String> getDayDropdown() {
-        return dayDropdown;
-    }
-
-    public JComboBox<String> getTimeslotDropdown() {
-        return timeslotDropdown;
     }
 
     public JComboBox<String> getColumnFilterAppointmentsDropdown() {

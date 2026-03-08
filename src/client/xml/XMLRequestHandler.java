@@ -168,40 +168,10 @@ public class XMLRequestHandler {
         }
     }
 
-
-    /*
-    <request type="CANCEL_APPOINTMENT">
-        <appointmentId>A-1234</appointmentId>
-    </request>
-     */
-    public String buildCancelAppointmentRequest(String appointmentID) {
-        try {
-            DocumentBuilderFactory dbFactory = DocumentBuilderFactory.newInstance();
-            DocumentBuilder dBuilder = dbFactory.newDocumentBuilder();
-            Document doc = dBuilder.newDocument();
-
-            Element root = doc.createElement("request");
-            root.setAttribute("type", "CANCEL_APPOINTMENT");
-            doc.appendChild(root);
-
-            addNode(doc, root, "appointmentId", appointmentID);
-
-            TransformerFactory transformerFactory = TransformerFactory.newInstance();
-            Transformer transformer = transformerFactory.newTransformer();
-
-            transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, "yes");
-            transformer.setOutputProperty(OutputKeys.INDENT, "yes");
-            transformer.setOutputProperty("{http://xml.apache.org/xslt}indent-amount", "4");
-
-
-            StringWriter writer = new StringWriter();
-            transformer.transform(new DOMSource(doc), new StreamResult(writer));
-
-            return writer.toString().replaceAll("[\\r\\n]+", "");
-        } catch (Exception e) {
-            e.printStackTrace();
-            return null;
-        }
+    public String buildCancelAppointmentRequest(String appointmentId) {
+        return "<request type='CANCEL_APPOINTMENT'>" +
+                "<appointmentId>" + appointmentId + "</appointmentId>" +
+                "</request>";
     }
 
 
