@@ -2,13 +2,9 @@ package client.controller;
 
 import client.connection.ClientConnection;
 import client.modelmanager.AdminManager;
+import client.view.*;
 import client.xml.XMLRequestHandler;
-import client.view.LoginForm;
-import client.view.MainFrameClient;
 import client.view.Admin.MainFrameAdmin;
-import client.view.MainFrameDoctor;
-import client.view.RegisterResident;
-import client.view.RegisterDoctor;
 import org.w3c.dom.Document;
 import org.xml.sax.InputSource;
 
@@ -54,6 +50,15 @@ public class LoginController {
             registerView.setVisible(true);
 
             view.setVisible(false);
+        });
+
+        view.getRegisterAsAdminButton().addActionListener(e -> {
+            RegisterAdmin registerView = new RegisterAdmin();
+            new RegisterAdminController(this.connection, registerView, view);
+
+            registerView.pack();
+            registerView.setLocationRelativeTo(view);
+            registerView.setVisible(true);
         });
 
 

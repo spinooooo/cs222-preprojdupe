@@ -2,10 +2,10 @@
 <form xmlns="http://www.intellij.com/uidesigner/form/" version="1" bind-to-class="client.view.LoginForm">
   <grid id="27dc6" binding="panel1" default-binding="true" layout-manager="BorderLayout" hgap="0" vgap="0">
     <constraints>
-      <xy x="20" y="20" width="400" height="300"/>
+      <xy x="20" y="20" width="450" height="300"/>
     </constraints>
     <properties>
-      <minimumSize width="400" height="300"/>
+      <minimumSize width="450" height="300"/>
     </properties>
     <border type="none"/>
     <children>
@@ -38,6 +38,12 @@
             <constraints/>
             <properties>
               <text value="Register as Doctor"/>
+            </properties>
+          </component>
+          <component id="afe17" class="javax.swing.JButton" binding="registerAsAdminButton" default-binding="true">
+            <constraints/>
+            <properties>
+              <text value="Register as Admin"/>
             </properties>
           </component>
         </children>

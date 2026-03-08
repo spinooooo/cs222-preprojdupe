@@ -11,6 +11,7 @@ public class LoginForm extends JFrame {
     private JTextField textField1;
     private JPasswordField passwordField1;
     private JButton registerDoctorButton;
+    private JButton registerAsAdminButton;
 
     public LoginForm() {
         super();
@@ -44,5 +45,9 @@ public class LoginForm extends JFrame {
 
     public JButton getRegisterDoctorButton() {
         return registerDoctorButton;
+    }
+
+    public JButton getRegisterAsAdminButton() {
+        return registerAsAdminButton;
     }
 }
