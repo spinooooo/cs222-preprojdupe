@@ -142,6 +142,7 @@ public class BookAppointmentController {
             }
 
             fetchResidentBookedAppointments(); // new fetch
+            connection.connect();
             List<Appointment> residentAppointments = appointmentManager.getResidentBookedAppointments();
             LocalDate selectedDate = LocalDate.parse(dateStr);
             boolean hasAppointmentSameDay = residentAppointments.stream()
